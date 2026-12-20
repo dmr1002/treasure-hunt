@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חפש את המטמון · Treasure Hunt</title>
+<meta name="claude:search" content="חפש את המטמון (Treasure Hunt) הוא מחולל פתקים לחפש את המטמון בבית: כותבים את מקומות המחבוא, גיל הילדים, נושא ורמת קושי, ומקבלים פתקי חידות מוכנים להדפסה בשחור-לבן. כל פתק מוביל למקום הבא בעזרת כתב סתרים, כתב ראי, קוד מספרים, מבוך, שיר סודי ועוד, ובסוף סיסמה סודית. כולל מצב משפחתי לילדים בגילאים שונים ודף פתרונות להורים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f5f7,#0f1115);--ink:light-dark(#14171f,#e8eaef);--soft:light-dark(#5d6470,#9aa1ad);
+ --panel:light-dark(#ffffff,#171a21);--line:light-dark(#dfe2e7,#2a2f3a);--field:light-dark(#ffffff,#0f1115);
+ --accent:light-dark(#1d3557,#8fb3e0);--accent-ink:light-dark(#ffffff,#0f1115);--accent-soft:light-dark(#e9eef5,#1c2533);
+ --err:light-dark(#b42318,#f97066);--hero:var(--accent)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Heebo,Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:18px 20px}
+header .in{max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:center}
+.logo{width:44px;height:44px;flex:none;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
+.logo svg{width:26px;height:26px}
+.ttl{flex:1}
+header h1{font-size:22px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header h1 .en{font-size:13px;font-weight:500;color:var(--soft);letter-spacing:.4px;text-transform:uppercase}
+header p{margin:2px 0 0;font-size:14px;color:var(--soft);max-width:80ch}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}header .in{align-items:flex-start}}
+form{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+form>fieldset,form>details{padding:18px 20px;border-bottom:1px solid var(--line)}
+form>.go{margin:16px 20px 20px}
+@media(min-width:901px){form{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+legend,.lbl{font-weight:600;font-size:15px;padding:0;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+fieldset>legend{float:right;width:100%}
+.step{color:var(--soft);border:1px solid var(--line);border-radius:6px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.help{font-size:13px;color:var(--soft);margin:0;line-height:1.5}
+textarea,input[type=text],input[type=number],select{font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:180px;resize:vertical;line-height:1.7}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--field)}
+.seg label{flex:1 1 auto;position:relative}
+.seg label+label{border-inline-start:1px solid var(--line)}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;cursor:pointer;font-weight:500;font-size:14px;text-align:center;color:var(--soft);transition:background .15s,color .15s}
+.seg span:hover{color:var(--ink)}
+.seg input:checked+span{background:var(--accent);color:var(--accent-ink)}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-4px}
+.kid{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:6px;align-items:center}
+.kid .ord{display:none}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:6px;min-height:40px;padding:8px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){border-color:var(--soft)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:15px;padding:10px 18px}
+button.go:hover:not(:disabled){filter:brightness(1.12);border-color:var(--accent)}
+button.x{padding:0;font-size:18px;color:var(--soft);font-weight:400}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+.row select{flex:1 1 0;width:auto}
+details{border:0}
+summary{cursor:pointer;font-weight:600;min-height:28px;display:flex;align-items:center;gap:8px;list-style:none;color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(135deg);margin-inline-end:4px}
+details[open] summary::before{transform:rotate(45deg)}
+details[open] summary{margin-bottom:14px}
+details fieldset+fieldset{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+details legend{font-size:14px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px}
+.checks label,.chk{display:flex;gap:8px;align-items:center;min-height:32px;font-size:14px}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:var(--accent)}
+.out{display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.bar .info{flex:1 1 200px;font-size:14px;color:var(--soft)}
+.bar .info b{color:var(--ink);font-weight:600}
+#msg{font-size:14px;min-height:1em}
+#msg.err{color:var(--err);font-weight:600}
+#viewer{background:light-dark(#e6e8ec,#1b1f27);border:1px solid var(--line);border-radius:10px;padding:16px;overflow:hidden}
+#pages{zoom:var(--z,0.6);display:flex;flex-direction:column;gap:20px;align-items:center;width:794px;margin:0 auto}
+#pages .page{box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.08)}
+.empty{padding:80px 20px;text-align:center;color:var(--soft);font-size:20px;border:1.5px dashed light-dark(#c3c8d0,#3a404c);border-radius:8px;width:100%}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 28px}
+
+/* ===== printable notes (always black on white) ===== */
+.page{width:794px;height:1123px;background:#fff;color:#000;display:flex;flex-direction:column;font-family:Rubik,Arial,sans-serif;direction:rtl;overflow:hidden;color-scheme:light}
+.note{--c:#000;--t:#fff;height:561.5px;padding:30px 40px;position:relative;display:flex;flex-direction:column}
+.note+.note{border-top:2px dashed #000}
+.note+.note::before{content:"✂";position:absolute;top:-17px;left:30px;font-size:24px;background:#fff;line-height:1;padding:0 4px}
+.frame{background:var(--t);border:4px double var(--c);border-radius:22px;flex:1;padding:18px 26px;display:flex;flex-direction:column;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid var(--c);padding-bottom:7px;margin-bottom:10px}
+.head h2{color:var(--c);margin:0;font-size:25px;line-height:1.2;font-weight:800}
+.head .for{font-size:16px;font-weight:500;margin-top:2px}
+.num{color:var(--c);background:#fff;border:2.5px solid var(--c);border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;flex:none}
+.body{font-size:var(--fs,20px);line-height:1.5;flex:1;display:flex;flex-direction:column}
+.intro{font-size:.9em;margin:0 0 6px;font-weight:500}
+.poem p{margin:1px 0;font-size:1.05em}
+.boxes{display:flex;gap:7px;margin-top:12px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:1em}
+.box{background:#fff;width:40px;height:44px;border:2.5px solid var(--c);border-radius:6px;flex:none}
+.gap{width:20px;flex:none}
+.cipher{color:var(--c);font-size:1.6em;letter-spacing:4px;text-align:center;margin:8px 0;line-height:1.5;font-family:"DejaVu Sans","Segoe UI Symbol",Rubik,sans-serif}
+.cipher .w{display:inline-block;margin:0 14px;white-space:nowrap}
+table.key{border-collapse:collapse;margin:4px auto}
+table.key td{border:1.8px solid #000;text-align:center;width:37px;padding:2px 0;font-size:.85em;line-height:1.3}
+table.key td.s{font-size:1.15em;font-family:"DejaVu Sans","Segoe UI Symbol",Rubik,sans-serif}
+canvas.mirror{display:block;margin:12px auto 0;max-width:100%}
+.riddles{margin:4px 0;padding-inline-start:28px}
+.riddles li{margin-bottom:6px;font-size:.92em}
+.ln{display:inline-block;border-bottom:2px solid #000;width:110px;margin-inline-start:6px}
+.math{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px;row-gap:10px}
+.ex{border:2px solid #000;border-radius:7px;text-align:center;width:52px;padding-top:3px}
+.ex .q{font-size:.78em;direction:ltr;white-space:nowrap;font-weight:500}
+.ex .a{border-top:2px solid #000;height:34px;margin-top:3px}
+.wsep{width:16px}
+table.abc{border-collapse:collapse;margin:10px auto 0}
+table.abc td{border:1.5px solid #000;text-align:center;width:28px;font-size:14px;padding:1px 0}
+table.abc tr.n td{font-size:12px}
+.scramble{font-size:1.75em;text-align:center;letter-spacing:4px;margin:16px 0;font-weight:700;line-height:1.5}
+.scramble span{display:inline-block;margin:0 10px}
+.big{font-size:1.25em;font-weight:800;text-align:center}
+.maze-wrap{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;flex:1}
+.maze-wrap .st,.maze-wrap .en{text-align:center;font-weight:700;font-size:.85em;width:96px;flex:none}
+.maze-wrap .emo{font-size:58px;line-height:1.1;display:block;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.pic{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:4px}
+.pic .emo{font-size:150px;line-height:1.1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
+.bw .emo{filter:grayscale(1)}
+.pic .word{font-size:1.6em;font-weight:800;border:3px solid #000;border-radius:14px;padding:2px 22px}
+.strip{display:flex;justify-content:center;flex-wrap:wrap;gap:0;margin:8px 0;direction:rtl}
+.strip span{border:1.5px solid #000;width:27px;text-align:center;font-size:15px;margin-inline-start:-1.5px}
+.adult{font-size:.72em;border:1.5px solid #000;border-radius:8px;padding:2px 10px;align-self:flex-start;margin-top:auto}
+.sol{padding:46px 52px;font-size:14.5px;line-height:1.45}
+.sol h1{font-size:28px;margin:0 0 6px}
+.sol table{border-collapse:collapse;width:100%;margin-top:12px}
+.sol td,.sol th{border:1.5px solid #000;padding:6px 8px;vertical-align:top;text-align:start}
+.sol th{background:#e9e9e9}
+.sol ul{margin:12px 0 0;padding-inline-start:20px}
+.measure{position:fixed;left:-20000px;top:0;zoom:1}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  header,form,.bar,footer,#msg{display:none!important}
+  main{display:block;padding:0;max-width:none}
+  #viewer{padding:0;background:none;border-radius:0}
+  #pages{zoom:1;gap:0;width:auto}
+  #pages .page{box-shadow:none;page-break-after:always;break-after:page}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="in">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></div>
+  <div class="ttl">
+   <h1>חפש את המטמון <span class="en" lang="en" dir="ltr">Treasure Hunt</span></h1>
+   <p>כותבים איפה מחביאים, בוחרים למי, ומקבלים פתקי חידות מוכנים להדפסה. כל פתק מוביל למקום הבא, ובסוף מחכה סיסמה סודית.</p>
+  </div>
+ </div>
+</header>
+
+<main>
+<form id="f" autocomplete="off">
+ <fieldset>
+  <legend><span class="step">1</span>איפה מחביאים?</legend>
+  <textarea id="places" aria-describedby="placesHelp" placeholder="מקום בכל שורה, לפי סדר המסלול"></textarea>
+  <p class="help" id="placesHelp">שורה לכל מקום, לפי הסדר. הפתק הראשון ניתן ביד ומוביל למקום הראשון. אפשר לסמן מילה חשובה בסוגריים מרובעים: מתחת ל[ספה].</p>
+ </fieldset>
+
+ <fieldset>
+  <legend><span class="step">2</span>מי מחפש?</legend>
+  <div class="seg" role="radiogroup">
+   <label><input type="radio" name="mode" id="modeSingle" value="single"><span>ילדים בגיל דומה</span></label>
+   <label><input type="radio" name="mode" id="modeFamily" value="family"><span>משפחתי: כל פתק לילד אחר</span></label>
+  </div>
+  <div id="singleBox" class="row">
+   <label class="lbl" for="grade" style="flex:0 0 auto;margin:0;font-weight:500">כיתה</label>
+   <select id="grade">
+    <option value="4.5">גן (4–5)</option><option value="6">א'</option><option value="7.5">ב'</option><option value="8.5" selected>ג'</option><option value="9.5">ד'</option><option value="10.5">ה'</option><option value="11.5">ו'</option>
+   </select>
+  </div>
+  <div id="familyBox" hidden>
+   <p class="help" style="margin-bottom:8px">הפתקים עוברים בין הילדים לפי הסדר: הראשון ברשימה פותר את פתק 1, השני את פתק 2, וכן הלאה בסבב.</p>
+   <div id="kids" style="display:flex;flex-direction:column;gap:6px"></div>
+   <button type="button" id="addKid" style="margin-top:8px">+ ילד נוסף</button>
+  </div>
+ </fieldset>
+
+ <fieldset id="namesBox">
+  <legend><span class="step">3</span>שמות הילדים</legend>
+  <input type="text" id="names" placeholder="למשל: נועה ואיתי">
+  <p class="help">יופיעו בפתק הראשון ובפתק האחרון. לא חובה.</p>
+ </fieldset>
+
+ <fieldset>
+  <legend><span class="step">4</span>נושא (לא חובה)</legend>
+  <select id="theme">
+   <option value="none">בלי נושא</option><option value="pirates">פיראטים ואוצר</option><option value="space">חלל</option><option value="detectives">בלשים</option><option value="birthday">יום הולדת</option><option value="hanukkah">חנוכה</option>
+  </select>
+ </fieldset>
+
+ <fieldset>
+  <legend><span class="step">5</span>רמת קושי</legend>
+  <div class="seg" role="radiogroup">
+   <label><input type="radio" name="diff" id="dEasy" value="-1.5"><span>קל</span></label>
+   <label><input type="radio" name="diff" id="dMid" value="0"><span>בינוני</span></label>
+   <label><input type="radio" name="diff" id="dHard" value="1.5"><span>מאתגר</span></label>
+  </div>
+  <p class="help">ביחס לגיל. "קל" מתאים לילד שעוד מתקשה בקריאה, "מאתגר" לילד שאוהב חידות.</p>
+ </fieldset>
+
+ <details id="adv">
+  <summary>מתקדם</summary>
+  <fieldset>
+   <legend>הפתק האחרון</legend>
+   <div class="seg" role="radiogroup">
+    <label><input type="radio" name="fin" id="finPw" value="pw"><span>סיסמה סודית</span></label>
+    <label><input type="radio" name="fin" id="finPlace" value="place"><span>המטמון במקום האחרון</span></label>
+   </div>
+   <div id="pwBox" style="display:flex;flex-direction:column;gap:8px">
+    <label class="help" for="password">הסיסמה (ריק = לפי הנושא)</label>
+    <input type="text" id="password" placeholder="המטמון שלנו">
+    <label class="help" for="toWhom">למי אומרים אותה?</label>
+    <input type="text" id="toWhom" placeholder="לאבא או לאמא">
+   </div>
+   <p class="help" id="placeHelp" hidden>הפתק האחרון יוביל למקום האחרון ברשימה, ושם תחביאו את המטמון עצמו.</p>
+  </fieldset>
+  <fieldset>
+   <legend>צבעים</legend>
+   <div class="seg" role="radiogroup">
+    <label><input type="radio" name="ink" id="inkBw" value="bw"><span>שחור-לבן</span></label>
+    <label><input type="radio" name="ink" id="inkColor" value="color"><span>צבעוני</span></label>
+    <label id="inkThemeL"><input type="radio" name="ink" id="inkTheme" value="theme"><span>תואם נושא</span></label>
+   </div>
+  </fieldset>
+  <fieldset>
+   <legend>סוגי חידות</legend>
+   <p class="help">ברירת המחדל: גיוון אוטומטי בין כל הסוגים שמתאימים לגיל.</p>
+   <div class="checks" id="types"></div>
+  </fieldset>
+  <fieldset id="claudeBox" hidden>
+   <legend>חידות מחורזות</legend>
+   <label class="chk"><input type="checkbox" id="useClaude">לכתוב חידות מחורזות בעזרת Claude</label>
+  </fieldset>
+  <fieldset>
+   <legend>הדפסה</legend>
+   <label class="chk"><input type="checkbox" id="solutions" checked>דף פתרונות להורים</label>
+  </fieldset>
+ </details>
+
+ <button type="submit" class="go">צרו פתקים</button>
+</form>
+
+<section class="out">
+ <div class="bar">
+  <div class="info" id="info">ממלאים את הטופס ולוחצים "צרו פתקים".</div>
+  <button type="button" id="shuffle" disabled>ערבוב חידות</button>
+  <button type="button" id="pdf" class="go" disabled>הורדת PDF</button>
+  <button type="button" id="print" disabled>הדפסה</button>
+ </div>
+ <div id="msg" role="status"></div>
+ <div id="viewer"><div id="pages"><div class="empty">כאן יופיעו הפתקים</div></div></div>
+</section>
+</main>
+<footer>שני פתקים בדף A4. גוזרים לאורך הקו המקווקו.</footer>
+
+<script>
+{
+/* ---------- data ---------- */
+const AB = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+const FIN = {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const norm = c => FIN[c] || c;
+const isL = c => /[\u05D0-\u05EA]/.test(c);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const THEMES = {
+ none:{deco:'★',who:'בלשים',pw:'המטמון שלנו',intro:'יש לכם משימה סודית! כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:'כל הכבוד! הגעתם כמעט עד הסוף.'},
+ pirates:{deco:'⚓',who:'שודדי ים',pw:'יו הו הו',intro:'אהוי, שודדי ים! הקפטן החביא אוצר, וכל פתק יקרב אתכם אליו.',end:'אהוי! הגעתם עד תיבת האוצר.'},
+ space:{deco:'✦',who:'אסטרונאוטים',pw:'לחלל ובחזרה',intro:'אסטרונאוטים, המשימה מתחילה! פענחו כל הודעה מהחללית, ובסוף תגיעו למטמון.',end:'נחיתה מוצלחת! הגעתם כמעט עד הסוף.'},
+ detectives:{deco:'⌕',who:'בלשים',pw:'התעלומה נפתרה',intro:'בלשים, יש לנו תעלומה! כל פתק הוא רמז, ובסוף מחכה הפתרון.',end:'כל הכבוד, בלשים! התעלומה כמעט נפתרה.'},
+ birthday:{deco:'✿',who:'חוגגים',pw:'יום הולדת שמח',intro:'מזל טוב! לכבוד יום ההולדת מחכה מטמון, אבל קודם צריך לפתור את כל החידות.',end:'כמעט שם! עוד צעד אחד עד ההפתעה.'},
+ hanukkah:{deco:'✡',who:'מכבים',pw:'נס גדול היה פה',intro:'חנוכה שמח! המכבים החביאו אוצר, ורק מי שיפתור את כל החידות ימצא אותו.',end:'כל הכבוד, מכבים! כמעט מצאתם את האוצר.'}
+};
+
+const EMO = [['ספה','🛋️'],['מיטה','🛏️'],['מיטת','🛏️'],['כרית','🛏️'],['ארון','🚪'],['דלת','🚪'],['מקרר','🧊'],['מקפיא','🧊'],['שולחן','🍽️'],['כיסא','🪑'],['כסא','🪑'],['אמבטיה','🛁'],['אמבט','🛁'],['מקלחת','🚿'],['שירותים','🚽'],['אסלה','🚽'],['כיור','🚰'],['טלוויזיה','📺'],['טלויזיה','📺'],['מחשב','💻'],['נעליים','👟'],['נעל','👟'],['צעצועים','🧸'],['דובי','🧸'],['ספרים','📚'],['ספרייה','📚'],['ספריה','📚'],['מדף','📚'],['עציץ','🪴'],['פסנתר','🎹'],['שעון','⏰'],['מראה','🪞'],['חלון','🪟'],['מטבח','🍳'],['תנור','🍳'],['גינה','🌳'],['חצר','🌳'],['עץ','🌳'],['מכונית','🚗'],['אוטו','🚗'],['רכב','🚗'],['מעיל','🧥'],['כובע','🧢'],['תיק','🎒'],['ילקוט','🎒'],['כיס','👖'],['מכנסיים','👖'],['מגירה','🗄️'],['כביסה','🧺'],['סל','🧺'],['פח','🗑️'],['מטריה','☂️'],['אופניים','🚲'],['כדור','⚽'],['תמונה','🖼️'],['מנורה','💡'],['טלפון','📱'],['גיטרה','🎸'],['מרפסת','🪴'],['מדרגות','🏠'],['חדר','🏠'],['מקלט','🏠'],['מזוודה','🧳'],['קופסה','📦'],['ארגז','📦'],['שטיח','🏠'],['כלב','🐕'],['חתול','🐈'],['אקווריום','🐠'],['מכונת','🧺'],['מייבש','🧺'],['שמיכה','🛏️']];
+
+const RID = {
+ 'א':[['אריה','מלך החיות. יש לי רעמה ושאגה חזקה.'],['אוטובוס','רכב ארוך שמסיע הרבה אנשים מתחנה לתחנה.']],
+ 'ב':[['בננה','פרי צהוב ועקום, וקופים מאוד אוהבים אותי.'],['ברווז','אני שוחה באגם ואומר גה-גה.']],
+ 'ג':[['גמל','יש לי דבשת על הגב, ואני הולך במדבר בלי לשתות.'],['גלידה','אני קרה ומתוקה, ואוכלים אותי בגביע בקיץ.']],
+ 'ד':[['דג','אני גר במים, יש לי סנפירים וקשקשים.'],['דבורה','אני מזמזמת בין הפרחים ומכינה דבש.']],
+ 'ה':[['הר','אני גבוה גבוה, יש לי פסגה, ובחורף לפעמים יש עליי שלג.'],['היפופוטם','חיה ענקית שאוהבת לשכשך בנהר, ויש לי פה ענק.']],
+ 'ו':[['ורד','פרח ריחני, לפעמים אדום, ויש לי קוצים.'],['וילון','אני תלוי ליד החלון, וסוגרים אותי כשהשמש חזקה.']],
+ 'ז':[['זברה','אני דומה לסוס, אבל עם פסים שחורים ולבנים.'],['זיקית','אני לטאה שיודעת להחליף צבעים.']],
+ 'ח':[['חתול','אני אומר מיאו ואוהב לישון בשמש.'],['חלב','משקה לבן שמגיע מהפרה.']],
+ 'ט':[['טלפון','אני מצלצל, ובעזרתי מדברים עם סבתא.'],['טווס','ציפור עם זנב צבעוני ענק שנפתח כמו מניפה.']],
+ 'י':[['ירח','אני מאיר בלילה בשמיים, לפעמים עגול ולפעמים כמו בננה.'],['ינשוף','ציפור שערה בלילה ואומרת הו-הו.']],
+ 'כ':[['כדור','אני עגול, ובועטים בי במשחק.'],['כלב','אני נובח הב-הב ומכשכש בזנב.']],
+ 'ל':[['לימון','פרי צהוב וחמוץ מאוד.'],['לוויתן','החיה הכי גדולה בים.']],
+ 'מ':[['מטריה','פותחים אותי כשיורד גשם.'],['מפתח','בעזרתי פותחים את הדלת.']],
+ 'נ':[['נחש','אני זוחל בלי רגליים ואומר ססס.'],['נמלה','חרק קטן וחרוץ שהולך בשיירה ארוכה.']],
+ 'ס':[['סוס','יש לי רעמה ופרסות, אני רץ מהר, ואפשר לרכוב עליי.'],['סבון','אני מקציף, ורוחצים איתי ידיים.']],
+ 'ע':[['עכבר','אני קטן, אוהב גבינה ומפחד מחתולים.'],['ענן','אני לבן ורך בשמיים, וממני יורד גשם.']],
+ 'פ':[['פיל','אני הכי גדול ביבשה, יש לי חדק ואוזניים ענקיות.'],['פרפר','פעם הייתי זחל, ועכשיו יש לי כנפיים צבעוניות.']],
+ 'צ':[['צב','אני הולך לאט לאט ונושא את הבית שלי על הגב.'],['צפרדע','אני קופצת ליד הבריכה ואומרת קווה-קווה.']],
+ 'ק':[['קוף','אני מטפס על עצים ואוהב בננות.'],['קשת','אני מופיעה בשמיים אחרי הגשם, בהרבה צבעים.']],
+ 'ר':[['רכבת','אני נוסעת על פסים ועושה טו-טו.'],['רגל','יש לך שתיים כאלה, והולכים עליהן.']],
+ 'ש':[['שמש','אני צהובה וחמה, וזורחת ביום.'],['שעון','אני מתקתק ומראה מה השעה.']],
+ 'ת':[['תפוח','פרי עגול, אדום או ירוק, שעושה קראנץ\'.'],['תרנגול','אני קורא קוקוריקו בבוקר.']]
+};
+
+const ACR = {
+ 'א':['אל תוותרו, אתם כבר קרובים,','איזה כיף לחפש ולגלות סודות,'],
+ 'ב':['בעיניים פקוחות חפשו בכל פינה,','בואו נגלה יחד את הפתק הבא,'],
+ 'ג':['גם אם קשה – ממשיכים בגבורה,','גלו את הסוד, הוא מחכה בסבלנות,'],
+ 'ד':['דרך ארוכה עברתם, ועוד קצת נשאר,','דעו לכם: התשובה מסתתרת כאן,'],
+ 'ה':['הנה מגיעה חידה חדשה ומסקרנת,','היו חכמים והתבוננו בזהירות,'],
+ 'ו':['ויש פה סוד קטן שרק חכמים יגלו,','וכל מי שקורא בעיון – ימצא,'],
+ 'ז':['זה הזמן להיות סקרנים במיוחד,','זכרו: כל פתק מוביל לפתק הבא,'],
+ 'ח':['חפשו היטב, אל תפספסו שום דבר,','חכמים כמוכם יפתרו את זה מהר,'],
+ 'ט':['טוב לחשוב רגע לפני שרצים,','טיפה סבלנות – והמטמון שלכם,'],
+ 'י':['יש פה רמז קטן, אבל הוא חבוי,','יחד, כמו צוות, תגיעו רחוק,'],
+ 'כ':['כל הכבוד שהגעתם עד הלום,','כאן הסוד מחכה, רק צריך לראות,'],
+ 'ל':['לאט לאט קראו כל שורה,','לא כל סוד כתוב באמצע הדף,'],
+ 'מ':['מי שמחפש מטמון – שיקרא בעיון,','מהר מהר, הפתק הבא מחכה,'],
+ 'נ':['נסו לחשוב כמו בלשים אמיתיים,','נראה אם תגלו את מה שמוסתר,'],
+ 'ס':['סוד גדול מסתתר בשיר הזה,','סקרנים כמוכם בטח כבר מנחשים,'],
+ 'ע':['עוד צעד קטן ואתם שם,','עיניים חדות ימצאו את הדרך,'],
+ 'פ':['פתרון החידה קרוב מאוד,','פה ושם, בכל מקום, מחפשים,'],
+ 'צ':['צריך רק לשים לב לפרטים,','צעד אחרי צעד מתקרבים,'],
+ 'ק':['קראו לאט, הסוד מתחבא,','קדימה, הדרך עוד ממשיכה,'],
+ 'ר':['רק מי שמסתכל טוב יגלה,','רוצו לשם כשתמצאו את התשובה,'],
+ 'ש':['שימו לב לכל מילה ומילה,','שם, במקום הנכון, הפתק מחכה,'],
+ 'ת':['תחשבו טוב, אתם כבר כמעט שם,','תמיד כדאי להסתכל על ההתחלה,']
+};
+
+const RAINBOW=['#e0452b','#1f6fd1','#138a4f','#d98a00','#8a3fb3','#d6336c','#0f8a8a'];
+const TPAL={pirates:['#8a4b1c','#0e6e8c'],space:['#3b2fa8','#0f6fa8','#7a2fb3'],detectives:['#4a4a4a','#9a6b00'],birthday:['#d6336c','#e07b00','#1f6fd1'],hanukkah:['#1f5fbf','#b8860b']};
+const tint=h=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},0.07)`};
+const SYMS = '★●▲■◆♥♣♠☀☾☂✿✈☺♪✚✦✪☘⚑♦○△□◇♡'.split('');
+
+const TYPES = {
+ maze:{name:'מבוך',lv:[0,1]},
+ picture:{name:'תמונה סודית',lv:[0]},
+ riddles:{name:'חידות ואות ראשונה',lv:[1,2,3]},
+ symbol:{name:'כתב סתרים',lv:[1,2,3]},
+ mirror:{name:'כתב ראי',lv:[1,2,3]},
+ math:{name:'קוד המספרים',lv:[2,3]},
+ impostor:{name:'אות מתחזה',lv:[2,3]},
+ acrostic:{name:'שיר סודי',lv:[2,3]},
+ shift:{name:'אותיות זזות',lv:[3]},
+ rhyme:{name:'חידה מחורזת (Claude)',lv:[1,2,3],claude:true}
+};
+
+/* ---------- helpers ---------- */
+function rngFrom(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shuffle=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const letters = s => [...s].filter(isL).map(norm);
+
+function parsePlace(raw){
+ const m = raw.match(/^(.*?)\[(.+?)\](.*)$/);
+ const text = raw.replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim();
+ let kw=null, pre='', post='';
+ if(m){kw=m[2].trim();pre=m[1];post=m[3]}
+ else{
+  const toks=text.split(' ');
+  if(toks.length===1){kw=text}
+  else{
+   for(let i=0;i<toks.length&&!kw;i++){
+    const t=toks[i].replace(/[^\u05D0-\u05EA]/g,'');
+    for(let k=0;k<=2&&!kw;k++){
+     const pref=t.slice(0,k), rest=t.slice(k);
+     if(k&&!/^[הלבומש]+$/.test(pref))continue;
+     if(EMO.some(([w])=>w===rest)&&rest.length>=2){kw=rest;pre=toks.slice(0,i).join(' ')+(i?' ':'')+pref;post=(i<toks.length-1?' ':'')+toks.slice(i+1).join(' ')}
+    }
+   }
+  }
+ }
+ if(kw&&letters(kw).length!==[...kw].filter(isL).length)kw=null;
+ if(kw&&/[^\u05D0-\u05EA]/.test(kw))kw=null;
+ let emo=null;
+ const stems=t=>{t=t.replace(/[^\u05D0-\u05EA]/g,'');const o=[t];for(let k=1;k<=2;k++)if(/^[הלבומש]+$/.test(t.slice(0,k)))o.push(t.slice(k));return o};
+ const toks=text.split(/\s+/).flatMap(stems);
+ for(const [w,e] of EMO){if(toks.includes(w)){emo=e;break}}
+ return {raw,text,kw,pre,post,emo};
+}
+
+function boxesFor(text){
+ return [...text].map(c=>isL(c)?'<div class="box"></div>':(c===' '?'<div class="gap"></div>':`<span>${esc(c)}</span>`)).join('');
+}
+function kwBoxes(p){
+ const pre=p.pre.trim(), post=p.post.trim();
+ return `<div class="boxes">${pre?`<span>${esc(p.pre)}</span>`:''}${[...p.kw].map(()=>'<div class="box"></div>').join('')}${post?`<span>${esc(p.post)}</span>`:''}</div>`;
+}
+function wordsOf(text){return text.split(' ').filter(Boolean)}
+
+/* ---------- puzzles ---------- */
+function pSymbol(text,lv,r){
+ const used=[...new Set(letters(text))];
+ let keyL=used.slice();
+ if(lv===2){const extra=shuffle(r,AB.filter(l=>!used.includes(l))).slice(0,4);keyL=keyL.concat(extra)}
+ if(lv>=3)keyL=AB.slice();
+ const syms=shuffle(r,SYMS), map={};
+ keyL.forEach((l,i)=>map[l]=syms[i]);
+ keyL = lv>=3?shuffle(r,keyL):AB.filter(l=>keyL.includes(l));
+ const per=Math.ceil(keyL.length/Math.ceil(keyL.length/12));const rows=[];for(let i=0;i<keyL.length;i+=per)rows.push(keyL.slice(i,i+per));
+ const key=rows.map(row=>`<tr>${row.map(l=>`<td class="s">${map[l]}</td>`).join('')}</tr><tr>${row.map(l=>`<td>${l}</td>`).join('')}</tr>`).join('');
+ const ciph=wordsOf(text).map(w=>`<span class="w">${[...w].filter(isL).map(c=>map[norm(c)]).join('')}</span>`).join('');
+ const ins = lv===1?'כל ציור הוא אות! מצאו כל ציור בטבלה וכתבו את האות שמתחתיו.':'הודעה מוצפנת! כל סימן הוא אות. פענחו בעזרת הטבלה:';
+ return {html:`<p>${ins}</p><div class="cipher">${ciph}</div><table class="key">${key}</table><div class="boxes">${boxesFor(text)}</div>`};
+}
+
+function pMirror(text,lv){
+ const lines=[text,'שם מחכה הפתק הבא'];
+ const ins = lv===1?'ההודעה כתובה הפוך! קחו מראה, שימו אותה ליד הדף וקראו.':'ההודעה הזאת כתובה הפוך. איך קוראים אותה?';
+ return {html:`<p>${ins}</p><canvas class="mirror" data-mirror="${esc(JSON.stringify(lines))}" width="1200" height="300"></canvas>`,mirror:true};
+}
+
+function pMath(text,lv,r){
+ const ex=v=>{
+  if(lv>=3){
+   const pairs=[];for(let a=2;a<=10;a++)if(v%a===0&&v/a>=2&&v/a<=10)pairs.push([a,v/a]);
+   if(pairs.length&&r()<.75){const [a,b]=pick(r,pairs);return `${a}×${b}`}
+   const a=2+Math.floor(r()*4), b=Math.max(1,Math.floor(v/a)), c=v-a*b;
+   if(b>=2&&c>0&&c<10)return `${a}×${b}+${c}`;
+  }
+  if(r()<.5&&v>2){const a=1+Math.floor(r()*(v-1));return `${a}+${v-a}`}
+  const b=1+Math.floor(r()*(lv>=3?12:Math.max(1,20-v)));return `${v+b}−${b}`;
+ };
+ const parts=wordsOf(text).map(w=>[...w].filter(isL).map(c=>`<div class="ex"><div class="q">${ex(AB.indexOf(norm(c))+1)}</div><div class="a"></div></div>`).join('')).join('<div class="wsep"></div>');
+ return {html:`<p>פתרו את התרגילים, ובעזרת הטבלה הפכו כל תוצאה לאות:</p><div class="math">${parts}</div>${abcTable()}`};
+}
+function abcTable(){return `<table class="abc"><tr>${AB.map(l=>`<td>${l}</td>`).join('')}</tr><tr class="n">${AB.map((l,i)=>`<td>${i+1}</td>`).join('')}</tr></table>`}
+
+function pImpostor(text,lv,r){
+ const used=new Set(letters(text));
+ const imp=pick(r,['ז','ט','צ','ק','ג','ס','פ','ע'].filter(l=>!used.has(l)))||'ז';
+ const p=lv>=3?.6:.4;
+ const ws=wordsOf(text).map(w=>{let o='';for(const c of w){if(isL(c)&&r()<p)o+=imp;o+=c}if(r()<p)o+=imp;return o});
+ return {html:`<p>האות <b>${imp}</b> התגנבה להודעה ומבלבלת את כולם!<br>מחקו כל <b>${imp}</b> ותגלו לאן ללכת:</p><div class="scramble">${ws.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div><div class="boxes">${boxesFor(text)}</div>`,extra:`מוחקים כל ${imp}`};
+}
+
+function pShift(text){
+ const sh=c=>AB[(AB.indexOf(norm(c))+1)%22];
+ const enc=wordsOf(text).map(w=>[...w].filter(isL).map(sh).join('')).join('  ');
+ return {html:`<p>כל אות בהודעה זזה צעד אחד קדימה באלף-בית (במקום א כתוב ב). כתבו במקום כל אות את האות <u>שלפניה</u>:</p><div class="scramble">${esc(enc)}</div><div class="strip">${AB.map(l=>`<span>${l}</span>`).join('')}</div><div class="boxes">${boxesFor(text)}</div>`};
+}
+
+function pRiddles(p,lv,r){
+ const used={};
+ const items=[...p.kw].map(c=>{const l=norm(c);const opts=RID[l];const k=(used[l]=(used[l]??Math.floor(r()*2))+1)%2;return opts[k]});
+ const ins = lv===1?'פתרו כל חידה, וכתבו בריבוע את האות הראשונה של התשובה:':'פתרו כל חידה, וכתבו בריבוע את <u>האות הראשונה</u> של התשובה:';
+ return {html:`<p>${ins}</p><ol class="riddles">${items.map(([a,q])=>`<li>${esc(q)}<span class="ln"></span></li>`).join('')}</ol>${kwBoxes(p)}`,extra:items.map(i=>i[0]).join(', ')};
+}
+
+function pAcrostic(p,r){
+ const used={};
+ const lines=[...p.kw].map(c=>{const l=norm(c);const k=(used[l]=(used[l]??Math.floor(r()*2))+1)%2;return ACR[l][k]});
+ lines[lines.length-1]=lines[lines.length-1].replace(/,$/,'!');
+ return {html:`<div class="poem">${lines.map(s=>`<p>${esc(s)}</p>`).join('')}</div><p style="margin-top:10px;font-size:.9em"><i>והסוד הכי גדול? הוא מחכה בראש כל שורה...</i></p>${kwBoxes(p)}`};
+}
+
+function pMaze(p,lv){
+ return {html:`<p>${lv===0?'עזרו לי להגיע לסוף המבוך! בסוף מחכה המקום של הפתק הבא.':'עברו את המבוך עם העיפרון. בסוף תגלו לאן ללכת!'}</p><div class="maze-wrap"><div class="st"><span class="emo">🙂</span>התחלה</div><canvas data-maze="${lv}" width="760" height="760" style="width:290px;height:290px"></canvas><div class="en"><span class="emo">${p.emo||'⭐'}</span>${esc(p.text)}</div></div>`,maze:true};
+}
+
+function pPicture(p){
+ return {html:`<div class="pic"><div class="emo">${p.emo}</div><div class="word">${esc(p.text)}</div><p style="margin:6px 0 0">איפה זה בבית? רוצו לשם ותמצאו את הפתק הבא!</p></div>`};
+}
+
+function pRhyme(p,text){
+ const lines=text.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ return {html:`<div class="poem" style="font-size:1.08em">${lines.map(s=>`<p>${esc(s)}</p>`).join('')}</div><div class="boxes" style="margin-top:auto">התשובה: <span class="ln" style="width:240px"></span></div>`};
+}
+
+/* ---------- plan ---------- */
+const lvOf=e=>e<5.5?0:e<7?1:e<9?2:3;
+function fits(t,p,lv,opts){
+ const n=letters(p.text).length, k=p.kw?[...p.kw].length:0;
+ switch(t){
+  case 'maze':return true;
+  case 'picture':return !!p.emo;
+  case 'symbol':return lv===1?n<=12:n<=20;
+  case 'mirror':return lv===1?n<=16:n<=26;
+  case 'math':return n<=(lv>=3?16:12);
+  case 'impostor':return n<=18;
+  case 'shift':return n<=18;
+  case 'riddles':return !!p.kw&&k<=(lv===1?3:5);
+  case 'acrostic':return !!p.kw&&k>=3&&k<=6;
+  case 'rhyme':return opts.claude;
+ }
+}
+
+function plan(st,r){
+ const places=st.places.split('\n').map(s=>s.trim()).filter(Boolean).map(parsePlace);
+ const kids=st.mode==='family'?st.kids.filter(k=>k.age):[];
+ const d=+st.diff||0;
+ const notes=[];const count={};let prev=null;
+ const allowed=Object.keys(TYPES).filter(t=>st.types[t]!==false&&(!TYPES[t].claude||st.claudeOn));
+ places.forEach((p,i)=>{
+  const kid=kids.length?kids[i%kids.length]:null;
+  const age=kid?+kid.age:+st.grade;
+  const lv=lvOf(age+d);
+  let cands=allowed.filter(t=>TYPES[t].lv.includes(lv)&&fits(t,p,lv,{claude:st.claudeOn}));
+  if(!cands.length)cands=[lv<=1?'maze':'mirror'];
+  let best=null,bs=1e9;
+  for(const t of cands){const s=(count[t]||0)*10+(t===prev?100:0)+(t==='rhyme'?6:0)+r()*6;if(s<bs){bs=s;best=t}}
+  count[best]=(count[best]||0)+1;prev=best;
+  notes.push({p,kid,lv,type:best});
+ });
+ return {places,kids,notes};
+}
+
+/* ---------- render ---------- */
+function noteHtml(n,i,total,st,th,body,title){
+ const label=i===0?'משימה ראשונה':(i===total-1&&n.final?'משימה אחרונה':`משימה ${i+1}`);
+ const forWho=n.kidLabel?`<div class="for">${esc(n.kidLabel)}</div>`:'';
+ const pal=st.ink==='bw'?null:(st.ink==='theme'&&TPAL[st.theme]?TPAL[st.theme]:RAINBOW);const c=pal?pal[i%pal.length]:null;
+ return `<div class="note${c?'':' bw'}"${c?` style="--c:${c};--t:${tint(c)}"`:''}><div class="frame"><div class="head"><div><h2>${th.deco} ${label}: ${esc(title)}</h2>${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
+}
+
+async function build(st,seed){
+ const r=rngFrom(seed);
+ const th=THEMES[st.theme]||THEMES.none;
+ const {places,kids,notes}=plan(st,r);
+ if(!places.length)throw new Error('צריך לכתוב לפחות מקום אחד.');
+ const names=st.names.trim()||(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):'');
+
+ // Claude rhymes
+ const rh=notes.filter(n=>n.type==='rhyme');
+ if(rh.length){
+  let ok=false;
+  try{
+   const sample=await window.claude?.use?.('sample');
+   if(sample){
+    const ask=rh.map((n,j)=>({id:j,place:n.p.text,age:Math.round(n.kid?+n.kid.age:+st.grade)}));
+    const res=await sample.json(`כתוב חידות מחורזות בעברית לפתקי "חפש את המטמון" בבית. לכל פריט: חידה של 3-4 שורות קצרות, מחורזת, מותאמת לגיל הילד, שהתשובה שלה היא המקום (בלי לכתוב את שם המקום עצמו). אם במקום מופיע שם של אדם (למשל "החדר של עומר") זה שם של בן משפחה ולא חפץ. נושא המשחק: ${th.who}. החזר JSON בלבד: מערך של {"id":מספר,"riddle":"שורות מופרדות ב-\\n"}.\n${JSON.stringify(ask)}`,{modelTier:'default'});
+    const arr=Array.isArray(res)?res:(res?.items||[]);
+    rh.forEach((n,j)=>{const it=arr.find(x=>x&&x.id===j);if(it&&typeof it.riddle==='string'&&it.riddle.trim()){n.riddle=it.riddle}});
+    ok=true;
+   }
+  }catch(e){}
+  rh.forEach(n=>{if(!n.riddle)n.type=n.lv<=1?'maze':'symbol'});
+  if(!ok)say('לא הצלחתי לקבל חידות מ-Claude, אז הוחלפו בסוגים אחרים.');
+ }
+
+ const out=[];
+ notes.forEach((n,i)=>{
+  if(n.kid)n.kidLabel=`בשביל ${n.kid.name||'ילד '+(i%kids.length+1)} (גיל ${n.kid.age})`;
+  let res;
+  switch(n.type){
+   case 'symbol':res=pSymbol(n.p.text,n.lv,r);break;
+   case 'mirror':res=pMirror(n.p.text,n.lv);break;
+   case 'math':res=pMath(n.p.text,n.lv,r);break;
+   case 'impostor':res=pImpostor(n.p.text,n.lv,r);break;
+   case 'shift':res=pShift(n.p.text);break;
+   case 'riddles':res=pRiddles(n.p,n.lv,r);break;
+   case 'acrostic':res=pAcrostic(n.p,r);break;
+   case 'maze':res=pMaze(n.p,n.lv);break;
+   case 'picture':res=pPicture(n.p);break;
+   case 'rhyme':res=pRhyme(n.p,n.riddle);break;
+  }
+  let body=res.html;
+  if(i===0)body=`<p class="intro">${names?'<b>לכבוד '+esc(names)+':</b> ':''}${esc(th.intro)}</p>`+body;
+  if(n.lv===0)body+=`<div class="adult">מבוגר יכול להקריא ולעזור</div>`;
+  n.res=res;
+  out.push({html:noteHtml(n,i,notes.length+1,st,th,body,TYPES[n.type].name.replace(' (Claude)','')),n});
+ });
+
+ // final note
+ const total=notes.length+1;
+ const maxAge=kids.length?Math.max(...kids.map(k=>+k.age)):+st.grade;
+ const flv=lvOf(maxAge+(+st.diff||0));
+ let fin;
+ if(st.fin==='place'){
+  fin={html:`<div class="pic"><p class="big" style="font-size:1.5em">${esc(th.end)}</p><p>המטמון מחכה לכם בדיוק כאן, במקום הזה! חפשו טוב...</p><div class="emo" style="font-size:110px">🎁</div></div>`,sol:'המטמון עצמו מוחבא כאן'};
+ }else{
+  const pw=(st.password.trim()||th.pw);
+  const to=st.toWhom.trim()||'לאבא או לאמא';
+  const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
+  const puzzle=useMath?pMath(pw,Math.min(flv,2),r):pSymbol(pw,Math.max(1,Math.min(flv,2)),r);
+  fin={html:`<p class="intro">${esc(th.end)}</p><p style="margin:0">כדי לקבל את המטמון, פענחו את הסיסמה ואמרו אותה <b>${esc(to)}</b> בקול רם!</p>${puzzle.html}`,pw,to,ptype:useMath?'קוד מספרים':'כתב סתרים'};
+ }
+ const finTitle=st.fin==='place'?'המטמון!':'הסיסמה!';
+ const finN={final:true,kidLabel:kids.length?'לכל המשפחה ביחד':''};
+ out.push({html:noteHtml(finN,notes.length,total,st,th,fin.html+(flv===0?'<div class="adult">מבוגר יכול להקריא ולעזור</div>':''),finTitle),n:finN});
+
+ // pages
+ let html='';
+ for(let i=0;i<out.length;i+=2)html+=`<div class="page">${out[i].html}${out[i+1]?out[i+1].html:''}</div>`;
+
+ if(st.solutions){
+  const rows=notes.map((n,i)=>{
+   const where=i===0?'נותנים ביד בהתחלה':esc(notes[i-1].p.text);
+   let sol=`<b>${esc(n.p.text)}</b>`;
+   if(n.type==='riddles')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
+   if(n.type==='acrostic')sol=`ראשי השורות: <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
+   if(n.type==='impostor')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.text)}</b>`;
+   if(n.type==='math')sol=`${letters(n.p.text).map(c=>AB.indexOf(c)+1).join(',')} ← <b>${esc(n.p.text)}</b>`;
+   return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(n.kid.name||'')}</td>`:''}<td>${TYPES[n.type].name.replace(' (Claude)','')}</td><td>${sol}</td></tr>`;
+  });
+  const lastWhere=esc(notes[notes.length-1].p.text);
+  rows.push(`<tr><td>${total}</td><td>${lastWhere}</td>${kids.length?'<td>כולם</td>':''}<td>${st.fin==='place'?'סיום':fin.ptype}</td><td>${st.fin==='place'?'כאן מחביאים את המטמון עצמו':`סיסמה: <b>${esc(fin.pw)}</b>. אומרים אותה ${esc(fin.to)}, ומקבלים את המטמון`}</td></tr>`);
+  const tips=['בפתקים אין רמזים. אם הילדים נתקעים, אפשר לעזור בעל-פה.'];
+  if(notes.some(n=>n.type==='mirror'))tips.push('לפתקי כתב ראי כדאי שתהיה מראה בהישג יד (או להחזיק את הדף מול חלון).');
+  if(kids.length)tips.push('הפתקים מסומנים בשם הילד שפותר אותם. הגדולים יכולים לעזור לקטנים, אבל רק אחרי שניסו לבד.');
+  if(notes.some(n=>n.lv===0))tips.push('לילדים שעוד לא קוראים: מקריאים להם את ההוראות, והתמונה והמבוך מראים לאן ללכת.');
+  const per=13;
+  for(let i=0;i<rows.length;i+=per){
+   html+=`<div class="page sol">${i===0?'<h1>דף פתרונות להורים (לא לתת לילדים!)</h1><div>גוזרים לאורך הקו המקווקו, ומחביאים כל פתק במקום שבעמודה "איפה להחביא".</div>':'<h1>פתרונות (המשך)</h1>'}<table><tr><th>פתק</th><th>איפה להחביא</th>${kids.length?'<th>למי</th>':''}<th>סוג החידה</th><th>הפתרון</th></tr>${rows.slice(i,i+per).join('')}</table>${i+per>=rows.length?`<div style="margin-top:12px">${tips.map(t=>`<div>• ${t}</div>`).join('')}</div>`:''}</div>`;
+  }
+ }
+ return {html,count:total,kids};
+}
+
+/* ---------- canvases & fitting ---------- */
+function drawMirror(cv){
+ const lines=JSON.parse(cv.dataset.mirror);
+ const ctx=cv.getContext('2d');
+ const W=cv.width;let fs=92;
+ ctx.font=`700 ${fs}px Rubik, Arial, sans-serif`;
+ while(fs>40&&Math.max(...lines.map(l=>ctx.measureText(l).width))>W-40){fs-=4;ctx.font=`700 ${fs}px Rubik, Arial, sans-serif`}
+ cv.height=Math.round(lines.length*fs*1.45+30);
+ ctx.font=`700 ${fs}px Rubik, Arial, sans-serif`;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);
+ ctx.save();ctx.translate(W,0);ctx.scale(-1,1);
+ ctx.fillStyle='#000';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+ lines.forEach((l,i)=>{ctx.font=`${i?500:700} ${i?Math.round(fs*.7):fs}px Rubik, Arial, sans-serif`;ctx.fillText(l,W/2,20+fs*.72+i*fs*1.45)});
+ ctx.restore();
+ cv.style.width='560px';cv.style.height=Math.round(560*cv.height/W)+'px';
+}
+function drawMaze(cv,seed){
+ const lv=+cv.dataset.maze;const n=lv===0?5:7;
+ const r=rngFrom(seed);
+ const W=cv.width,c=W/n,ctx=cv.getContext('2d');
+ const wall=[];for(let i=0;i<n*n;i++)wall.push([1,1,1,1]);// t r b l
+ const seen=new Array(n*n).fill(false);const stack=[0];seen[0]=true;
+ // start at top-right (cell n-1), carve from there
+ stack[0]=n-1;seen.fill(false);seen[n-1]=true;
+ while(stack.length){
+  const cur=stack[stack.length-1],x=cur%n,y=Math.floor(cur/n);
+  const nb=[];
+  if(y>0&&!seen[cur-n])nb.push([cur-n,0,2]);
+  if(x<n-1&&!seen[cur+1])nb.push([cur+1,1,3]);
+  if(y<n-1&&!seen[cur+n])nb.push([cur+n,2,0]);
+  if(x>0&&!seen[cur-1])nb.push([cur-1,3,1]);
+  if(!nb.length){stack.pop();continue}
+  const [nx,a,b]=pick(r,nb);wall[cur][a]=0;wall[nx][b]=0;seen[nx]=true;stack.push(nx);
+ }
+ wall[n-1][1]=0; // entrance right side top row
+ wall[n*(n-1)][3]=0; // exit left side bottom row
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);
+ ctx.strokeStyle=getComputedStyle(cv).getPropertyValue('--c').trim()||'#000';ctx.lineWidth=lv===0?14:11;ctx.lineCap='round';
+ const m=ctx.lineWidth/2+2, s=(W-2*m)/n;
+ ctx.beginPath();
+ for(let i=0;i<n*n;i++){
+  const x=m+(i%n)*s,y=m+Math.floor(i/n)*s,w=wall[i];
+  if(w[0]){ctx.moveTo(x,y);ctx.lineTo(x+s,y)}
+  if(w[1]){ctx.moveTo(x+s,y);ctx.lineTo(x+s,y+s)}
+  if(w[2]){ctx.moveTo(x,y+s);ctx.lineTo(x+s,y+s)}
+  if(w[3]){ctx.moveTo(x,y);ctx.lineTo(x,y+s)}
+ }
+ ctx.stroke();
+ const st=cv.parentElement.querySelector('.st'), en=cv.parentElement.querySelector('.en');
+ st.style.alignSelf='flex-start';st.style.marginTop='0';en.style.alignSelf='flex-end';
+}
+function fit(root){
+ root.querySelectorAll('.note').forEach(note=>{
+  const frame=note.querySelector('.frame'),body=note.querySelector('.body');
+  let fs=20;body.style.setProperty('--fs',fs+'px');
+  while(fs>12&&frame.scrollHeight>frame.clientHeight+1){fs-=1;body.style.setProperty('--fs',fs+'px');
+   note.querySelectorAll('.box').forEach(b=>{b.style.width=Math.round(fs*2)+'px';b.style.height=Math.round(fs*2.2)+'px'});
+   note.querySelectorAll('.ex').forEach(b=>{b.style.width=Math.round(fs*2.6)+'px'});
+  }
+ });
+}
+function paint(root,seed){
+ root.querySelectorAll('canvas[data-mirror]').forEach(drawMirror);
+ root.querySelectorAll('canvas[data-maze]').forEach((cv,i)=>drawMaze(cv,seed+i*97));
+ fit(root);
+}
+
+/* ---------- state & UI ---------- */
+const $=id=>document.getElementById(id);
+const KEY='matmon-app-v1';
+const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nהחדר של עומר\nבארגז הצעצועים',mode:'single',grade:'8.5',names:'',kids:[{name:'נועה',age:8},{name:'איתי',age:6},{name:'מיה',age:4}],theme:'none',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,ink:'bw',seed:1234};
+let st;
+try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st=Object.assign({},DEF)}
+const typesBox=$('types');
+typesBox.innerHTML=Object.entries(TYPES).filter(([k,t])=>!t.claude).map(([k,t])=>`<label><input type="checkbox" id="t-${k}" data-t="${k}">${t.name}</label>`).join('');
+
+function kidRow(k,i){return `<div class="kid"><input type="text" aria-label="שם" placeholder="שם" value="${esc(k.name||'')}" data-k="${i}" data-f="name"><input type="number" aria-label="גיל" min="3" max="13" placeholder="גיל" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><button type="button" class="x" aria-label="הסרה" data-del="${i}">×</button></div>`}
+function drawKids(){$('kids').innerHTML=st.kids.map(kidRow).join('')}
+
+function toForm(){
+ $('places').value=st.places;$('names').value=st.names;$('grade').value=st.grade;$('theme').value=st.theme;
+ $(st.mode==='family'?'modeFamily':'modeSingle').checked=true;
+ ({'-1.5':$('dEasy'),'0':$('dMid'),'1.5':$('dHard')}[st.diff]||$('dMid')).checked=true;
+ $(st.fin==='place'?'finPlace':'finPw').checked=true;
+ $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('useClaude').checked=st.useClaude;
+ document.querySelectorAll('[data-t]').forEach(c=>c.checked=st.types[c.dataset.t]!==false);
+ drawKids();sync();
+}
+function sync(){
+ $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
+ $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';
+ $('inkThemeL').hidden=st.theme==='none';
+ $('password').placeholder=(THEMES[st.theme]||THEMES.none).pw;
+}
+function fromForm(){
+ st.places=$('places').value;st.names=$('names').value;st.grade=$('grade').value;st.theme=$('theme').value;
+ st.mode=$('modeFamily').checked?'family':'single';
+ st.diff=document.querySelector('input[name=diff]:checked')?.value||'0';
+ st.fin=$('finPlace').checked?'place':'pw';
+ st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
+ if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
+ st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.useClaude=$('useClaude').checked;
+ document.querySelectorAll('[data-t]').forEach(c=>st.types[c.dataset.t]=c.checked);
+ document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(k)k[inp.dataset.f]=inp.dataset.f==='age'?(inp.value?+inp.value:''):inp.value});
+ save();sync();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}window.claude?.hot?.snapshot?.(()=>st)}
+
+const form=$('f');
+form.addEventListener('input',fromForm);
+form.addEventListener('change',fromForm);
+$('kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;st.kids.splice(+d.dataset.del,1);drawKids();save()});
+$('addKid').addEventListener('click',()=>{st.kids.push({name:'',age:''});drawKids();save();$('kids').lastElementChild.querySelector('input').focus()});
+
+function say(t,err){const m=$('msg');m.textContent=t||'';m.className=err?'err':''}
+const pagesEl=$('pages');
+function zoomFit(){const w=$('viewer').clientWidth-32;pagesEl.style.setProperty('--z',Math.min(1,w/794).toFixed(3))}
+new ResizeObserver(zoomFit).observe($('viewer'));
+
+let built=false;
+async function generate(){
+ fromForm();
+ say('');
+ try{
+  st.claudeOn=!!(st.useClaude&&sampleOK);
+  if(st.mode==='family'&&!st.kids.some(k=>k.age))throw new Error('במצב משפחתי צריך לפחות ילד אחד עם גיל.');
+  if(st.claudeOn)say('Claude כותב חידות מחורזות...');
+  const res=await build(st,st.seed);
+  pagesEl.innerHTML=res.html;
+  try{await document.fonts?.load('700 40px Rubik')}catch(e){}
+  await document.fonts?.ready;
+  paint(pagesEl,st.seed);zoomFit();
+  const pages=pagesEl.querySelectorAll('.page').length;
+  $('info').innerHTML=`<b>${res.count} פתקים</b> על ${pages} עמודים${st.solutions?' (כולל דף פתרונות)':''}.`;
+  ['shuffle','pdf','print'].forEach(i=>$(i).disabled=false);
+  if(st.claudeOn&&!$('msg').textContent.startsWith('לא'))say('');
+  built=true;
+ }catch(e){say(e.message||'משהו השתבש.',true)}
+}
+form.addEventListener('submit',e=>{e.preventDefault();generate()});
+$('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);save();generate()});
+$('print').addEventListener('click',()=>{try{window.print()}catch(e){say('ההדפסה לא זמינה בתצוגה הזו. נסו "הורדת PDF".',true)}});
+
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('טעינה נכשלה'));document.head.appendChild(s)})}
+let downloads=null,sampleOK=false;
+$('pdf').addEventListener('click',async()=>{
+ const b=$('pdf');b.disabled=true;const old=b.textContent;
+ try{
+  b.textContent='מכין PDF...';
+  if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const box=document.createElement('div');box.className='measure';box.innerHTML=pagesEl.innerHTML;document.body.appendChild(box);
+  paint(box,st.seed);
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  const pg=box.querySelectorAll('.page');
+  for(let i=0;i<pg.length;i++){
+   b.textContent=`מכין PDF... ${i+1}/${pg.length}`;
+   const cv=await html2canvas(pg[i],{scale:2,backgroundColor:'#fff',logging:false});
+   if(st.ink==='bw'){const x=cv.getContext('2d'),d=x.getImageData(0,0,cv.width,cv.height),a=d.data;for(let j=0;j<a.length;j+=4){const g=a[j]*.3+a[j+1]*.59+a[j+2]*.11;a[j]=a[j+1]=a[j+2]=g}x.putImageData(d,0,0)}
+   if(i)pdf.addPage();
+   pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,297);
+  }
+  box.remove();
+  const blob=pdf.output('blob');
+  const name='פתקי-מטמון.pdf';
+  if(downloads){
+   try{await downloads.save({filename:name,data:blob});say('ה-PDF נשמר.')}
+   catch(e){if(e?.code!=='declined')say('לא הצלחתי לשמור את הקובץ כאן.',true)}
+  }else if(window.top!==window.self){
+   say('בתצוגה הזו אי אפשר להוריד קבצים. פתחו את המחולל מהקישור הציבורי שלו כדי להוריד PDF.',true);
+  }else{
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('ה-PDF ירד למחשב.');
+  }
+ }catch(e){say('לא הצלחתי ליצור PDF: '+(e.message||e),true)}
+ finally{b.disabled=false;b.textContent=old}
+});
+
+function start(data){
+ if(data&&data.places!==undefined)st=Object.assign({},DEF,data);
+ toForm();
+ if(st.places.trim())generate();
+}
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+
+(async()=>{
+ try{downloads=await window.claude?.use?.('downloads')||null}catch(e){}
+ try{const s=await window.claude?.use?.('sample');if(s){sampleOK=true;$('claudeBox').hidden=false}}catch(e){}
+})();
+}
+</script>
+</body>
+</html>
