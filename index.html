@@ -228,6 +228,77 @@ footer .hact button{flex:none!important}
 @media print{.toast{display:none!important}}
 
 /* ===== printable notes (always black on white) ===== */
+.note .ptype{font-size:12px;font-weight:500;color:#444;margin-top:2px;letter-spacing:.2px}
+.note .hl{margin:0}
+.nfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-top:6px}
+.tease{margin:0;font-size:.82em;font-style:italic}
+.piece{display:flex;gap:4px;align-items:center;font-size:.9em}
+.piece span{display:inline-flex;flex-direction:column;align-items:center;border:2px solid #000;border-radius:8px;min-width:1.7em;padding:0 4px;font-weight:700;line-height:1.1}
+.piece small{font-size:.6em;font-weight:500}
+.boxes.meta .box{position:relative}.boxes.meta .box small{position:absolute;bottom:-1.25em;left:0;right:0;text-align:center;font-size:11px}
+.boxes.meta{margin-bottom:14px}.mslot{display:inline-flex;gap:4px}
+.pics{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:4px 0}
+.pics .emo{font-size:52px;line-height:1.1}
+.pics.opts .opt,.pics .opt{border:2px dashed #000;border-radius:14px;padding:4px 10px;display:inline-flex;flex-direction:column;align-items:center}
+.opt .stars{font-size:15px;letter-spacing:1px}.opt .lt{font-size:1.2em}
+.cntbox{font-size:34px;letter-spacing:6px;text-align:center;border:2px solid #000;border-radius:12px;padding:2px 14px;align-self:center;margin:0 auto 4px;width:max-content}
+.shadow{display:flex;justify-content:center}
+.moves{display:flex;flex-direction:column;gap:4px;margin:2px 0}
+.moves{flex-direction:row!important;justify-content:center;gap:14px!important}.mv{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px dashed #000;border-radius:12px;padding:4px 10px;text-align:center}.mv .emo{font-size:40px}.mv .dots{letter-spacing:3px}
+.xwrap{display:flex;gap:14px;align-items:flex-start}
+.xgrid{display:flex;flex-direction:column;gap:3px}.xrow{display:flex;gap:3px;align-items:center}
+.xn{width:1.2em;font-size:.8em;text-align:center}
+.tb.sp{visibility:hidden}
+.pic.sm .emo{font-size:80px}
+.xclues{margin:0;padding-inline-start:18px;font-size:.85em}
+.seats{display:flex;gap:8px;justify-content:center}
+.seat{border:2px solid #000;border-radius:10px;padding:4px 8px;text-align:center;min-width:110px;display:flex;flex-direction:column;gap:2px}
+.seat .ln{width:auto;margin-top:6px}
+.clues{margin:6px 0;padding-inline-start:20px}
+.phwrap,.clkwrap,.crdwrap,.wswrap{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pad{border-collapse:collapse}.pad td{border:1.5px solid #000;width:52px;height:40px;text-align:center;vertical-align:middle;line-height:1.1}.pad small{display:block;font-size:12px}
+.egrp{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin:6px 0}
+.eword{display:inline-flex;gap:8px;align-items:center;border-bottom:1.5px dotted #000;padding-bottom:3px}
+.ph,.mc{font-weight:700;font-size:1.1em;letter-spacing:1px}
+.mkey{display:grid;grid-template-columns:repeat(6,1fr);gap:1px 8px;font-size:.78em}
+.mkey i{font-style:normal;letter-spacing:1px}
+.grid5{border-collapse:collapse}.grid5 td,.grid5 th{border:1.5px solid #000;width:30px;height:28px;text-align:center;font-weight:600}
+.grid5 th{border:none;font-weight:700}
+.crd{font-weight:700;border:1.5px solid #000;border-radius:6px;padding:1px 6px}
+.crds,.clks,.pigs{max-width:100%}
+.pigkey{display:flex;gap:16px;justify-content:center;margin:2px 0}
+.wsg{border-collapse:collapse}.wsg td{width:30px;height:30px;text-align:center;font-weight:700;font-size:1.1em;border:1px solid #999}
+.wsl{display:flex;flex-direction:column;gap:2px;font-size:.95em}
+.lamps,.coins{border:1.5px solid #000;border-radius:8px;padding:2px 5px}.lamps{display:inline-flex;gap:3px}.lamps i{font-style:normal;font-size:20px;width:1.1em;text-align:center}
+.coins{display:inline-flex;flex-wrap:wrap;gap:2px;max-width:130px}.coins i{font-style:normal;font-size:11px;font-weight:700;border:1.5px solid #000;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center}
+.steps{margin:0;padding-inline-start:20px;font-size:1.1em;font-weight:700}
+.sqs{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center}
+.sq{display:flex;gap:6px;align-items:center}.sq span{font-weight:700;font-size:1.15em}
+.doors{display:flex;gap:8px;justify-content:center}
+.door{border:2px solid #000;border-radius:12px 12px 2px 2px;padding:6px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:90px}
+.door b{font-size:1.2em;letter-spacing:2px}
+.box.sm{display:inline-block;width:1.6em;height:1.6em;vertical-align:middle}
+.diffs{display:flex;gap:18px;justify-content:center}.diffs small{display:block;text-align:center}
+.tiles{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.tiles span{border:2px solid #000;border-radius:8px;width:2em;height:2em;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:1.25em}
+/* full pages: prologue, certificate, solutions extras */
+.page.prologue,.page.cert{padding:44px 54px}
+.pin,.cin{border:3px double #000;border-radius:22px;flex:1;padding:28px 34px;display:flex;flex-direction:column;gap:6px;font-size:19px;line-height:1.55}
+.pin h1,.cin h1{text-align:center;margin:4px 0 8px;font-size:32px}
+.pin h3{margin:8px 0 0;font-size:21px}.pin ul{margin:0;padding-inline-start:22px}
+.ptag{text-align:center;font-size:14px;letter-spacing:2px;border:1.5px solid #000;border-radius:999px;align-self:center;padding:2px 14px}
+.to .ln{display:inline-block;width:120px;border-bottom:1.5px solid #000;margin-inline-start:6px}
+.pin .go{text-align:center;margin-top:auto;font-size:21px}
+.cin{align-items:center;text-align:center}.csub{font-style:italic}
+.cnames{min-height:2.4em;font-size:26px;display:flex;gap:14px}.cnames .ln{display:inline-block;width:170px;border-bottom:1.5px solid #000}
+.csig{display:flex;justify-content:space-around;align-items:center;width:100%;margin-top:auto}
+.csig>div{display:flex;flex-direction:column;align-items:center}.csig .ln{display:inline-block;width:150px;border-bottom:1.5px solid #000}
+.seal{border:2px dashed #000;border-radius:50%;width:110px;height:110px;display:flex!important;align-items:center;justify-content:center;font-size:14px}
+.cin .small{font-size:14px;margin:0}
+.soltail{display:flex;gap:16px;align-items:flex-start;margin-top:12px}.soltail .tips{flex:1}
+.share{display:flex;gap:10px;align-items:center;border:1.5px dashed #000;border-radius:12px;padding:8px;font-size:13px;max-width:300px}
+.share .qr svg{display:block;width:96px;height:96px}
+
 .page{width:794px;height:1123px;background:#fff;color:#000;display:flex;flex-direction:column;font-family:Rubik,Arial,sans-serif;direction:rtl;overflow:hidden;color-scheme:light}
 .note{--c:#000;--t:#fff;height:561.5px;padding:30px 40px;position:relative;display:flex;flex-direction:column}
 .note+.note{border-top:2px dashed #000}
@@ -254,7 +325,7 @@ canvas.mirror{display:block;margin:12px auto 0;max-width:100%}
 .triv{margin:2px 0;padding-inline-start:26px}
 .triv li{margin-bottom:5px;font-size:.88em}
 .trow{display:flex;gap:4px;margin-top:3px}
-.tb{width:28px;height:30px;border:2px solid var(--c);border-radius:5px;background:#fff;display:inline-block}
+.tb{width:1.4em;height:1.5em;border:2px solid var(--c);border-radius:5px;background:#fff;display:inline-block}
 .tb.hi{border-width:4px;background:#d9d9d9}
 .ln{display:inline-block;border-bottom:2px solid #000;width:110px;margin-inline-start:6px}
 .math{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px;row-gap:10px}
@@ -406,7 +477,7 @@ table.abc tr.n td{font-size:12px}
    <legend>כתב סתרים ארוך</legend>
    <p class="help">הודעה שלמה בכתב סתרים, שרק אחרי שמפענחים את כולה מגלים לאן ללכת. מתאים מגיל 7 בערך.</p>
    <select id="longc">
-    <option value="none">בלי</option><option value="one">בפתק אחד</option><option value="some">בחצי מהפתקים</option><option value="all">בכל הפתקים</option>
+    <option value="none">בלי</option><option value="one">כן, בשיא של המסע (פתק אחד)</option>
    </select>
    <div id="longBox" hidden style="display:flex;flex-direction:column;gap:6px">
     <label class="help" for="longText">ההודעה שלכם (לא חובה). את המקום כותבים כ-{מקום}</label>
@@ -415,7 +486,9 @@ table.abc tr.n td{font-size:12px}
   </fieldset>
   <fieldset>
    <legend>סוגי חידות</legend>
-   <p class="help">ברירת המחדל: גיוון אוטומטי בין כל הסוגים שמתאימים לגיל.</p>
+   <label class="chk"><input type="checkbox" id="easy">קריאה קלה: בלי כתב ראי, אות מתחזה ואותיות זזות (מתאים גם לילדים עם קשיי קריאה)</label>
+   <label class="chk"><input type="checkbox" id="meta" checked>חידת-על: כל פתק נותן חתיכה 🧩 מהסיסמה, ובסוף מרכיבים אותה</label>
+   <p class="help">ברירת המחדל: גיוון אוטומטי בין כל הסוגים שמתאימים לגיל (35 סוגים), בלי אותו סוג פעמיים ברצף.</p>
    <div class="checks" id="types"></div>
   </fieldset>
   <fieldset id="claudeBox" hidden>
@@ -425,8 +498,10 @@ table.abc tr.n td{font-size:12px}
   <fieldset>
    <legend>הדפסה</legend>
    <label class="chk"><input type="checkbox" id="solutions" checked>דף פתרונות להורים</label>
-   <label class="chk"><input type="checkbox" id="nikud">טקסט מנוקד (לילדים שמתחילים לקרוא)</label>
-   <p class="help">הניקוד נעשה אוטומטית בעזרת הנקדן של דיקטה, ולכן צריך חיבור לאינטרנט. כתבי סתרים וחידות אותיות נשארים בלי ניקוד.</p>
+   <label class="chk"><input type="checkbox" id="cert" checked>תעודת "צייד מטמון רשמי" לסיום</label>
+   <label class="lbl" for="nikudMode" style="margin:8px 0 0;font-weight:500">ניקוד</label>
+   <select id="nikudMode"><option value="off">בלי ניקוד</option><option value="age">לפי הגיל (מלא עד גיל 7, חלקי בגילאי 8–9)</option><option value="full">ניקוד מלא בכל הפתקים</option></select>
+   <p class="help">הניקוד נעשה אוטומטית בעזרת הנקדן של דיקטה, ולכן צריך חיבור לאינטרנט. כתבי סתרים, חידות אותיות ותיבות התשובה נשארים בלי ניקוד.</p>
   </fieldset>
  </details>
 
@@ -503,28 +578,28 @@ const RID = {
 };
 
 const ACR = {
- 'א':['אל תוותרו, אתם כבר קרובים,','איזה כיף לחפש ולגלות סודות,'],
- 'ב':['בעיניים פקוחות חפשו בכל פינה,','בואו נגלה יחד את הפתק הבא,'],
- 'ג':['גם אם קשה – ממשיכים בגבורה,','גלו את הסוד, הוא מחכה בסבלנות,'],
- 'ד':['דרך ארוכה עברתם, ועוד קצת נשאר,','דעו לכם: התשובה מסתתרת כאן,'],
- 'ה':['הנה מגיעה חידה חדשה ומסקרנת,','היו חכמים והתבוננו בזהירות,'],
- 'ו':['ויש פה סוד קטן שרק חכמים יגלו,','וכל מי שקורא בעיון – ימצא,'],
- 'ז':['זה הזמן להיות סקרנים במיוחד,','זכרו: כל פתק מוביל לפתק הבא,'],
- 'ח':['חפשו היטב, אל תפספסו שום דבר,','חכמים כמוכם יפתרו את זה מהר,'],
- 'ט':['טוב לחשוב רגע לפני שרצים,','טיפה סבלנות – והמטמון שלכם,'],
- 'י':['יש פה רמז קטן, אבל הוא חבוי,','יחד, כמו צוות, תגיעו רחוק,'],
- 'כ':['כל הכבוד שהגעתם עד הלום,','כאן הסוד מחכה, רק צריך לראות,'],
- 'ל':['לאט לאט קראו כל שורה,','לא כל סוד כתוב באמצע הדף,'],
- 'מ':['מי שמחפש מטמון – שיקרא בעיון,','מהר מהר, הפתק הבא מחכה,'],
- 'נ':['נסו לחשוב כמו בלשים אמיתיים,','נראה אם תגלו את מה שמוסתר,'],
- 'ס':['סוד גדול מסתתר בשיר הזה,','סקרנים כמוכם בטח כבר מנחשים,'],
- 'ע':['עוד צעד קטן ואתם שם,','עיניים חדות ימצאו את הדרך,'],
- 'פ':['פתרון החידה קרוב מאוד,','פה ושם, בכל מקום, מחפשים,'],
- 'צ':['צריך רק לשים לב לפרטים,','צעד אחרי צעד מתקרבים,'],
- 'ק':['קראו לאט, הסוד מתחבא,','קדימה, הדרך עוד ממשיכה,'],
- 'ר':['רק מי שמסתכל טוב יגלה,','רוצו לשם כשתמצאו את התשובה,'],
- 'ש':['שימו לב לכל מילה ומילה,','שם, במקום הנכון, הפתק מחכה,'],
- 'ת':['תחשבו טוב, אתם כבר כמעט שם,','תמיד כדאי להסתכל על ההתחלה,']
+ 'א':['אות ראשונה – שם מתחיל כל סיפור,','אל תקראו רק עד הסוף, הביטו בהתחלה,'],
+ 'ב':['בראש כל שורה מחכה לכם משהו,','בדקו מלמעלה למטה, לאט ובעיון,'],
+ 'ג':['גם בלשים טובים מתחילים מההתחלה,','גלו מה מסתתר בצד ימין של השיר,'],
+ 'ד':['דווקא האות הראשונה היא החשובה,','דלגו על הסוף, הסוד לא שם,'],
+ 'ה':['הסתכלו היטב על תחילת השורה,','הראש של השורה יודע את הסוד,'],
+ 'ו':['ואם תקראו מלמעלה למטה – תגלו,','ועכשיו חפשו איפה כל שורה מתחילה,'],
+ 'ז':['זכרו: מה שבהתחלה – הוא המפתח,','זה לא סתם שיר, זה שיר עם סוד,'],
+ 'ח':['חפשו בקצה הימני של כל שורה,','חכמים מתחילים לקרוא מהאות הראשונה,'],
+ 'ט':['טוב להתחיל מההתחלה, כך אומרים,','טמון כאן סוד בראשי השורות,'],
+ 'י':['ימינה הביטו, לשם שמתחילים,','יש כאן מילה שיורדת מלמעלה למטה,'],
+ 'כ':['כל שורה פותחת באות חשובה,','כתבו את האותיות הראשונות לפי הסדר,'],
+ 'ל':['לא בסוף ולא באמצע – בהתחלה,','לאט לאט, אות אחרי אות, מלמעלה,'],
+ 'מ':['מתחילים מהראש, לא מהזנב,','מלמעלה למטה יורדת מילה סודית,'],
+ 'נ':['נסו לקרוא רק את האות הראשונה,','נראה שהסוד עומד בתחילת הדרך,'],
+ 'ס':['סודות אוהבים לעמוד בראש השורה,','סמנו בעיגול כל אות פותחת,'],
+ 'ע':['עכשיו הביטו על הטור הימני,','עקבו אחרי ההתחלות, הן מובילות,'],
+ 'פ':['פותחים כל שורה – ושם הסוד,','פשוט מאוד: הראשונה היא הרמז,'],
+ 'צ':['צריך רק לחבר את ההתחלות,','צעד ראשון בכל שורה מגלה אות,'],
+ 'ק':['קראו את השיר מלמעלה למטה,','קודם כול – האות הראשונה,'],
+ 'ר':['ראש השורה הוא המקום לחפש,','רמז קטן: התחילו מימין,'],
+ 'ש':['שימו לב לאות שפותחת כל שורה,','שם, בהתחלה, מחכה התשובה,'],
+ 'ת':['תחברו את הראשונות ותגלו לאן,','תתחילו מההתחלה, ותמצאו את הדרך,']
 };
 
 const RAINBOW=['#e0452b','#1f6fd1','#138a4f','#d98a00','#8a3fb3','#d6336c','#0f8a8a'];
@@ -536,16 +611,39 @@ const SYMS = '★●▲■◆♥♣♠☀☾☂✿✈☺♪✚✦✪☘⚑♦○
 const TYPES = {
  maze:{name:'מבוך',lv:[0,1]},
  picture:{name:'תמונה סודית',lv:[0]},
+ sound:{name:'צליל ראשון',lv:[0]},
+ count:{name:'סופרים נקודות',lv:[0]},
+ shadow:{name:'של מי הצל?',lv:[0]},
+ move:{name:'משימת תנועה',lv:[0]},
+ rebus:{name:'תמונות ואות ראשונה',lv:[1,2]},
+ size:{name:'מהקטן לגדול',lv:[1,2,3]},
+ arrows:{name:'מסלול חצים',lv:[1,2,3,4]},
  riddles:{name:'חידות ואות ראשונה',lv:[1,2,3]},
- trivia:{name:'שאלות ידע',lv:[1,2,3]},
- symbol:{name:'כתב סתרים',lv:[1,2,3]},
- mirror:{name:'כתב ראי',lv:[1,2,3]},
- math:{name:'קוד המספרים',lv:[2,3]},
- impostor:{name:'אות מתחזה',lv:[2,3]},
- acrostic:{name:'שיר סודי',lv:[2,3]},
- shift:{name:'אותיות זזות',lv:[3]},
+ trivia:{name:'שאלות ידע',lv:[1,2,3,4],fam:'trivia'},
+ symbol:{name:'כתב סתרים',lv:[1,2,3,4],fam:'cipher'},
+ mirror:{name:'כתב ראי',lv:[1,2,3,4]},
+ math:{name:'קוד המספרים',lv:[2,3,4],fam:'number'},
+ impostor:{name:'אות מתחזה',lv:[2,3,4],fam:'letters'},
+ acrostic:{name:'שיר סודי',lv:[2,3,4]},
+ clock:{name:'שעונים סודיים',lv:[2,3,4],fam:'cipher'},
+ coords:{name:'מפת קואורדינטות',lv:[2,3,4],fam:'grid'},
+ seq:{name:'המשך הסדרה',lv:[2,3,4],fam:'letters'},
+ lock:{name:'מנעול הדלתות',lv:[2,3,4],fam:'number'},
+ diff:{name:'מצאו את ההבדלים',lv:[2,3,4],fam:'grid'},
+ anagram:{name:'אותיות מבולבלות',lv:[2,3,4],fam:'letters'},
+ weave:{name:'מילים שזורות',lv:[2,3,4],fam:'letters'},
+ shift:{name:'אותיות זזות',lv:[3,4],fam:'cipher'},
+ cross:{name:'תשבץ קטן',lv:[3,4],fam:'trivia'},
+ logic:{name:'חידת היגיון',lv:[3,4]},
+ phone:{name:'צופן טלפון',lv:[3,4],fam:'cipher'},
+ pigpen:{name:'צופן הדיר',lv:[3,4],fam:'cipher'},
+ wordsearch:{name:'תפזורת',lv:[3,4],fam:'grid'},
+ morse:{name:'צופן מורס',lv:[3,4],fam:'cipher'},
+ coins:{name:'קופת המטבעות',lv:[3,4],fam:'number'},
+ atbash:{name:'צופן אתב"ש',lv:[4],fam:'cipher'},
+ binary:{name:'לוח נורות',lv:[4],fam:'number'},
  longc:{name:'כתב סתרים ארוך',lv:[],special:true},
- rhyme:{name:'חידה מחורזת (Claude)',lv:[1,2,3],claude:true}
+ rhyme:{name:'חידה מחורזת (Claude)',lv:[1,2,3,4],claude:true}
 };
 
 /* ---------- helpers ---------- */
@@ -576,11 +674,11 @@ function parsePlace(raw){
  }
  if(kw&&letters(kw).length!==[...kw].filter(isL).length)kw=null;
  if(kw&&/[^\u05D0-\u05EA]/.test(kw))kw=null;
- let emo=null;
+ let emo=null,ew=null;
  const stems=t=>{t=t.replace(/[^\u05D0-\u05EA]/g,'');const o=[t];for(let k=1;k<=2;k++)if(/^[הלבומש]+$/.test(t.slice(0,k)))o.push(t.slice(k));return o};
  const toks=text.split(/\s+/).flatMap(stems);
- for(const [w,e] of EMO){if(toks.includes(w)){emo=e;break}}
- return {raw,text,kw,pre,post,emo};
+ for(const [w,e] of EMO){if(toks.includes(w)){emo=e;ew=w;break}}
+ return {raw,text,kw,pre,post,emo,ew};
 }
 
 function boxesFor(text){
@@ -720,10 +818,11 @@ function pLong(place,lv,r,who,custom){
  const words=msg.split(/\s+/).filter(Boolean).map(w=>{const sy=[...w].map(c=>isL(c)?map[norm(c)]:esc(c)).join('');const n=[...w].filter(isL).length;return `<span class="lw"><span class="sy">${sy}</span><span class="wl" style="min-width:${Math.max(1,n)*1.1}em"></span></span>`}).join('');
  return {html:`<p>הודעה סודית ארוכה! פענחו את כולה בעזרת הטבלה, וכתבו כל מילה על הקו שמתחתיה. רק בסוף תגלו לאן ללכת.</p><div class="lwrap">${words}</div><table class="key">${key}</table>`,extra:msg};
 }
-function pShift(text){
- const sh=c=>AB[(AB.indexOf(norm(c))+1)%22];
+function pShift(text,k=1){
+ const sh=c=>AB[(AB.indexOf(norm(c))+k)%22];
  const enc=wordsOf(text).map(w=>[...w].filter(isL).map(sh).join('')).join('  ');
- return {html:`<p>כל אות בהודעה זזה צעד אחד קדימה באלף-בית (במקום א כתוב ב). כתבו במקום כל אות את האות <u>שלפניה</u>:</p><div class="scramble">${esc(enc)}</div><div class="strip">${AB.map(l=>`<span>${l}</span>`).join('')}</div><div class="boxes">${boxesFor(text)}</div>`};
+ const kw=k===1?'צעד אחד':k===2?'שני צעדים':'שלושה צעדים';
+ return {html:`<p>כל אות בהודעה זזה <b>${kw}</b> קדימה באלף-בית. כתבו במקום כל אות את האות ש${k===1?'לפניה':`נמצאת ${kw} לפניה`}:</p><div class="scramble">${esc(enc)}</div><div class="strip">${AB.map(l=>`<span>${l}</span>`).join('')}</div><div class="boxes">${boxesFor(text)}</div>`,extra:`הזזה ב-${k}`};
 }
 
 function pRiddles(p,lv,r){
@@ -737,7 +836,7 @@ function pAcrostic(p,r){
  const used={};
  const lines=[...p.kw].map(c=>{const l=norm(c);const k=(used[l]=(used[l]??Math.floor(r()*2))+1)%2;return ACR[l][k]});
  lines[lines.length-1]=lines[lines.length-1].replace(/,$/,'!');
- return {html:`<div class="poem">${lines.map(s=>`<p>${esc(s)}</p>`).join('')}</div><p style="margin-top:10px;font-size:.9em"><i>והסוד הכי גדול? הוא מחכה בראש כל שורה...</i></p>${kwBoxes(p)}`};
+ return {html:`<div class="poem">${lines.map(s=>`<p>${esc(s)}</p>`).join('')}</div>${kwBoxes(p)}`};
 }
 
 
@@ -749,20 +848,20 @@ const TRIV=[
  [1,'אוזן','בעזרת מה שומעים?'],[1,'אף','בעזרת מה מריחים?'],[1,'ספר','מה שואלים בספרייה וקוראים בבית?'],[1,'חנוכה','באיזה חג מדליקים נרות שמונה ימים?'],
  [1,'פסח','באיזה חג אוכלים מצות?'],[1,'פורים','באיזה חג מתחפשים?'],[1,'גשם','מה יורד מהעננים ומרטיב את כולם?'],[1,'פיל','לאיזו חיה יש חדק?'],
  [1,'גזר','איזה ירק כתום אוהבים לאכול ארנבים?'],[1,'לחם','מה האופה אופה במאפייה?'],
- [2,'פריז','מהי בירת צרפת?'],[2,'ירושלים','מהי בירת ישראל?'],[2,'לונדון','מהי בירת אנגליה?'],[2,'רומא','מהי בירת איטליה?'],
+ [2,'גמל','איזו חיה הולכת במדבר ויש לה דבשת?'],[2,'ירושלים','מהי בירת ישראל?'],[2,'לונדון','מהי בירת אנגליה?'],[2,'רומא','מהי בירת איטליה?'],
  [2,'מאדים','איזה כוכב לכת נקרא "הכוכב האדום"?'],[2,'נילוס','מהו הנהר הארוך שזורם במצרים?'],[2,'כנרת','מהו האגם הגדול של ישראל?'],
- [2,'אפריקה','באיזו יבשת חיים אריות וזברות בטבע?'],[2,'פינגווין','איזו ציפור לא עפה, אבל שוחה מצוין בים הקר?'],[2,'דולפין','איזה יונק חכם שוחה בים וקופץ מעל הגלים?'],
+ [2,'אפריקה','באיזו יבשת חיים אריות וזברות בטבע?'],[2,'נמלה','מי קטנה מאוד, חרוצה, וסוחבת פירורים לקן?'],[2,'דולפין','איזה יונק חכם שוחה בים וקופץ מעל הגלים?'],
  [2,'עכביש','למי יש שמונה רגליים והוא טווה קורים?'],[2,'זחל','מה היה הפרפר לפני שהיה פרפר?'],[2,'מטוס','באיזה כלי תחבורה טסים לחו"ל?'],
- [2,'אלף','מהי האות הראשונה באלף-בית?'],[2,'ספטמבר','באיזה חודש מתחילה שנת הלימודים?'],[2,'אוויר','מה אנחנו נושמים?'],
+ [2,'אלף','מהי האות הראשונה באלף-בית?'],[2,'ספטמבר','באיזה חודש מתחילה שנת הלימודים?'],[2,'ינשוף','איזו ציפור ערה בלילה ואומרת הו-הו?'],
  [2,'כדורגל','באיזה משחק בועטים בכדור לתוך השער?'],[2,'פסנתר','לאיזה כלי נגינה יש קלידים שחורים ולבנים?'],[2,'גיטרה','לאיזה כלי נגינה יש בדרך כלל שישה מיתרים?'],
  [2,'אילת','איזו עיר נמצאת בקצה הדרומי של ישראל, ליד הים האדום?'],[2,'חרמון','על איזה הר בישראל יורד שלג כמעט בכל חורף?'],[2,'צפון','לאיזה כיוון מצביעה מחט המצפן?'],
  [2,'שבת','באיזה יום בשבוע מדליקים נרות בערב ונחים?'],[2,'קנגורו','איזו חיה מאוסטרליה קופצת ונושאת את הגור בכיס?'],
  [3,'ברלין','מהי בירת גרמניה?'],[3,'מדריד','מהי בירת ספרד?'],[3,'טוקיו','מהי בירת יפן?'],[3,'קהיר','מהי בירת מצרים?'],[3,'אתונה','מהי בירת יוון?'],
- [3,'יופיטר','מהו כוכב הלכת הגדול ביותר במערכת השמש?'],[3,'אוורסט','מהו ההר הגבוה בעולם?'],[3,'לוויתן','מהו היונק הגדול ביותר בעולם?'],
+ [3,'צדק','מהו כוכב הלכת הגדול ביותר במערכת השמש?'],[3,'זברה','לאיזו חיה יש פסים בשחור ולבן?'],[3,'טלסקופ','באיזה מכשיר מסתכלים על כוכבים רחוקים?'],
  [3,'חמצן','איזה גז אנחנו צריכים כדי לנשום?'],[3,'משולש','איך נקראת צורה עם שלוש צלעות?'],[3,'מגנט','מה מושך אליו מסמרים מברזל?'],
  [3,'מצפן','באיזה מכשיר משתמשים כדי לדעת איפה הצפון?'],[3,'דינוזאור','איך נקראות הלטאות הענקיות שחיו לפני מיליוני שנים?'],[3,'אסיה','מהי היבשת הגדולה בעולם?'],
- [3,'הרצל','מי נקרא "חוזה המדינה"?'],[3,'מאה','כמה סנטימטרים יש במטר? (במילה)'],[3,'אוקיינוס','איך נקרא מקווה מים ענק, כמו השקט או האטלנטי?'],
- [3,'אנטארקטיקה','איזו יבשת מכוסה כמעט כולה בקרח?'],[3,'שבתאי','לאיזה כוכב לכת יש טבעות גדולות ויפות?'],[3,'צפרדע','איזה בעל חיים היה ראשן כשהיה קטן?']
+ [3,'הרצל','מי נקרא "חוזה המדינה"?'],[3,'מאה','כמה סנטימטרים יש במטר? (במילה)'],[3,'פירמידה','איך נקרא המבנה העתיק במצרים שיש לו ארבעה צדדים משולשים?'],
+ [3,'ונציה','באיזו עיר באיטליה שטים בסירות במקום לנסוע במכוניות?'],[3,'שבתאי','לאיזה כוכב לכת יש טבעות גדולות ויפות?'],[3,'צפרדע','איזה בעל חיים היה ראשן כשהיה קטן?']
 ];
 function triviaFor(l,lv){const lo=lv<=1?1:lv-1;return TRIV.filter(([m,a])=>m>=lo&&m<=Math.max(lv,1)&&[...a].map(norm).includes(l))}
 function pTrivia(p,lv,r){
@@ -773,7 +872,7 @@ function pTrivia(p,lv,r){
  return {html:`<p>ענו על כל שאלה, אות אחת בכל ריבוע. האותיות ב<b>ריבועים המודגשים</b> יגלו לאן ללכת:</p><ol class="triv">${rows}</ol>${kwBoxes(p)}`,extra:items.map(i=>i.a).join(', ')};
 }
 function pMaze(p,lv,r){
- return {html:`<p>${lv===0?'עזרו לי להגיע לסוף המבוך! בסוף מחכה המקום של הפתק הבא.':'עברו את המבוך עם העיפרון. בסוף תגלו לאן ללכת!'}</p><div class="maze-wrap"><div class="st"><span class="emo">🙂</span>התחלה</div><canvas data-maze="${lv}" data-ms="${r?Math.floor(r()*1e9):0}" width="760" height="760" style="width:290px;height:290px"></canvas><div class="en"><span class="emo">${p.emo||'⭐'}</span>${esc(p.text)}</div></div>`,maze:true};
+ return {html:`<p>${lv===0?'עזרו לי להגיע לסוף המבוך! בסוף מחכה המקום של הפתק הבא.':'עברו את המבוך עם העיפרון. בסוף תגלו לאן ללכת!'}</p><div class="maze-wrap"><div class="st"><span class="emo">🙂</span>התחלה</div><canvas data-maze="${lv}" data-ms="${r?Math.floor(r()*1e9):0}" width="760" height="760" style="width:230px;height:230px"></canvas><div class="en"><span class="emo">${p.emo||'⭐'}</span>${esc(p.text)}</div></div>`,maze:true};
 }
 
 function pPicture(p){
@@ -785,21 +884,253 @@ function pRhyme(p,text){
  return {html:`<div class="poem" style="font-size:1.08em">${lines.map(s=>`<p>${esc(s)}</p>`).join('')}</div><div class="boxes" style="margin-top:auto">התשובה: <span class="ln" style="width:240px"></span></div>`};
 }
 
+/* ---------- more puzzle types (escape-room pack) ---------- */
+const GV={'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,'י':10,'כ':20,'ל':30,'מ':40,'נ':50,'ס':60,'ע':70,'פ':80,'צ':90,'ק':100,'ר':200,'ש':300,'ת':400};
+const MORSE={'א':'.-','ב':'-...','ג':'--.','ד':'-..','ה':'---','ו':'.','ז':'--..','ח':'....','ט':'..-','י':'..','כ':'-.-','ל':'.-..','מ':'--','נ':'-.','ס':'-.-.','ע':'.---','פ':'.--.','צ':'.--','ק':'--.-','ר':'.-.','ש':'...','ת':'-'};
+const PHONE={2:'דהו',3:'אבג',4:'מנ',5:'יכל',6:'זחט',7:'רשת',8:'צק',9:'סעפ'};
+const SND={'א':[['אריה','🦁'],['אננס','🍍'],['אופניים','🚲']],'ב':[['בננה','🍌'],['בלון','🎈'],['ברווז','🦆']],'ג':[['גזר','🥕'],['גלידה','🍦'],['גמל','🐪']],'ד':[['דג','🐟'],['דבורה','🐝'],['דלעת','🎃']],'ה':[['הר','⛰️'],['המבורגר','🍔'],['הליקופטר','🚁']],'ו':[['ורד','🌹'],['וופל','🧇']],'ז':[['זברה','🦓'],['זאב','🐺'],['זית','🫒']],'ח':[['חתול','🐈'],['חסה','🥬'],['חלב','🥛']],'ט':[['טרקטור','🚜'],['טווס','🦚'],['טלפון','📱']],'י':[['ירח','🌙'],['ינשוף','🦉'],['יד','✋']],'כ':[['כלב','🐕'],['כדור','⚽'],['כוכב','⭐']],'ל':[['לימון','🍋'],['לב','❤️'],['לחם','🍞']],'מ':[['מטוס','✈️'],['מפתח','🔑'],['מטריה','☂️']],'נ':[['נמר','🐅'],['נחש','🐍'],['נר','🕯️']],'ס':[['סוס','🐴'],['סבון','🧼'],['סוכריה','🍬']],'ע':[['עוגה','🎂'],['עכבר','🐭'],['ענן','☁️']],'פ':[['פיל','🐘'],['פרפר','🦋'],['פיצה','🍕']],'צ':[['צב','🐢'],['ציפור','🐦'],['צפרדע','🐸']],'ק':[['קוף','🐒'],['קיפוד','🦔'],['קשת','🌈']],'ר':[['רכבת','🚂'],['רובוט','🤖'],['רימון','🍎']],'ש':[['שמש','☀️'],['שעון','⏰'],['שוקולד','🍫']],'ת':[['תפוח','🍏'],['תות','🍓'],['תוכי','🦜']]};
+SND['ר'][2]=['רגל','🦵'];
+const DIST=['על המדף','מתחת לשטיח','ליד החלון','בתוך הארון','מאחורי הווילון','ליד העציץ','מתחת לשולחן','בסל הכביסה','ליד הדלת','מתחת לכרית','על הכיסא','ליד המראה'];
+const WS_W=['חתול','כלב','דג','פרח','בית','עץ','שמש','ירח','גשם','ענן','תפוח','בננה','לחם','מים','סוס','פיל','דוב','צב','חלב','גזר','כדור','ספר','עט','נר','שיר','קוף','זברה','נמר','שועל','ים','חול','גמל','אש','עוגה','דבש','גן'];
+const SIZE_A=[['🐜','נמלה'],['🐭','עכבר'],['🐇','ארנב'],['🐈','חתול'],['🐕','כלב'],['🐎','סוס'],['🦒','ג׳ירפה'],['🐘','פיל'],['🐋','לווייתן']];
+const NUMQ=[['כמה רגליים יש לכלב?',4],['כמה צבעים יש בקשת בענן?',7],['כמה ימים יש בשבוע?',7],['כמה רגליים יש לעכביש?',8],['כמה אצבעות יש ביד אחת?',5],['כמה גלגלים יש לאופניים?',2],['כמה עונות יש בשנה?',4],['כמה כנפיים יש לציפור?',2],['כמה רגליים יש לחרק?',6],['כמה צלעות יש למשולש?',3],['כמה צלעות יש לריבוע?',4],['כמה זה 3 ועוד 6?',9],['כמה זה 10 פחות 9?',1],['כמה נרות מדליקים בלילה השמיני של חנוכה, בלי השמש?',8],['כמה עיניים יש לרוב בני האדם?',2],['כמה זה 2 ועוד 2 ועוד 2?',6]];
+const MOVES=[['🐸','קפצו כמו צפרדע'],['🦩','עמדו על רגל אחת כמו פלמינגו'],['👏','מחאו כפיים'],['🐘','צעדו לאט כמו פיל'],['🌀','הסתובבו במקום'],['🦘','קפצו גבוה כמו קנגורו'],['🐢','זחלו לאט כמו צב'],['🦁','שאגו כמו אריה']];
+const ANI=[['🐶','הכלב'],['🐱','החתול'],['🐰','הארנב'],['🦊','השועל'],['🐻','הדוב']];
+const POSL=['בצד ימין','באמצע','בצד שמאל'];
+
+const kwL=p=>p.kw?[...p.kw].filter(isL).map(norm):null;
+// keyword if there is one, else every word of the place
+function encWords(p){return p.kw?[p.kw]:wordsOf(p.text)}
+function encAns(p){return p.kw?kwBoxes(p):`<div class="boxes">${boxesFor(p.text)}</div>`}
+function encGroups(p,fn,cls){return `<div class="egrp${cls?' '+cls:''}">${encWords(p).map(w=>`<span class="eword">${[...w].filter(isL).map(c=>fn(norm(c))).join('')}</span>`).join('')}</div>`}
+const distPlaces=(p,r,n)=>shuffle(r,DIST.filter(d=>d!==p.text&&!(p.kw&&d.includes(p.kw)))).slice(0,n);
+const emoOpts=(p,r,n)=>{const seen=new Set([p.emo]);const o=[];for(const [w,e] of shuffle(r,EMO)){if(seen.has(e)||(p.ew&&norm(w[0])===norm(p.ew[0])))continue;seen.add(e);o.push(e);if(o.length>=n)break}return o};
+const dots=n=>'●'.repeat(n);
+
+function pPicture0(p){
+ return {html:`<div class="pic"><div class="emo">${p.emo}</div><p style="margin:6px 0 0">איפה זה בבית? רוצו לשם ותמצאו את הפתק הבא!</p></div>`};
+}
+function pSound(p,r){
+ const l=norm(p.ew[0]);const items=shuffle(r,SND[l].filter(([w])=>w!==p.ew)).slice(0,3);
+ const opts=shuffle(r,[p.emo,...emoOpts(p,r,3)]);
+ return {html:`<p>אמרו בקול את השמות של התמונות. כולן מתחילות באותו צליל!</p><div class="pics">${items.map(([w,e])=>`<span class="emo">${e}</span>`).join('')}</div><p>איזה דבר בבית מתחיל באותו צליל? סמנו אותו בעיגול ורוצו לשם!</p><div class="pics opts">${opts.map(e=>`<span class="emo opt">${e}</span>`).join('')}</div>`,extra:`הצליל ${l} (${items.map(i=>i[0]).join(', ')})`};
+}
+function pCount(p,r){
+ const N=2+Math.floor(r()*4);const others=shuffle(r,[1,2,3,4,5,6].filter(x=>x!==N)).slice(0,2);
+ const opts=shuffle(r,[[p.emo,N],...emoOpts(p,r,2).map((e,j)=>[e,others[j]])]);
+ return {html:`<p>ספרו את הנקודות בריבוע:</p><div class="cntbox">${dots(N)}</div><p>ליד איזו תמונה יש בדיוק אותו מספר של כוכבים? לשם רצים!</p><div class="pics opts">${opts.map(([e,k])=>`<span class="opt cnt"><span class="emo">${e}</span><span class="stars">${'★'.repeat(k)}</span></span>`).join('')}</div>`,extra:`${N} נקודות`};
+}
+function pShadow(p){
+ return {html:`<p>נשאר כאן רק צל. של מה הצל הזה? מצאו את הדבר הזה בבית ורוצו לשם!</p><div class="shadow"><canvas data-shadow="${esc(p.emo)}" width="360" height="360" style="width:190px;height:190px"></canvas></div>`};
+}
+function pMove(p,r){
+ const ms=shuffle(r,MOVES).slice(0,2).map(m=>[...m,2+Math.floor(r()*3)]);
+ return {html:`<p>לפני שממשיכים, מתאמנים כמו גיבורים:</p><div class="moves">${ms.map(([e,t,n])=>`<div class="mv"><span class="emo">${e}</span><span>${t}, ${n} פעמים</span><span class="dots">${dots(n)}</span></div>`).join('')}</div><p>ועכשיו רוצו אל:</p><div class="pic sm"><div class="emo">${p.emo}</div></div>`};
+}
+function pAtbash(text){
+ const m=c=>AB[21-AB.indexOf(norm(c))];
+ const enc=wordsOf(text).map(w=>[...w].filter(isL).map(m).join('')).join('  ');
+ const half=AB.slice(0,11);
+ return {html:`<p>צופן אתב"ש: האות הראשונה מתחלפת באחרונה, השנייה בלפני האחרונה, וכך הלאה. פענחו:</p><div class="scramble">${esc(enc)}</div><table class="key"><tr>${half.map(l=>`<td>${l}</td>`).join('')}</tr><tr>${half.map(l=>`<td>${AB[21-AB.indexOf(l)]}</td>`).join('')}</tr></table><div class="boxes">${boxesFor(text)}</div>`,extra:enc};
+}
+function pCross(p,lv,r){
+ const used=new Set();
+ const items=[...p.kw].map(c=>{const l=norm(c);let o=triviaFor(l,Math.min(lv,3)).filter(t=>!used.has(t[1]));if(!o.length)o=triviaFor(l,Math.min(lv,3));const t=pick(r,o);used.add(t[1]);const al=[...t[1]];return {q:t[2],a:t[1],al,idx:al.findIndex(x=>norm(x)===l)}});
+ const mx=Math.max(...items.map(i=>i.idx));
+ const rows=items.map((it,j)=>`<div class="xrow"><span class="xn">${j+1}</span>${'<span class="tb sp"></span>'.repeat(mx-it.idx)}${it.al.map((x,k)=>`<span class="tb${k===it.idx?' hi':''}"></span>`).join('')}</div>`).join('');
+ return {html:`<p>תשבץ קטן! ענו על ההגדרות. הטור המודגש, מלמעלה למטה, יגלה לאן ללכת.</p><div class="xwrap"><div class="xgrid">${rows}</div><ol class="xclues">${items.map(i=>`<li>${esc(i.q)}</li>`).join('')}</ol></div>${kwBoxes(p)}`,extra:items.map(i=>i.a).join(', ')};
+}
+function pLogic(p,r){
+ const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+ for(let tries=0;tries<40;tries++){
+  const an=shuffle(r,ANI).slice(0,3);const pos=pick(r,perms);const t=Math.floor(r()*3);
+  const to=n=>n.replace(/^ה/,'ל');
+  const cl=[];
+  for(let a=0;a<3;a++){for(let k=0;k<3;k++){if(pos[a]===k&&a!==t)cl.push({s:`${an[a][1]} יושב ${POSL[k]}.`,f:q=>q[a]===k});if(pos[a]!==k)cl.push({s:`${an[a][1]} לא יושב ${POSL[k]}.`,f:q=>q[a]!==k})}
+   for(let b=0;b<3;b++)if(a!==b){if(pos[a]<pos[b])cl.push({s:`${an[a][1]} יושב מימין ${to(an[b][1])}.`,f:q=>q[a]<q[b]});if(Math.abs(pos[a]-pos[b])===1&&a<b)cl.push({s:`${an[a][1]} יושב ליד ${an[b][1]}.`,f:q=>Math.abs(q[a]-q[b])===1})}}
+  const sh=shuffle(r,cl);const ch=[];
+  for(const c of sh){const ok=perms.filter(q=>ch.every(x=>x.f(q)));const tpos=new Set(ok.map(q=>q[t]));if(tpos.size===1)break;if(perms.filter(q=>[...ch,c].every(x=>x.f(q))).length<ok.length)ch.push(c)}
+  const ok=perms.filter(q=>ch.every(x=>x.f(q)));if(new Set(ok.map(q=>q[t])).size!==1||ch.length>4||ch.length<2)continue;
+  const dp=distPlaces(p,r,2);const seats=[0,1,2].map(k=>k===pos[t]?p.text:dp.pop());
+  return {html:`<p>שלוש חיות יושבות בשורה, וכל אחת שומרת על מקום אחר. רק אחת מהן מחזיקה את הפתק הבא!</p><div class="seats">${seats.map((s,k)=>`<div class="seat"><small>${['ימין','אמצע','שמאל'][k]}</small><b>${esc(s)}</b><span class="ln"></span></div>`).join('')}</div><ol class="clues">${ch.map(c=>`<li>${esc(c.s)}</li>`).join('')}</ol><p>הפתק אצל <b>${an[t][0]} ${an[t][1]}</b>. איפה הוא יושב? לשם הולכים!</p>`,extra:`${an[t][1]} ${POSL[pos[t]]}`};
+ }
+ return pAtbash(p.text);
+}
+function pPhone(p){
+ const code=c=>{for(const [d,s] of Object.entries(PHONE)){const i=s.indexOf(c);if(i>=0)return d.repeat(i+1)}return '?'};
+ const pad=[[1,2,3],[4,5,6],[7,8,9]].map(row=>`<tr>${row.map(d=>`<td><b>${d}</b><small>${PHONE[d]?[...PHONE[d]].join(' '):''}</small></td>`).join('')}</tr>`).join('');
+ return {html:`<p>הודעה בקוד של טלפון ישן! כל קבוצת ספרות היא אות: מקש 3 פעם אחת = א, פעמיים = ב, שלוש פעמים = ג.</p><div class="phwrap"><table class="pad">${pad}</table>${encGroups(p,c=>`<span class="ph" dir="ltr">${code(c)}</span>`,'ph')}</div>${encAns(p)}`};
+}
+function pClock(p,lv){
+ const svgC=(i)=>{const big=i<12,h=big?i:i-12,a=h*30*Math.PI/180,L=big?20:12;const x=26+L*Math.sin(a),y=26-L*Math.cos(a);
+  return `<svg class="clk" viewBox="0 0 52 52" width="52" height="52"><circle cx="26" cy="26" r="23" fill="none" stroke="#000" stroke-width="2"/>${[...Array(12)].map((_,k)=>{const b=k*30*Math.PI/180;return `<line x1="${26+19*Math.sin(b)}" y1="${26-19*Math.cos(b)}" x2="${26+23*Math.sin(b)}" y2="${26-23*Math.cos(b)}" stroke="#000" stroke-width="${k%3?1:2}"/>`}).join('')}<line x1="26" y1="26" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#000" stroke-width="${big?2:4}" stroke-linecap="round"/><circle cx="26" cy="26" r="2.5"/></svg>`};
+ const ring=(()=>{let s=`<svg class="clkkey" viewBox="0 0 170 170" width="160" height="160"><circle cx="85" cy="85" r="80" fill="none" stroke="#000" stroke-width="2"/><circle cx="85" cy="85" r="50" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3"/>`;
+  for(let k=0;k<12;k++){const b=k*30*Math.PI/180;s+=`<text x="${85+66*Math.sin(b)}" y="${85-66*Math.cos(b)+6}" font-size="17" font-weight="700" text-anchor="middle">${AB[k]}</text>`}
+  for(let k=0;k<10;k++){const b=k*30*Math.PI/180;s+=`<text x="${85+36*Math.sin(b)}" y="${85-36*Math.cos(b)+5}" font-size="13" text-anchor="middle">${AB[12+k]}</text>`}
+  return s+'<circle cx="85" cy="85" r="3"/></svg>'})();
+ return {html:`<p>שעונים סודיים! מחוג <b>ארוך ודק</b> מצביע על אות בטבעת החיצונית, ומחוג <b>קצר ועבה</b> על אות בטבעת הפנימית.</p><div class="clkwrap">${ring}${encGroups(p,c=>svgC(AB.indexOf(c)),'clks')}</div>${encAns(p)}`};
+}
+function pCoords(p,r){
+ const need=[...new Set(encWords(p).flatMap(w=>[...w].filter(isL).map(norm)))];const N=5,cols=AB.slice(0,N);
+ const cells=shuffle(r,[...Array(N*N).keys()]);const g=Array(N*N).fill(null);const at={};
+ need.forEach((l,j)=>{g[cells[j]]=l;at[l]=cells[j]});for(let i=0;i<N*N;i++)if(!g[i])g[i]=pick(r,AB);
+ const code=l=>{const i=at[l];return `${cols[i%N]}${Math.floor(i/N)+1}`};
+ const tbl=`<table class="grid5"><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${[...Array(N).keys()].map(rw=>`<tr><th>${rw+1}</th>${cols.map((c,ci)=>`<td>${g[rw*N+ci]}</td>`).join('')}</tr>`).join('')}</table>`;
+ return {html:`<p>מפת אוצר! כל קוד הוא עמודה (אות) ושורה (מספר). מצאו את המשבצת וכתבו את האות שבה.</p><div class="crdwrap">${tbl}${encGroups(p,c=>`<span class="crd">${code(c)}</span>`,'crds')}</div>${encAns(p)}`};
+}
+const PIG=(()=>{const m={};'אבגדהוזחט'.split('').forEach((l,i)=>m[l]={g:'#',r:Math.floor(i/3),c:i%3,d:0});'יכלמנסעפצ'.split('').forEach((l,i)=>m[l]={g:'#',r:Math.floor(i/3),c:i%3,d:1});['ק','ר','ש','ת'].forEach((l,i)=>m[l]={g:'x',k:i});return m})();
+function pigGlyph(l,s=30){const g=PIG[l],W=s,H=s,st=`stroke="#000" stroke-width="2.4" fill="none" stroke-linecap="round"`;let d='';
+ if(g.g==='#'){if(g.r>0)d+=`M2 2H${W-2}`;if(g.r<2)d+=`M2 ${H-2}H${W-2}`;if(g.c>0)d+=`M${W-2} 2V${H-2}`;if(g.c<2)d+=`M2 2V${H-2}`;}
+ else d=[`M3 3L${W/2} ${H-4}L${W-3} 3`,`M${W-3} 3L4 ${H/2}L${W-3} ${H-3}`,`M3 ${H-3}L${W/2} 4L${W-3} ${H-3}`,`M3 3L${W-4} ${H/2}L3 ${H-3}`][g.k];
+ return `<svg class="pig" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path d="${d}" ${st}/>${g.d?`<circle cx="${W/2}" cy="${H/2}" r="2.6"/>`:''}</svg>`}
+function pigKey(){const gr=(ls,dot)=>{let s=`<svg viewBox="0 0 96 96" width="84" height="84"><path d="M32 2V94M64 2V94M2 32H94M2 64H94" stroke="#000" stroke-width="2.4"/>`;ls.forEach((l,i)=>{const r=Math.floor(i/3),c=i%3,x=96-16-c*32,y=16+r*32;s+=`<text x="${x}" y="${y+6}" font-size="17" text-anchor="middle" font-weight="700">${l}</text>${dot?`<circle cx="${x-10}" cy="${y-8}" r="2.4"/>`:''}`});return s+'</svg>'};
+ const x=`<svg viewBox="0 0 96 96" width="84" height="84"><path d="M8 8L88 88M88 8L8 88" stroke="#000" stroke-width="2.4"/><text x="48" y="28" font-size="17" text-anchor="middle" font-weight="700">ק</text><text x="78" y="54" font-size="17" text-anchor="middle" font-weight="700">ר</text><text x="48" y="84" font-size="17" text-anchor="middle" font-weight="700">ש</text><text x="18" y="54" font-size="17" text-anchor="middle" font-weight="700">ת</text></svg>`;
+ return `<div class="pigkey">${gr('אבגדהוזחט'.split(''),0)}${gr('יכלמנסעפצ'.split(''),1)}${x}</div>`}
+function pPigpen(p){
+ return {html:`<p>צופן הדיר! כל צורה היא חלק מהמשבצות בלוחות. מצאו את המשבצת עם אותה צורה (ושימו לב לנקודה).</p>${pigKey()}${encGroups(p,c=>pigGlyph(c),'pigs')}${encAns(p)}`};
+}
+function pWordsearch(p,r){
+ const k=letters(p.kw||p.text).length;const words=WS_W.filter(w=>!(p.kw&&w===p.kw));
+ for(let t=0;t<300;t++){
+  const W=5+Math.floor(r()*2),H=4+Math.floor(r()*3);const F=W*H-k;if(F<8)continue;
+  let pool=shuffle(r,words),sel=[],s=0;for(const w of pool){const n=[...w].length;if(s+n<=F){sel.push(w);s+=n}if(s===F)break}
+  if(s!==F||sel.length>7)continue;
+  const g=Array(W*H).fill(null);let ok=true;
+  for(const w of sel.sort((a,b)=>b.length-a.length)){const ch=[...w];let placed=false;
+   for(let a=0;a<60&&!placed;a++){const v=r()<.4,x=Math.floor(r()*W),y=Math.floor(r()*H);const cs=ch.map((c,j)=>v?(y+j)*W+x:y*W+x+j);
+    if(v?y+ch.length>H:x+ch.length>W)continue;if(cs.some(c=>g[c]))continue;cs.forEach((c,j)=>g[c]=ch[j]);placed=true}
+   if(!placed){ok=false;break}}
+  if(!ok)continue;
+  const kl=letters(p.kw||p.text);let j=0;for(let i=0;i<W*H;i++)if(!g[i])g[i]=kl[j++];
+  const tbl=`<table class="wsg">${[...Array(H).keys()].map(y=>`<tr>${[...Array(W).keys()].map(x=>`<td>${g[y*W+x]}</td>`).join('')}</tr>`).join('')}</table>`;
+  return {html:`<p>תפזורת! מחקו את כל המילים (לרוחב מימין לשמאל, או לאורך מלמעלה למטה). האותיות שנשארות, לפי הסדר, הן הסוד.</p><div class="wswrap">${tbl}<div class="wsl">${sel.map(w=>`<span>${w}</span>`).join('')}</div></div>${encAns(p)}`,extra:'מוחקים: '+sel.join(', ')};
+ }
+ return pAtbash(p.text);
+}
+function pMorse(p){
+ const code=c=>MORSE[c].replace(/\./g,'•').replace(/-/g,'—');
+ const key=AB.map(l=>`<span><b>${l}</b> <i dir="ltr">${code(l)}</i></span>`).join('');
+ return {html:`<p>הודעה בצופן מורס! כל קבוצה של נקודות וקווים היא אות. (אפשר גם לשדר אותה עם פנס!)</p><div class="mkey">${key}</div>${encGroups(p,c=>`<span class="mc" dir="ltr">${code(c)}</span>`,'mcs')}${encAns(p)}`};
+}
+function pBinary(p){
+ const lamp=c=>{const n=AB.indexOf(c)+1;return `<span class="lamps" dir="ltr">${[16,8,4,2,1].map(v=>`<i class="${n&v?'on':''}">${n&v?'☀':'○'}</i>`).join('')}</span>`};
+ return {html:`<p>לוח נורות! לכל נורה יש ערך: הנורה השמאלית שווה 16, ואחריה 8, 4, 2, והימנית שווה 1. חברו את הערכים של הנורות הדולקות ☀, ומצאו את האות בטבלה.</p>${encGroups(p,lamp,'bins')}${abcTable()}${encAns(p)}`};
+}
+function pCoins(p){
+ const coins=c=>{let v=GV[c],o=[];for(const d of [100,50,10,5,1])while(v>=d){o.push(d);v-=d}return `<span class="coins">${o.map(d=>`<i>${d}</i>`).join('')}</span>`};
+ return {html:`<p>קופת המטבעות! חברו את המטבעות בכל ערימה. לכל אות יש ערך (גימטריה). מצאו את האות בטבלה:</p>${encGroups(p,coins,'coinw')}<table class="abc"><tr>${AB.map(l=>`<td>${l}</td>`).join('')}</tr><tr class="n">${AB.map(l=>`<td>${GV[l]}</td>`).join('')}</tr></table>${encAns(p)}`};
+}
+function pArrows(p,lv,r){
+ const N=lv<=1?4:5,kl=letters(p.kw||p.text);if(kl.length>(lv<=1?5:9))return null;
+ for(let t=0;t<80;t++){
+  const g=Array(N*N).fill(null),start=Math.floor(r()*N*N);g[start]='★';let cur=start,steps=[],ok=true;
+  for(const l of kl){let done=false;
+   for(let a=0;a<40&&!done;a++){const n=lv<=1?1:lv===2?1+Math.floor(r()*2):2+Math.floor(r()*2);let x=cur%N,y=Math.floor(cur/N),seq=[];
+    for(let s=0;s<n;s++){const d=pick(r,[[1,0,'←'],[-1,0,'→'],[0,-1,'↑'],[0,1,'↓']]);x+=d[0];y+=d[1];seq.push(d[2])}
+    if(x<0||y<0||x>=N||y>=N)continue;const c=y*N+x;if(g[c])continue;g[c]=l;cur=c;steps.push(seq.join(' '));done=true}
+   if(!done){ok=false;break}}
+  if(!ok)continue;
+  for(let i=0;i<N*N;i++)if(!g[i])g[i]=pick(r,AB);
+  const tbl=`<table class="grid5 arr">${[...Array(N).keys()].map(y=>`<tr>${[...Array(N).keys()].map(x=>`<td>${g[y*N+x]}</td>`).join('')}</tr>`).join('')}</table>`;
+  return {html:`<p>מתחילים בכוכב ★. בכל שלב זזים לפי החצים (משבצת אחת לכל חץ), וכותבים את האות שבה עצרתם. ממשיכים משם לשלב הבא.</p><div class="crdwrap">${tbl}<ol class="steps">${steps.map(s=>`<li dir="ltr">${s}</li>`).join('')}</ol></div>${p.kw?kwBoxes(p):`<div class="boxes">${boxesFor(p.text)}</div>`}`};
+ }
+ return null;
+}
+function pSeq(p,lv,r){
+ const rows=encWords(p).map(w=>[...w].filter(isL).map(c=>{const t=AB.indexOf(norm(c));let s=lv<=2?1:lv===3?2:2+Math.floor(r()*2);
+  let a=[1,2,3,4].map(k=>t-(5-k)*s);if(a[0]<0)a=[1,2,3,4].map(k=>t+(5-k)*s);if(a.some(x=>x<0||x>21)){s=1;a=[1,2,3,4].map(k=>t-(5-k));if(a[0]<0)a=[1,2,3,4].map(k=>t+(5-k))}
+  return `<div class="sq">${a.map(x=>`<span>${AB[x]}</span>`).join('')}<span class="box"></span></div>`}).join('')).join('<div class="wsep"></div>');
+ return {html:`<p>המשיכו כל סדרה: איזו אות באה אחר כך? האותיות החסרות, לפי הסדר, הן המקום.</p><div class="sqs">${rows}</div>${abcStrip()}`};
+}
+function abcStrip(){return `<div class="strip">${AB.map(l=>`<span>${l}</span>`).join('')}</div>`}
+function pLock(p,r){
+ const qs=shuffle(r,NUMQ).slice(0,3);const code=qs.map(q=>q[1]).join('');
+ const dec=new Set([code]);const decs=[];while(decs.length<3){const i=Math.floor(r()*3),d=String(1+Math.floor(r()*9));const c=code.slice(0,i)+d+code.slice(i+1);if(!dec.has(c)){dec.add(c);decs.push(c)}}
+ const dp=distPlaces(p,r,3);const doors=shuffle(r,[[code,p.text],...decs.map((c,j)=>[c,dp[j]])]);
+ return {html:`<p>מנעול סודי! ענו על השאלות. כל תשובה היא ספרה אחת בקוד.</p><ol class="clues">${qs.map(q=>`<li>${esc(q[0])} <span class="box sm"></span></li>`).join('')}</ol><p>הקוד פותח רק דלת אחת:</p><div class="doors">${doors.map(([c,t])=>`<div class="door"><b dir="ltr">${c}</b><span>${esc(t)}</span></div>`).join('')}</div>`,extra:'קוד '+code};
+}
+function pSize(p,r){
+ const kl=kwL(p);const n=kl.length;const an=shuffle(r,SIZE_A.slice()).slice(0,n);const ord=an.slice().sort((a,b)=>SIZE_A.indexOf(a)-SIZE_A.indexOf(b));
+ const lab=new Map(ord.map((a,j)=>[a,kl[j]]));
+ return {html:`<p>סדרו את החיות מהקטנה ביותר לגדולה ביותר. כתבו את האותיות שלהן לפי הסדר הזה, ותגלו לאן ללכת!</p><div class="pics opts">${an.map(a=>`<span class="opt cnt"><span class="emo">${a[0]}</span><b class="lt">${lab.get(a)}</b></span>`).join('')}</div>${kwBoxes(p)}`,extra:ord.map(a=>a[1]).join(' < ')};
+}
+function pRebus(p){
+ const kl=kwL(p);
+ return {html:`<p>מה יש בכל תמונה? כתבו בריבוע את האות הראשונה של כל שם, לפי הסדר:</p><div class="pics">${kl.map((l,j)=>`<span class="opt cnt"><span class="emo">${SND[l][j%SND[l].length][1]}</span><span class="box"></span></span>`).join('')}</div>${kwBoxes(p)}`,extra:kl.map((l,j)=>SND[l][j%SND[l].length][0]).join(', ')};
+}
+function pDiff(p,r){
+ const kl=letters(p.kw||p.text);const W=5,H=4;if(kl.length>8)return null;
+ const a=[...Array(W*H)].map(()=>pick(r,AB));const b=a.slice();const cells=shuffle(r,[...Array(W*H).keys()]).slice(0,kl.length).sort((x,y)=>x-y);
+ cells.forEach((c,j)=>{b[c]=kl[j];if(a[c]===kl[j])a[c]=AB[(AB.indexOf(kl[j])+5)%22]});
+ const t=g=>`<table class="grid5">${[...Array(H).keys()].map(y=>`<tr>${[...Array(W).keys()].map(x=>`<td>${g[y*W+x]}</td>`).join('')}</tr>`).join('')}</table>`;
+ return {html:`<p>מצאו את ההבדלים! בלוח השני ${kl.length} אותיות שונות מהלוח הראשון. כתבו אותן לפי הסדר (מימין לשמאל, מלמעלה למטה).</p><div class="diffs"><div><small>לוח ראשון</small>${t(a)}</div><div><small>לוח שני</small>${t(b)}</div></div>${encAns(p)}`};
+}
+function pAnagram(p,r){
+ const kl=kwL(p);let s;for(let t=0;t<20;t++){s=shuffle(r,kl);if(s.join('')!==kl.join(''))break}
+ return {html:`<p>האותיות של המקום הבא התבלבלו! סדרו אותן מחדש ותגלו מה זה.</p><div class="tiles">${s.map(l=>`<span>${l}</span>`).join('')}</div>${kwBoxes(p)}`};
+}
+function pWeave(p,r){
+ const kl=kwL(p);const dec=shuffle(r,WS_W.filter(w=>letters(w).length===kl.length&&w!==p.kw))[0];const dl=dec?letters(dec):kl.map(()=>pick(r,AB));
+ const mix=kl.flatMap((l,j)=>[l,dl[j]]);
+ return {html:`<p>שתי מילים נשזרו זו בזו! קראו רק את האותיות במקומות האי-זוגיים: הראשונה, השלישית, החמישית... (מימין).</p><div class="tiles">${mix.map(l=>`<span>${l}</span>`).join('')}</div>${kwBoxes(p)}`,extra:dec?`מילת ההסוואה: ${dec}`:''};
+}
+
+/* story helpers */
+const TYPEINTRO={symbol:'ההודעה נעולה בשפה סודית של סמלים. למזלכם, הטבלה בידיים שלכם.',mirror:'מישהו כתב את ההודעה הפוך, כדי שאף אחד לא יבין. אבל אתם מכירים את הטריק.',math:'הרמז נעול במנעול של מספרים. כל תרגיל שתפתרו פותח עוד אות.',impostor:'אות מתחזה התגנבה להודעה כדי לבלבל אתכם. תפסו אותה!',shift:'כל האותיות בהודעה זזו ממקומן. החזירו אותן הביתה.',atbash:'זה צופן עתיק מאוד, וכבר השתמשו בו בתנ"ך!',riddles:'הפעם מחכות לכם חידות. כל תשובה נותנת אות אחת.',trivia:'מישהו בטוח שאתם לא יודעים מספיק. הוכיחו לו שהוא טועה!',cross:'תשבץ קטן שומר על הסוד.',acrostic:'המקום הבא מתחבא בתוך שיר.',logic:'שלוש חיות, ורק חשיבה חדה תגלה מי מחזיקה את הפתק.',maze:'מבוך עומד בדרך. מצאו את השביל!',picture:'מישהו השאיר לכם ציור. הוא מראה לאן ללכת.',sound:'הצליל הוא הרמז!',count:'ספרו טוב, והמספר יגלה את הדרך.',shadow:'נשאר כאן רק צל...',move:'גיבורים צריכים להתאמן!',longc:'זו ההודעה הכי סודית במסע.',rhyme:'הפעם הרמז מגיע בשיר מחורז.',phone:'מצאתם טלפון עתיק עם הודעה מוזרה.',clock:'השעונים בבית עצרו בשעות מוזרות. זה לא במקרה!',coords:'מצאתם מפה עם קואורדינטות סודיות.',pigpen:'הצורות האלה הן צופן שמרגלים השתמשו בו לפני מאות שנים.',wordsearch:'בין המילים מסתתר סוד.',morse:'מישהו שידר הודעה בנקודות וקווים.',binary:'לוח הנורות מהבהב, וכל נורה סופרת.',coins:'מצאתם קופה מלאה מטבעות. כל ערימה היא אות.',arrows:'החצים יובילו אתכם, צעד אחרי צעד.',seq:'כל סדרה מתקדמת לפי חוק. גלו אותו!',lock:'רק הקוד הנכון יפתח את הדלת.',size:'החיות מסתדרות בתור.',rebus:'התמונות מסתירות אותיות.',diff:'מישהו החליף כמה אותיות בלוח. מי ישים לב?',anagram:'מישהו ערבב את האותיות!',weave:'שתי מילים מסתתרות זו בתוך זו.'};
+
+HERO.pirates.hd=['עקבות על החוף','הודעת התוכי','הספינה מתנדנדת','חצי מפה','הקפטן נלחץ','הסערה מתקרבת','נחירות בתא הקפטן'];
+HERO.space.hd=['אות ראשון מהחללית','מטאור חולף','חלק ראשון תוקן','תעלול של חייזרים','הדלק אוזל','האות מתחזק','הטייס מנפנף'];
+HERO.detectives.hd=['עקבות טריות','טביעת אצבע מוזרה','עד ראייה לוחש','הודעה מ"הצל"','החשוד נלחץ','הפאזל מתבהר','כתב יד מוכר'];
+HERO.birthday.hd=['קונפטי על הרצפה','בלון מתפוצץ','שיר מהחדר השני','הנרות מחכים','ריח של עוגה','כובעי מסיבה','צחוקים מרחוק'];
+HERO.hanukkah.hd=['טיפת שמן','הסביבון מסתובב','ריח של לביבות','עוד נר מחכה','בעקבות המכבים','אור מנצנץ','הכד כמעט כאן'];
+HERO.dinos.hd=['עקבות ענקיות','שאגה מרחוק','הביצה נסדקת','פטרודקטיל בשמיים','ברונטוזאור בדרך','טוק טוק מהביצה','ביצה חמימה'];
+HERO.heroes.hd=['הבלגן של ד"ר בלגן','אזעקה בעיר','לא מוותרים','הצחוק של הנבל','רובוט מקולקל','העיר מריעה','מקור הכוח'];
+HERO.fairy.hd=['השער הראשון','הדרקון הישן','פרח צבעוני','העורבים של המכשפה','מגדל באופק','המלכה זזה','הכישוף נחלש'];
+HERO.ocean.hd=['להקת דגים','צדף ריק','כריש מנומנם','כתם הדיו','צב ים זקן','בועות בכל מקום','ברכה מהארמון'];
+HERO.football.hd=['מסירה ראשונה','הקהל שר','השופט מביט בשעון','הגנה חזקה','בעיטה בקורה','המאמן מחייך','דקה אחרונה'];
+HERO.magic.hd=['ניצוץ מהשרביט','הודעת הינשוף','ספר הלחשים','ארנב מהכובע','השיקוי משנה צבע','חץ של כוכבים','הלחש כמעט שלם'];
+HERO.jungle.hd=['עקבות הקוף','התוכי הצבעוני','נחש על הענף','טרמפ על פיל','המפל','שאגת האריה','הכתר בין העלים'];
+HERO.other.hd=['הרמז הראשון','בכיוון הנכון','משהו מוזר','חתיכה בפאזל','מישהו דואג','כמעט שם','הסוף באופק'];
+STORIES.mystery.hd=['עקבות טריות','טביעת אצבע','רעש מוזר','הודעה מהחשוד','החשוד נלחץ','התמונה מתבהרת','כתב מוכר'];
+STORIES.funny.hd=['גרב מסריחה','פתק לעוס','מיאו מהחדר השני','החתול נוחר','החתול לא יודע לקרוא','ריקוד מוזר','החתול מתחרט'];
+STORIES.adventure.hd=['המסע מתחיל','חציית הנהר','עוד חתיכה מהמפה','השביל מתפצל','רוח חזקה','סימן עתיק','הד מרחוק'];
+STORIES.magic.hd=['חלק מהכישוף נשבר','השרביט רועד','המכשפה מודאגת','עוד לחש נפתר','נצנצים באוויר','הקסם מתחזק','כמעט חופשיים'];
+const baseLv=a=>a<6?0:a<7?1:a<9?2:a<10?3:4;
+function lvFor(age,st){if(age<6)return 0;const b=baseLv(age),dn=+st.diffN||5,s=dn<=3?-1:dn>=8?1:0;return Math.max(0,Math.min(4,b+s))}
 /* ---------- plan ---------- */
 const lvOf=e=>e<5.5?0:e<7?1:e<9?2:3;
 function fits(t,p,lv,opts){
- const n=letters(p.text).length, k=p.kw?[...p.kw].length:0;
+ const n=letters(p.text).length, k=p.kw?[...p.kw].length:0, en=p.kw?k:n;
+ const emoOK=!!p.emo&&p.emo!=='🏠';
+ const kwl=p.kw?[...p.kw].map(norm):[];
  switch(t){
   case 'maze':return true;
-  case 'picture':return !!p.emo;
+  case 'picture':case 'count':case 'shadow':case 'move':return emoOK;
+  case 'sound':return emoOK&&!!p.ew&&!!SND[norm(p.ew[0])]&&SND[norm(p.ew[0])].filter(([w])=>w!==p.ew).length>=2;
   case 'symbol':return lv===1?n<=12:n<=20;
   case 'mirror':return lv===1?n<=16:n<=26;
   case 'math':return n<=(lv>=3?16:12);
   case 'impostor':return n<=18;
-  case 'shift':return n<=18;
+  case 'shift':case 'atbash':return n<=18;
   case 'riddles':return !!p.kw&&k<=(lv===1?3:5);
-  case 'trivia':return !!p.kw&&k<=(lv===1?3:6)&&[...p.kw].every(c=>triviaFor(norm(c),lv).length);
+  case 'trivia':return !!p.kw&&k<=(lv===1?3:6)&&kwl.every(c=>triviaFor(c,Math.min(lv,3)).length);
+  case 'cross':return !!p.kw&&k>=3&&k<=6&&kwl.every(c=>triviaFor(c,Math.min(lv,3)).length);
   case 'acrostic':return !!p.kw&&k>=3&&k<=6;
+  case 'rebus':return !!p.kw&&k<=4&&kwl.every(c=>SND[c]);
+  case 'size':return !!p.kw&&k>=2&&k<=5;
+  case 'anagram':return !!p.kw&&k>=3&&k<=6;
+  case 'weave':return !!p.kw&&k>=3&&k<=5;
+  case 'logic':return true;
+  case 'lock':return true;
+  case 'phone':case 'morse':return en<=8;
+  case 'clock':return en<=6;
+  case 'pigpen':return en<=9;
+  case 'coords':return en<=10;
+  case 'binary':case 'coins':return en<=5;
+  case 'wordsearch':return en<=8;
+  case 'arrows':return en<=(lv<=1?5:9);
+  case 'seq':return en<=(lv<=2?4:6);
+  case 'diff':return en<=8;
   case 'rhyme':return opts.claude;
  }
 }
@@ -807,59 +1138,109 @@ function fits(t,p,lv,opts){
 function plan(st,r){
  const places=st.places.split('\n').map(s=>s.trim()).filter(Boolean).map(parsePlace);
  const kids=st.mode==='family'?st.kids.filter(k=>k.age):[];
- const d=+st.diff||0;
- const notes=[];const count={};let prev=null;
- const allowed=Object.keys(TYPES).filter(t=>st.types[t]!==false&&(!TYPES[t].claude||st.claudeOn));
+ const notes=[];const count={};let prev=null,prevF=null;
+ const EASY=['mirror','impostor','shift'];
+ const allowed=Object.keys(TYPES).filter(t=>st.types[t]!==false&&!TYPES[t].special&&(!TYPES[t].claude||st.claudeOn)&&!(st.easy&&EASY.includes(t)));
+ const N=places.length;
+ const climax=N>=3?N-1:-1;
  places.forEach((p,i)=>{
   const kid=kids.length?kids[i%kids.length]:null;
   const age=kid?+kid.age:+st.age;
-  const lv=lvOf(age+d);
+  const base=baseLv(age);let lv=lvFor(age,st);
+  const lo=age<6?0:Math.max(0,base-1),hi=age<6?0:Math.min(4,base+1);
+  if(i===0)lv=Math.max(lo,lv-1);else if(i===climax)lv=Math.min(hi,lv+1);
   let cands=allowed.filter(t=>TYPES[t].lv.includes(lv)&&fits(t,p,lv,{claude:st.claudeOn}));
-  if(!cands.length)cands=[lv<=1?'maze':'mirror'];
-  let best=null,bs=1e9;const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
+  if(!cands.length)cands=[lv===0?'maze':'mirror'];
+  const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
-  const sc=cands.map(t=>[t,(count[t]||0)*10+(t===prev?100:0)+(t==='rhyme'?6:0)+rn()*6]).sort((a,b)=>a[1]-b[1]);
-  best=sc[0][0];
-  count[best]=(count[best]||0)+1;prev=best;
-  notes.push({p,kid,lv,type:sc[sk%sc.length][0],sk});
+  const sc=cands.map(t=>[t,(count[t]||0)*12+(t===prev?100:0)+(TYPES[t].fam&&TYPES[t].fam===prevF?40:0)+(t==='rhyme'?6:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const best=sc[0][0];
+  count[best]=(count[best]||0)+1;prev=best;prevF=TYPES[best].fam||null;
+  notes.push({p,kid,age,lv,type:sc[sk%sc.length][0],sk});
  });
- if(st.longc&&st.longc!=='none'){
-  let el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);
-  if(!el.length)el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=1);
-  let pickI=[];
-  if(st.longc==='all')pickI=el;
-  else if(st.longc==='some')pickI=el.filter((x,j)=>j%2===1||el.length===1);
-  else if(el.length)pickI=[el[Math.floor(el.length/2)]];
-  pickI.forEach(i=>notes[i].type='longc');
+ if(st.longc&&st.longc!=='none'&&N){
+  let ci=N>=3?N-1:N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
+  if(ci>=0)notes[ci].type='longc';
  }
  return {places,kids,notes};
 }
 
 /* ---------- render ---------- */
-function noteHtml(n,i,total,st,th,body,title){
- const label=i===0?'משימה ראשונה':(i===total-1&&n.final?'משימה אחרונה':`משימה ${i+1}`);
+function noteHtml(n,i,total,st,th,body,title,ptype){
  const forWho=n.kidLabel?`<div class="for">${esc(n.kidLabel)}</div>`:'';
  const pal=st.ink==='bw'?null:(st.ink==='theme'&&TPAL[st.theme]?TPAL[st.theme]:RAINBOW);const c=pal?pal[i%pal.length]:null;
  const sw=n.p&&!n.final?`<button type="button" class="swap" data-swap="${i}" data-html2canvas-ignore title="חידה אחרת למקום הזה">🔄 החלף חידה</button>`:'';
- return `<div class="note${c?'':' bw'}"${n.type?` data-t="${n.type}"`:''}${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2>${th.deco} ${label}: ${esc(title)}</h2>${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
+ return `<div class="note${c?'':' bw'}"${n.type?` data-t="${n.type}"`:''} data-age="${n.age||''}"${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2 class="hl">${th.deco} ${esc(title)}</h2>${ptype?`<div class="ptype">${esc(ptype)}</div>`:''}${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
+}
+function runType(n,st,th,r){
+ const p=n.p,lv=n.lv;
+ switch(n.type){
+  case 'symbol':return pSymbol(p.text,Math.min(lv,3),r);
+  case 'mirror':return pMirror(p.text,lv);
+  case 'math':return pMath(p.text,Math.min(lv,3),r);
+  case 'impostor':return pImpostor(p.text,Math.min(lv,3),r);
+  case 'shift':return pShift(p.text,lv>=4?2+Math.floor(r()*2):1);
+  case 'longc':return pLong(p.text,Math.min(lv,3),r,th.who,st.longText);
+  case 'riddles':return pRiddles(p,lv,r);
+  case 'trivia':return pTrivia(p,Math.min(lv,3),r);
+  case 'acrostic':return pAcrostic(p,r);
+  case 'maze':return pMaze(p,lv,r);
+  case 'picture':return pPicture0(p);
+  case 'rhyme':return pRhyme(p,n.riddle);
+  case 'sound':return pSound(p,r);
+  case 'count':return pCount(p,r);
+  case 'shadow':return pShadow(p);
+  case 'move':return pMove(p,r);
+  case 'atbash':return pAtbash(p.text);
+  case 'cross':return pCross(p,lv,r);
+  case 'logic':return pLogic(p,r);
+  case 'phone':return pPhone(p);
+  case 'clock':return pClock(p,lv);
+  case 'coords':return pCoords(p,r);
+  case 'pigpen':return pPigpen(p);
+  case 'wordsearch':return pWordsearch(p,r);
+  case 'morse':return pMorse(p);
+  case 'binary':return pBinary(p);
+  case 'coins':return pCoins(p);
+  case 'arrows':return pArrows(p,lv,r)||pAtbash(p.text);
+  case 'seq':return pSeq(p,lv,r);
+  case 'lock':return pLock(p,r);
+  case 'size':return pSize(p,r);
+  case 'rebus':return pRebus(p);
+  case 'diff':return pDiff(p,r)||pMirror(p.text,lv);
+  case 'anagram':return pAnagram(p,r);
+  case 'weave':return pWeave(p,r);
+ }
+}
+function metaPieces(pw,n){
+ const L=letters(pw);const own=[...Array(n)].map(()=>[]);
+ L.forEach((l,j)=>{const i=L.length<=n?Math.round(j*(n-1)/Math.max(1,L.length-1)):Math.floor(j*n/L.length);own[Math.min(n-1,i)].push(j)});
+ return {L,own};
+}
+function prologuePage(st,th,story,names,kids,meta){
+ const who=names?`<p class="to"><b>לכבוד:</b> ${esc(names)}</p>`:`<p class="to"><b>לכבוד:</b> <span class="ln"></span> <span class="ln"></span> <span class="ln"></span></p>`;
+ const goal=st.fin==='place'?'למצוא את המטמון שמוחבא בסוף המסלול.':'לפענח את כל הפתקים, לגלות את הסיסמה הסודית ולקבל את המטמון.';
+ return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">תדריך משימה · סודי ביותר</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace('{מי}',th.who))}</p><h3>המטרה</h3><p>${goal}</p><h3>החוקים</h3><ul><li>פותרים כל פתק עד הסוף, ורק אז רצים למקום הבא.</li><li>עובדים כצוות: הגדולים עוזרים לקטנים.</li><li>מותר לבקש רמז ממבוגר, אבל רק אחרי שניסיתם לבד.</li>${meta?'<li>בכל פתק מחכה חתיכה 🧩. שמרו את כולן! בסוף תצטרכו אותן.</li>':''}</ul>${story.oath?`<div class="oath"><p><b>שבועת הגיבורים</b> (קוראים בקול ביחד):</p><p>"${esc(story.oath)}"</p><div class="sig">חתימות:<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>מוכנים? קחו את פתק 1 ותתחילו!</b></p></div></div>`;
+}
+function certPage(st,th,story,names){
+ const badge=`<svg class="cbadge" viewBox="0 0 200 200" width="190" height="190"><path d="M100 8l24 50 55 7-40 38 10 54-49-26-49 26 10-54-40-38 55-7z" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="108" r="34" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="5 4"/><text x="100" y="118" font-size="30" text-anchor="middle">${th.deco}</text></svg>`;
+ return `<div class="page cert" data-theme="${esc(st.theme)}"><div class="cin"><h1>תעודת צייד מטמון רשמי</h1><p class="csub">${esc(story?story.end:th.end.replace(/!.*/,'!'))}</p><p>התעודה מוענקת ל:</p><div class="cnames">${names?`<b>${esc(names)}</b>`:'<span class="ln"></span><span class="ln"></span>'}</div><p>על אומץ, סבלנות ופענוח כל החידות במסע.</p>${badge}<p class="small">צבעו את התג בצבעים שלכם!</p><div class="csig"><div><span class="ln"></span><small>תאריך</small></div><div class="seal">חותמת<br>ההורה</div><div><span class="ln"></span><small>חתימה</small></div></div></div></div>`;
 }
 
 async function build(st,seed){
- const r=rngFrom(seed);
  const th=themeOf(st);
  const story=st.story==='auto'?(st.theme!=='none'?(HERO[st.theme]||HERO.other):null):(STORIES[st.story]||null);
- const {places,kids,notes}=plan(st,r);
+ const {places,kids,notes}=plan(st,rngFrom(seed));
  if(!places.length)throw new Error('צריך לכתוב לפחות מקום אחד.');
  const names=!st.useNames?'':(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):st.names.trim());
 
- // Claude rhymes
  const rh=notes.filter(n=>n.type==='rhyme');
  if(rh.length){
   let ok=false;
   try{
    const sample=await window.claude?.use?.('sample');
    if(sample){
-    const ask=rh.map((n,j)=>({id:j,place:n.p.text,age:Math.round(n.kid?+n.kid.age:+st.age)}));
+    const ask=rh.map((n,j)=>({id:j,place:n.p.text,age:Math.round(n.age)}));
     const res=await sample.json(`כתוב חידות מחורזות בעברית לפתקי "חפש את המטמון" בבית. לכל פריט: חידה של 3-4 שורות קצרות, מחורזת, מותאמת לגיל הילד, שהתשובה שלה היא המקום (בלי לכתוב את שם המקום עצמו). אם במקום מופיע שם של אדם (למשל "החדר של עומר") זה שם של בן משפחה ולא חפץ. נושא המשחק: ${th.name||th.who}. החזר JSON בלבד: מערך של {"id":מספר,"riddle":"שורות מופרדות ב-\\n"}.\n${JSON.stringify(ask)}`,{modelTier:'default'});
     const arr=Array.isArray(res)?res:(res?.items||[]);
     rh.forEach((n,j)=>{const it=arr.find(x=>x&&x.id===j);if(it&&typeof it.riddle==='string'&&it.riddle.trim()){n.riddle=it.riddle}});
@@ -870,82 +1251,100 @@ async function build(st,seed){
   if(!ok)say('לא הצלחתי לקבל חידות מ-Claude, אז הוחלפו בסוגים אחרים.');
  }
 
+ const meta=st.fin!=='place'&&st.meta!==false;
+ const pw=(st.password.trim()||th.pw);
+ const mp=meta?metaPieces(pw,notes.length):null;
+ const hd=story?(story.hd||[]):[];
+ const headOf=i=>hd.length?hd[i%hd.length]:'';
  const out=[];
  notes.forEach((n,i)=>{
   if(n.kid)n.kidLabel=st.useNames&&n.kid.name?`בשביל ${n.kid.name} (גיל ${n.kid.age})`:`לגיל ${n.kid.age}`;
-  let res;const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
-  switch(n.type){
-   case 'symbol':res=pSymbol(n.p.text,n.lv,r);break;
-   case 'mirror':res=pMirror(n.p.text,n.lv);break;
-   case 'math':res=pMath(n.p.text,n.lv,r);break;
-   case 'impostor':res=pImpostor(n.p.text,n.lv,r);break;
-   case 'shift':res=pShift(n.p.text);break;
-   case 'longc':res=pLong(n.p.text,n.lv,r,th.who,st.longText);break;
-   case 'riddles':res=pRiddles(n.p,n.lv,r);break;
-   case 'trivia':res=pTrivia(n.p,n.lv,r);break;
-   case 'acrostic':res=pAcrostic(n.p,r);break;
-   case 'maze':res=pMaze(n.p,n.lv,r);break;
-   case 'picture':res=pPicture(n.p);break;
-   case 'rhyme':res=pRhyme(n.p,n.riddle);break;
-  }
+  const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
+  const res=runType(n,st,th,r);
   let body=res.html;
-  if(story){const sc=story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';body=(sc?`<p class="chap scene"><b>פרק ${i+1}:</b> ${esc(sc)}</p>`:`<p class="chap">פרק ${i+1}: ${esc(story.ch[i%story.ch.length])}</p>`)+body}
-  else if(i===0)body=`<p class="intro">${names?'<b>לכבוד '+esc(names)+':</b> ':''}${esc(th.intro)}</p>`+body;
-  if(n.lv===0)body+=`<div class="adult">מבוגר יכול להקריא ולעזור</div>`;
+  if(story){
+   const sc=story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
+   const intro=TYPEINTRO[n.type]||'';
+   body=`<p class="chap${sc?' scene':''}">${esc(sc||story.ch[i%story.ch.length])} ${esc(intro)}</p>`+body;
+  }else if(i===0)body=`<p class="intro">${names?'<b>לכבוד '+esc(names)+':</b> ':''}${esc(th.intro)}</p>`+body;
+  const foot=[];
+  if(mp&&mp.own[i].length)foot.push(`<div class="piece">🧩 ${mp.own[i].map(j=>`<span><small>${j+1}</small>${mp.L[j]}</span>`).join('')}</div>`);
+  if(story)foot.push(`<p class="tease">בפתק הבא: ${esc(i<notes.length-1?headOf(i+1):'הרגע הגדול!')}</p>`);
+  if(foot.length)body+=`<div class="nfoot">${foot.join('')}</div>`;
+  if(n.lv===0)body+=`<div class="adult">מבוגר מקריא ועוזר</div>`;
   n.res=res;
-  out.push({html:noteHtml(n,i,notes.length+1,st,th,body,TYPES[n.type].name.replace(' (Claude)','')),n});
+  const tname=TYPES[n.type].name.replace(' (Claude)','');
+  const title=story?headOf(i):(i===0?'משימה ראשונה':`משימה ${i+1}`);
+  out.push({html:noteHtml(n,i,notes.length+1,st,th,body,title,tname),n});
  });
 
  // final note
  const total=notes.length+1;
- const maxAge=kids.length?Math.max(...kids.map(k=>+k.age)):+st.age;
- const flv=lvOf(maxAge+(+st.diff||0));
+ const maxAge=kids.length?Math.max(...kids.map(k=>+k.age)):+st.age;const minAge=kids.length?Math.min(...kids.map(k=>+k.age)):+st.age;
+ const flv=lvFor(maxAge,st);
+ const endTxt=story?story.end:th.end;
  let fin;
  if(st.fin==='place'){
-  fin={html:`<div class="pic"><p class="big" style="font-size:1.5em">${esc(story?story.end:th.end)}</p><p>המטמון מחכה לכם בדיוק כאן, במקום הזה! חפשו טוב...</p><div class="emo" style="font-size:110px">🎁</div></div>`,sol:'המטמון עצמו מוחבא כאן'};
+  fin={html:`<div class="pic"><p class="big" style="font-size:1.5em">${esc(endTxt)}</p><p>המטמון מחכה לכם בדיוק כאן, במקום הזה! חפשו טוב...</p><div class="emo" style="font-size:110px">🎁</div></div>`,sol:'המטמון עצמו מוחבא כאן'};
  }else{
-  const pw=(st.password.trim()||th.pw);
   const to=st.toWhom.trim()||'לאבא או לאמא';
-  const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
-  const r=rngFrom(hs(st.seed+'fin'+pw+flv));
-  const puzzle=useMath?pMath(pw,Math.min(flv,2),r):pSymbol(pw,Math.max(1,Math.min(flv,2)),r);
-  fin={html:`<p class="intro">${esc(story?story.end:th.end)}</p><p style="margin:0">כדי לקבל את המטמון, פענחו את הסיסמה ואמרו אותה <b>${esc(to)}</b> בקול רם!</p>${puzzle.html}`,pw,to,ptype:useMath?'קוד מספרים':'כתב סתרים'};
+  if(meta){
+   const words=wordsOf(pw);let j=0;
+   const slots=words.map(w=>`<span class="mslot">${[...w].filter(isL).map(()=>{j++;return `<span class="box"><small>${j}</small></span>`}).join('')}</span>`).join('<span class="gap"></span>');
+   fin={html:`<p class="intro">${esc(endTxt)}</p><p style="margin:0">אספתם את כל החתיכות 🧩? שימו כל אות בריבוע עם אותו מספר, ותגלו את הסיסמה. אמרו אותה <b>${esc(to)}</b> בקול רם!</p><div class="boxes meta">${slots}</div>`,pw,to,ptype:'חידת-על: מרכיבים את החתיכות'};
+  }else{
+   const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
+   const r=rngFrom(hs(st.seed+'fin'+pw+flv));
+   const puzzle=useMath?pMath(pw,Math.min(flv,2),r):pSymbol(pw,Math.max(1,Math.min(flv,2)),r);
+   fin={html:`<p class="intro">${esc(endTxt)}</p><p style="margin:0">כדי לקבל את המטמון, פענחו את הסיסמה ואמרו אותה <b>${esc(to)}</b> בקול רם!</p>${puzzle.html}`,pw,to,ptype:useMath?'קוד מספרים':'כתב סתרים'};
+  }
  }
  const finTitle=st.fin==='place'?'המטמון!':'הסיסמה!';
- const finN={final:true,kidLabel:kids.length?'לכל המשפחה ביחד':''};
- out.push({html:noteHtml(finN,notes.length,total,st,th,fin.html+(flv===0?'<div class="adult">מבוגר יכול להקריא ולעזור</div>':''),finTitle),n:finN});
+ const finN={final:true,age:minAge,kidLabel:kids.length?'לכל המשפחה ביחד':''};
+ out.push({html:noteHtml(finN,notes.length,total,st,th,fin.html+(flv===0?'<div class="adult">מבוגר מקריא ועוזר</div>':''),finTitle,fin.ptype||''),n:finN});
 
  // pages
  let html='';
- if(story){const pn={kidLabel:kids.length?'לכל המשפחה ביחד':''};const pb=`<div class="story">${names?`<p class="intro"><b>לכבוד ${esc(names)}:</b></p>`:''}<h3>${esc(story.title)}</h3><p>${esc(story.open.replace('{מי}',th.who))}</p>${story.oath?`<div class="oath"><p><b>שבועת הגיבורים</b> (קוראים בקול ביחד):</p><p>"${esc(story.oath)}"</p><div class="sig">חתימות:<span></span><span></span><span></span></div></div>`:''}<p><b>קחו את פתק 1 ותתחילו לפתור!</b></p></div>`;
-  out.unshift({html:`<div class="note${st.ink==='bw'?' bw':''}"><div class="frame"><div class="head"><div><h2>${th.deco} פתיחה: הסיפור מתחיל</h2>${pn.kidLabel?`<div class="for">${pn.kidLabel}</div>`:''}</div><div class="num">0</div></div><div class="body">${pb}</div></div></div>`,n:pn})}
- for(let i=0;i<out.length;i+=2)html+=`<div class="page">${out[i].html}${out[i+1]?out[i+1].html:''}</div>`;
+ if(story)html+=prologuePage(st,th,story,names,kids,!!mp);
+ for(let i=0;i<out.length;i+=2)html+=`<div class="page" data-theme="${esc(st.theme)}">${out[i].html}${out[i+1]?out[i+1].html:''}</div>`;
+ if(st.cert!==false)html+=certPage(st,th,story,names);
 
  if(st.solutions){
-  const rows=[];if(story)rows.push(`<tr><td>0</td><td>נותנים ביד בהתחלה</td>${kids.length?'<td>כולם</td>':''}<td>פתק פתיחה</td><td>הסיפור: ${esc(story.title)}</td></tr>`);
+  const rows=[];if(story)rows.push(`<tr><td>0</td><td>נותנים ביד בהתחלה</td>${kids.length?'<td>כולם</td>':''}<td>דף תדריך</td><td>הסיפור: ${esc(story.title)}</td></tr>`);
   rows.push(...notes.map((n,i)=>{
-   const where=i===0?(story?'נותנים ביד יחד עם פתק הפתיחה':'נותנים ביד בהתחלה'):esc(notes[i-1].p.text);
+   const where=i===0?(story?'נותנים ביד יחד עם דף התדריך':'נותנים ביד בהתחלה'):esc(notes[i-1].p.text);
    let sol=`<b>${esc(n.p.text)}</b>`;
    if(n.type==='longc')sol=`"${esc(n.res.extra)}" ← <b>${esc(n.p.text)}</b>`;
-   if(n.type==='trivia')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
-   if(n.type==='riddles')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
-   if(n.type==='acrostic')sol=`ראשי השורות: <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
-   if(n.type==='impostor')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.text)}</b>`;
-   if(n.type==='math')sol=`${letters(n.p.text).map(c=>AB.indexOf(c)+1).join(',')} ← <b>${esc(n.p.text)}</b>`;
+   else if(['trivia','riddles','cross','rebus'].includes(n.type))sol=`${esc(n.res.extra)} ← <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
+   else if(n.type==='acrostic')sol=`ראשי השורות: <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
+   else if(n.type==='math')sol=`${letters(n.p.text).map(c=>AB.indexOf(c)+1).join(',')} ← <b>${esc(n.p.text)}</b>`;
+   else if(n.res.extra)sol=`${esc(n.res.extra)} ← <b>${esc(n.p.text)}</b>`;
+   if(mp&&mp.own[i].length)sol+=` · 🧩 ${mp.own[i].map(j=>`${j+1}=${mp.L[j]}`).join(' ')}`;
    return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(st.useNames&&n.kid.name?n.kid.name:'גיל '+n.kid.age)}</td>`:''}<td>${TYPES[n.type].name.replace(' (Claude)','')}</td><td>${sol}</td></tr>`;
   }));
   const lastWhere=esc(notes[notes.length-1].p.text);
   rows.push(`<tr><td>${total}</td><td>${lastWhere}</td>${kids.length?'<td>כולם</td>':''}<td>${st.fin==='place'?'סיום':fin.ptype}</td><td>${st.fin==='place'?'כאן מחביאים את המטמון עצמו':`סיסמה: <b>${esc(fin.pw)}</b>. אומרים אותה ${esc(fin.to)}, ומקבלים את המטמון`}</td></tr>`);
   const tips=['בפתקים אין רמזים. אם הילדים נתקעים, אפשר לעזור בעל-פה.'];
+  if(story)tips.push('את דף התדריך מקריאים בקול לפני שמתחילים, ואת השבועה כולם קוראים ביחד.');
+  if(mp)tips.push('בכל פתק יש חתיכה 🧩 של הסיסמה. בפתק האחרון מרכיבים אותן לפי המספרים.');
   if(notes.some(n=>n.type==='mirror'))tips.push('לפתקי כתב ראי כדאי שתהיה מראה בהישג יד (או להחזיק את הדף מול חלון).');
   if(kids.length)tips.push('הפתקים מסומנים בשם הילד שפותר אותם. הגדולים יכולים לעזור לקטנים, אבל רק אחרי שניסו לבד.');
-  if(notes.some(n=>n.lv===0))tips.push('לילדים שעוד לא קוראים: מקריאים להם את ההוראות, והתמונה והמבוך מראים לאן ללכת.');
-  const per=13;
+  if(notes.some(n=>n.lv===0))tips.push('לילדים שעוד לא קוראים: מקריאים להם את ההוראות, והתמונות מראות לאן ללכת.');
+  if(st.cert!==false)tips.push('את תעודת הסיום נותנים בסוף, יחד עם המטמון.');
+  const per=12;
+  const share=qrBlock();
   for(let i=0;i<rows.length;i+=per){
-   html+=`<div class="page sol">${i===0?'<h1>דף פתרונות להורים (לא לתת לילדים!)</h1><div>גוזרים לאורך הקו המקווקו, ומחביאים כל פתק במקום שבעמודה "איפה להחביא".</div>':'<h1>פתרונות (המשך)</h1>'}<table><tr><th>פתק</th><th>איפה להחביא</th>${kids.length?'<th>למי</th>':''}<th>סוג החידה</th><th>הפתרון</th></tr>${rows.slice(i,i+per).join('')}</table>${i+per>=rows.length?`<div style="margin-top:12px">${tips.map(t=>`<div>• ${t}</div>`).join('')}</div>`:''}</div>`;
+   const last=i+per>=rows.length;
+   html+=`<div class="page sol" data-theme="${esc(st.theme)}">${i===0?'<h1>דף פתרונות להורים (לא לתת לילדים!)</h1><div>גוזרים לאורך הקו המקווקו, ומחביאים כל פתק במקום שבעמודה "איפה להחביא".</div>':'<h1>פתרונות (המשך)</h1>'}<table><tr><th>פתק</th><th>איפה להחביא</th>${kids.length?'<th>למי</th>':''}<th>סוג החידה</th><th>הפתרון</th></tr>${rows.slice(i,i+per).join('')}</table>${last?`<div class="soltail"><div class="tips">${tips.map(t=>`<div>• ${t}</div>`).join('')}</div>${share}</div>`:''}</div>`;
   }
  }
  return {html,count:total,kids};
+}
+const SITE='https://dmr1002.github.io/treasure-hunt/';
+function qrBlock(){
+ try{const msg='מצאתי מחולל חינמי לפתקי "חפש את המטמון" בבית, עם חידות ועלילה. נסו גם אתם: '+SITE;
+  const q=qrcode(0,'M');q.addData('https://wa.me/?text='+encodeURIComponent(msg));q.make();
+  return `<div class="share"><div class="qr">${q.createSvgTag({cellSize:3,margin:2})}</div><div><b>אהבתם? אתגרו משפחה אחרת!</b><br>סרקו עם הטלפון כדי לשתף בוואטסאפ.<br><small dir="ltr">dmr1002.github.io/treasure-hunt</small></div></div>`}catch(e){return ''}
 }
 
 /* ---------- canvases & fitting ---------- */
@@ -963,6 +1362,11 @@ function drawMirror(cv){
  lines.forEach((l,i)=>{ctx.font=`${i?500:700} ${i?Math.round(fs*.7):fs}px Rubik, Arial, sans-serif`;ctx.fillText(l,W/2,20+fs*.72+i*fs*1.45)});
  ctx.restore();
  cv.style.width='560px';cv.style.height=Math.round(560*cv.height/W)+'px';
+}
+function drawShadow(cv){
+ const x=cv.getContext('2d'),W=cv.width;x.clearRect(0,0,W,W);x.font=`${Math.round(W*.78)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';
+ x.fillText(cv.dataset.shadow,W/2,W/2+W*.04);const d=x.getImageData(0,0,W,W),a=d.data;
+ for(let i=0;i<a.length;i+=4){if(a[i+3]>40){a[i]=a[i+1]=a[i+2]=95;a[i+3]=255}else a[i+3]=0}x.putImageData(d,0,0);
 }
 function drawMaze(cv,seed){
  const lv=+cv.dataset.maze;const n=lv===0?5:7;
@@ -1011,19 +1415,24 @@ function fit(root){
 }
 function paint(root,seed){
  root.querySelectorAll('canvas[data-mirror]').forEach(drawMirror);
+ root.querySelectorAll('canvas[data-shadow]').forEach(drawShadow);
  root.querySelectorAll('canvas[data-maze]').forEach((cv,i)=>drawMaze(cv,+cv.dataset.ms||seed+i*97));
  fit(root);
 }
 
+/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT license (qrcode-generator 1.4.4) */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 /* ---------- state & UI ---------- */
 const $=id=>document.getElementById(id);
 const KEY='matmon-app-v1';
-const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nמתחת ל[כרית] במיטה\nבארגז הצעצועים',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'auto',swaps:{},themeOther:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,nikud:false,ink:'bw',seed:1234};
+const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nמתחת ל[כרית] במיטה\nבארגז הצעצועים',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'auto',swaps:{},themeOther:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,nikudMode:'off',easy:false,meta:true,cert:true,ink:'bw',seed:1234};
 let st;
 try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st=Object.assign({},DEF)}
 if(st.grade&&!localStorage.getItem(KEY+'-m2')){st.age=String(Math.min(12,Math.max(4,Math.floor(+st.grade))));delete st.grade;st.useNames=false;try{localStorage.setItem(KEY+'-m2','1')}catch(e){}}
 if(!localStorage.getItem(KEY+'-m3')){if(st.story==='none')st.story='auto';try{localStorage.setItem(KEY+'-m3','1')}catch(e){}}
 if(!st.swaps)st.swaps={};
+if(st.nikud&&!st.nikudMode){st.nikudMode='age'}delete st.nikud;
+if(st.longc&&st.longc!=='none')st.longc='one';
 const typesBox=$('types');
 typesBox.innerHTML=Object.entries(TYPES).filter(([k,t])=>!t.claude&&!t.special).map(([k,t])=>`<label><input type="checkbox" id="t-${k}" data-t="${k}">${t.name}</label>`).join('');
 
@@ -1041,7 +1450,7 @@ function toForm(){
  $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $(st.fin==='place'?'finPlace':'finPw').checked=true;
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
- $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikud').checked=!!st.nikud;$('useClaude').checked=st.useClaude;
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=st.cert!==false;$('useClaude').checked=st.useClaude;
  document.querySelectorAll('[data-t]').forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
@@ -1062,7 +1471,7 @@ function fromForm(){
  st.fin=$('finPlace').checked?'place':'pw';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
- st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikud=$('nikud').checked;st.useClaude=$('useClaude').checked;
+ st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.useClaude=$('useClaude').checked;
  document.querySelectorAll('[data-t]').forEach(c=>st.types[c.dataset.t]=c.checked);
  document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(k)k[inp.dataset.f]=inp.dataset.f==='age'?(inp.value?+inp.value:''):inp.value});
  save();sync();
@@ -1083,7 +1492,8 @@ const NK=new Map();
 async function nikud(root){
  const nodes=[];const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  while(w.nextNode()){const t=w.currentNode,el=t.parentElement;if(!/[א-ת]{2}/.test(t.nodeValue)||/[\u05B0-\u05C7]/.test(t.nodeValue))continue;
-  if(el.closest('.sol,.swap,.lwrap,.trow,.boxes,table,.num,[data-t=impostor],[data-t=shift]'))continue;nodes.push(t)}
+  if(el.closest('.sol,.swap,.lwrap,.trow,.boxes,table,.num,.tiles,.pigkey,.mkey,.egrp,.sqs,.strip,.scramble,.seat b,.door,.piece,.qr,[data-t=impostor],[data-t=shift],[data-t=anagram],[data-t=weave]'))continue;
+  const ag=+(el.closest('[data-age]')?.dataset.age||st.age);const m=st.nikudMode==='full'?'f':ag<=7?'f':ag<=9?'p':'';if(!m)continue;t._nm=m;nodes.push(t)}
  const todo=[...new Set(nodes.map(t=>t.nodeValue))].filter(x=>!NK.has(x));
  const batches=[];let cur=[],len=0;
  todo.forEach(x=>{if(len+x.length>2500&&cur.length){batches.push(cur);cur=[];len=0}cur.push(x);len+=x.length+1});if(cur.length)batches.push(cur);
@@ -1094,7 +1504,7 @@ async function nikud(root){
   if(out.length!==b.length)throw new Error('nakdan mismatch');
   b.forEach((x,i)=>NK.set(x,(x.match(/^\s*/)[0])+out[i].trim()+(x.match(/\s*$/)[0])));
  }));
- nodes.forEach(t=>{const v=NK.get(t.nodeValue);if(v)t.nodeValue=v});
+ nodes.forEach(t=>{let v=NK.get(t.nodeValue);if(!v)return;if(t._nm==='p')v=v.replace(/[\u05D0-\u05EA\u05B0-\u05C7]+/g,w=>{const b=w.replace(/[\u05B0-\u05C7]/g,'');return /[וי]/.test(b.slice(1))?b:w});t.nodeValue=v});
 }
 function say(t,err){const m=$('msg');m.textContent=t||'';m.className=err?'err':''}
 const pagesEl=$('pages');
@@ -1111,7 +1521,7 @@ async function generate(){
   if(st.claudeOn)say('Claude כותב חידות מחורזות...');
   const res=await build(st,st.seed);
   pagesEl.innerHTML=res.html;
-  if(st.nikud){try{await nikud(pagesEl)}catch(e){say('לא הצלחתי לנקד את הטקסט (צריך חיבור לאינטרנט). הפתקים מוצגים בלי ניקוד.',true)}}
+  if(st.nikudMode&&st.nikudMode!=='off'){try{await nikud(pagesEl)}catch(e){say('לא הצלחתי לנקד את הטקסט (צריך חיבור לאינטרנט). הפתקים מוצגים בלי ניקוד.',true)}}
   try{await document.fonts?.load('700 40px Rubik')}catch(e){}
   await document.fonts?.ready;
   paint(pagesEl,st.seed);zoomFit();
