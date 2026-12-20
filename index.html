@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="hero"><button type="button" class="hunts-btn" id="huntsBtn" aria-haspopup="dialog" aria-controls="huntsDrawer"><span data-i18n="hunts.btn">📚 הציידים שלי</span> <span class="cnt" id="huntsCount"></span></button><div class="hero-emo" id="heroEmo" aria-hidden="true"></div><svg class="trail" viewBox="0 0 800 260" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path class="p" d="M760 240 C 640 200, 600 250, 470 210 S 300 120, 220 170 S 120 140, 44 190" fill="none" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><g class="x" transform="translate(34 196)" stroke-width="5" stroke-linecap="round"><path d="M-10 -10 10 10M10 -10 -10 10"/></g></svg>
+<header class="hero"><button type="button" class="hunts-btn" id="huntsBtn" aria-haspopup="dialog" aria-controls="huntsDrawer"><span data-i18n="hunts.btn">🗺️ המטמונים שלי</span> <span class="cnt" id="huntsCount"></span></button><div class="hero-emo" id="heroEmo" aria-hidden="true"></div><svg class="trail" viewBox="0 0 800 260" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path class="p" d="M760 240 C 640 200, 600 250, 470 210 S 300 120, 220 170 S 120 140, 44 190" fill="none" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><g class="x" transform="translate(34 196)" stroke-width="5" stroke-linecap="round"><path d="M-10 -10 10 10M10 -10 -10 10"/></g></svg>
  <div class="in">
   <div>
    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></div><div class="ttl">
@@ -100,21 +100,25 @@
 
  <fieldset>
    <legend data-i18n="form.final"><span class="step s6">6</span>הפתק האחרון</legend>
-   <div class="seg" role="radiogroup">
-    <label><input type="radio" name="fin" id="finPw" value="pw"><span data-i18n="form.finPw">סיסמה סודית</span></label>
-    <label><input type="radio" name="fin" id="finPlace" value="place"><span data-i18n="form.finPlace">המטמון במקום האחרון</span></label>
+   <p class="help" data-i18n="form.finHelp">מה קורה בסוף הציד? בחרו איך הילדים מגיעים לאוצר.</p>
+   <div class="fincards" role="radiogroup">
+    <label><input type="radio" name="fin" id="finPlace" value="place"><span><b data-i18n="form.finPlace">🎁 הפתק האחרון מוביל לאוצר</b><small data-i18n="form.finPlaceSub">הפתק האחרון מגלה את המקום שבו החבאתם את האוצר עצמו.</small></span></label>
+    <label><input type="radio" name="fin" id="finPw" value="pw"><span><b data-i18n="form.finPw">🔑 סיסמה שאומרים להורים</b><small data-i18n="form.finPwSub">בפתק האחרון מגלים מילה סודית. אומרים אותה להורה ומקבלים את האוצר.</small></span></label>
    </div>
    <div id="pwBox" style="display:flex;flex-direction:column;gap:8px">
     <label class="help" for="password" data-i18n="form.password">הסיסמה (ריק = לפי הנושא)</label>
     <input type="text" id="password" placeholder="המטמון שלנו">
-    <label class="help" for="toWhom" data-i18n="form.toWhom">למי אומרים אותה?</label>
-    <input type="text" id="toWhom" placeholder="לאבא או לאמא" data-i18n-attr="placeholder:final.toDefault">
    </div>
-   <p class="help" id="placeHelp" hidden data-i18n="form.placeHelp">הפתק האחרון יוביל למקום האחרון ברשימה, ושם תחביאו את המטמון עצמו.</p>
+   <p class="help" id="placeHelp" hidden data-i18n="form.placeHelp">הפתק האחרון מוביל למקום האחרון ברשימה. שם מחביאים את האוצר, ואין פתק נוסף.</p>
   </fieldset>
 
  <details id="adv">
   <summary data-i18n="form.advanced">מתקדם</summary>
+  <fieldset id="toWhomBox">
+   <legend data-i18n="form.toWhomL">למי אומרים את הסיסמה</legend>
+   <p class="help" data-i18n="form.toWhomHelp">רק כשהסוף הוא סיסמה. אם משאירים ריק, כתוב "לאבא או לאמא".</p>
+   <input type="text" id="toWhom" placeholder="לאבא או לאמא" aria-label="למי אומרים את הסיסמה" data-i18n-attr="placeholder:final.toDefault">
+  </fieldset>
   <fieldset>
    <legend data-i18n="form.ink">צבעים</legend>
    <div class="seg" role="radiogroup">
@@ -161,7 +165,7 @@
 <section class="out">
  <div class="bar">
   <div class="info" id="info" aria-live="polite" data-i18n="ui.info">ממלאים את הטופס ולוחצים "צרו פתקים".</div>
-  <button type="button" class="saved-pill" id="savedPill" hidden data-i18n="hunts.saved">✓ נשמר בציידים שלי</button>
+  <button type="button" class="saved-pill" id="savedPill" hidden data-i18n="hunts.saved">✓ נשמר במטמונים שלי</button>
   <button type="button" id="shuffle" class="ghost" disabled data-i18n="ui.shuffle">🎲 חידות אחרות</button>
   <button type="button" id="print" class="outl" disabled data-i18n="ui.print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>הדפסה</button>
   <button type="button" id="pdf" class="go" disabled data-i18n="ui.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>הורדת PDF</button>
@@ -178,9 +182,9 @@
 
 <div class="scrim" id="huntsScrim"></div>
 <aside class="hdrawer" id="huntsDrawer" role="dialog" aria-modal="true" aria-labelledby="huntsTitle" hidden>
- <div class="hd-head"><h2 id="huntsTitle" data-i18n="hunts.title">הציידים שלי</h2><button type="button" id="huntsClose" data-i18n-attr="aria-label:hunts.close" aria-label="סגירה">×</button></div>
+ <div class="hd-head"><h2 id="huntsTitle" data-i18n="hunts.title">המטמונים שלי</h2><button type="button" id="huntsClose" data-i18n-attr="aria-label:hunts.close" aria-label="סגירה">×</button></div>
  <ul class="hd-list" id="huntsList"></ul>
- <p class="hd-empty" id="huntsEmpty" data-i18n-html="hunts.emptyHtml"><b>עוד אין ציידים שמורים</b>כל ציד שתיצרו יישמר כאן אוטומטית, כדי שתוכלו להדפיס אותו שוב.</p>
+ <p class="hd-empty" id="huntsEmpty" data-i18n-html="hunts.emptyHtml"><b>עוד אין מטמונים שמורים</b>כל מטמון שתיצרו יישמר כאן אוטומטית, כדי שתוכלו להדפיס אותו שוב.</p>
 </aside>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/core.js"></script>

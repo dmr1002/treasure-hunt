@@ -37,7 +37,7 @@ function toForm(){
 function sync(){document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
  $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
  $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
- $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';
+ $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';$('toWhomBox').hidden=st.fin==='place';
  $('inkThemeL').hidden=st.theme==='none';
  $('password').placeholder=TH.themes.forState(st).pw;
  $('themeOther').hidden=st.theme!=='other';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;
@@ -154,7 +154,7 @@ function start(data){
  toForm();
  if(st.places.trim())generate();
 }
-/* ---------- "הציידים שלי": every generated hunt is saved and can be reopened / reprinted ---------- */
+/* ---------- "המטמונים שלי": every generated hunt is saved and can be reopened / reprinted ---------- */
 const hunts=store.hunts;let curId=null;
 function huntEmoji(stt){if(stt.theme==='other'&&(stt.themeOther||'').trim())return TH.custom(stt.themeOther).emoji;const d=TH.themes.get(stt.theme);return (d&&d.chip)||'🗺️'}
 function saveHunt(isNew,res){

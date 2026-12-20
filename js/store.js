@@ -14,7 +14,7 @@ const ls={
 };
 
 // the form defaults (the state schema)
-const DEFAULTS={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nמתחת ל[כרית] במיטה\nבארגז הצעצועים',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'auto',swaps:{},themeOther:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,nikudMode:'off',easy:false,meta:true,cert:true,ink:'bw',seed:1234};
+const DEFAULTS={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nמתחת ל[כרית] במיטה\nבארגז הצעצועים\nמאחורי ה[וילון] בסלון',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'auto',swaps:{},themeOther:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,nikudMode:'off',easy:false,meta:true,cert:true,ink:'bw',seed:1234};
 
 /* ordered upgrades of a stored state; a migration with an id runs once per browser (flag KEY-<id>) */
 const MIGRATIONS=[
