@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d3557">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="חפש את המטמון">
+<script>if(window.top===window.self&&location.protocol==="https:"){for(const [r,h] of [["manifest","manifest.webmanifest"],["apple-touch-icon","apple-touch-icon.png"],["icon","icon-192.png"]]){const l=document.createElement("link");l.rel=r;l.href=h;document.head.appendChild(l)}}</script>
 <title>חפש את המטמון · Treasure Hunt</title>
 <meta name="claude:search" content="חפש את המטמון (Treasure Hunt) הוא מחולל פתקים לחפש את המטמון בבית: כותבים את מקומות המחבוא, גיל הילדים, נושא ורמת קושי, ומקבלים פתקי חידות מוכנים להדפסה בשחור-לבן. כל פתק מוביל למקום הבא בעזרת כתב סתרים, כתב ראי, קוד מספרים, מבוך, שיר סודי ועוד, ובסוף סיסמה סודית. כולל מצב משפחתי לילדים בגילאים שונים ודף פתרונות להורים.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +27,12 @@ header .in{max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:cent
 .logo{width:44px;height:44px;flex:none;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
 .logo svg{width:26px;height:26px}
 .ttl{flex:1}
+.hact{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.tip{background:var(--accent-soft);border-bottom:1px solid var(--line);padding:12px 20px}
+.tipin{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tipin button{min-height:36px}
+@media(max-width:600px){header .in{flex-wrap:wrap}.hact{width:100%}.hact button{flex:1}}
+@media print{.tip,.hact{display:none!important}}
 header h1{font-size:22px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 header h1 .en{font-size:13px;font-weight:500;color:var(--soft);letter-spacing:.4px;text-transform:uppercase}
 header p{margin:2px 0 0;font-size:14px;color:var(--soft);max-width:80ch}
@@ -106,6 +117,11 @@ table.key td.s{font-size:1.15em;font-family:"DejaVu Sans","Segoe UI Symbol",Rubi
 canvas.mirror{display:block;margin:12px auto 0;max-width:100%}
 .riddles{margin:4px 0;padding-inline-start:28px}
 .riddles li{margin-bottom:6px;font-size:.92em}
+.triv{margin:2px 0;padding-inline-start:26px}
+.triv li{margin-bottom:5px;font-size:.88em}
+.trow{display:flex;gap:4px;margin-top:3px}
+.tb{width:28px;height:30px;border:2px solid var(--c);border-radius:5px;background:#fff;display:inline-block}
+.tb.hi{border-width:4px;background:#d9d9d9}
 .ln{display:inline-block;border-bottom:2px solid #000;width:110px;margin-inline-start:6px}
 .math{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px;row-gap:10px}
 .ex{border:2px solid #000;border-radius:7px;text-align:center;width:52px;padding-top:3px}
@@ -154,8 +170,13 @@ table.abc tr.n td{font-size:12px}
    <h1>חפש את המטמון <span class="en" lang="en" dir="ltr">Treasure Hunt</span></h1>
    <p>כותבים איפה מחביאים, בוחרים למי, ומקבלים פתקי חידות מוכנים להדפסה. כל פתק מוביל למקום הבא, ובסוף מחכה סיסמה סודית.</p>
   </div>
+  <div class="hact" id="hact" hidden>
+   <button type="button" id="installBtn" hidden>התקנה בטלפון</button>
+   <button type="button" id="shareBtn">שיתוף</button>
+  </div>
  </div>
 </header>
+<div id="iosTip" class="tip" hidden role="dialog" aria-label="התקנה באייפון"><div class="tipin"><b>התקנה באייפון:</b> לוחצים על כפתור השיתוף של ספארי (ריבוע עם חץ למעלה), ואז על "הוספה למסך הבית". <button type="button" id="tipClose">סגירה</button></div></div>
 
 <main>
 <form id="f" autocomplete="off">
@@ -341,6 +362,7 @@ const TYPES = {
  maze:{name:'מבוך',lv:[0,1]},
  picture:{name:'תמונה סודית',lv:[0]},
  riddles:{name:'חידות ואות ראשונה',lv:[1,2,3]},
+ trivia:{name:'שאלות ידע',lv:[1,2,3]},
  symbol:{name:'כתב סתרים',lv:[1,2,3]},
  mirror:{name:'כתב ראי',lv:[1,2,3]},
  math:{name:'קוד המספרים',lv:[2,3]},
@@ -351,6 +373,7 @@ const TYPES = {
 };
 
 /* ---------- helpers ---------- */
+function hs(str){let h=2166136261;for(const ch of String(str)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rngFrom(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const pick=(r,a)=>a[Math.floor(r()*a.length)];
 const shuffle=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -459,6 +482,38 @@ function pAcrostic(p,r){
  return {html:`<div class="poem">${lines.map(s=>`<p>${esc(s)}</p>`).join('')}</div><p style="margin-top:10px;font-size:.9em"><i>והסוד הכי גדול? הוא מחכה בראש כל שורה...</i></p>${kwBoxes(p)}`};
 }
 
+
+const TRIV=[
+ [1,'כלב','איזו חיה נובחת הב-הב?'],[1,'חתול','איזו חיה אומרת מיאו?'],[1,'פרה','איזו חיה נותנת לנו חלב?'],[1,'ירוק','באיזה צבע הדשא?'],
+ [1,'כחול','באיזה צבע השמיים ביום בהיר?'],[1,'צהוב','באיזה צבע הבננה?'],[1,'אדום','באיזה צבע העגבנייה?'],[1,'שמש','מה זורח בשמיים ביום?'],
+ [1,'ירח','מה מאיר בשמיים בלילה?'],[1,'דבש','מה הדבורה מכינה?'],[1,'ביצה','מה התרנגולת מטילה?'],[1,'חורף','באיזו עונה יורד הכי הרבה גשם?'],
+ [1,'קיץ','באיזו עונה הכי חם והולכים לים?'],[1,'שבע','כמה ימים יש בשבוע? (במילה)'],[1,'עשר','כמה אצבעות יש בשתי הידיים? (במילה)'],
+ [1,'אוזן','בעזרת מה שומעים?'],[1,'אף','בעזרת מה מריחים?'],[1,'ספר','מה שואלים בספרייה וקוראים בבית?'],[1,'חנוכה','באיזה חג מדליקים נרות שמונה ימים?'],
+ [1,'פסח','באיזה חג אוכלים מצות?'],[1,'פורים','באיזה חג מתחפשים?'],[1,'גשם','מה יורד מהעננים ומרטיב את כולם?'],[1,'פיל','לאיזו חיה יש חדק?'],
+ [1,'גזר','איזה ירק כתום אוהבים לאכול ארנבים?'],[1,'לחם','מה האופה אופה במאפייה?'],
+ [2,'פריז','מהי בירת צרפת?'],[2,'ירושלים','מהי בירת ישראל?'],[2,'לונדון','מהי בירת אנגליה?'],[2,'רומא','מהי בירת איטליה?'],
+ [2,'מאדים','איזה כוכב לכת נקרא "הכוכב האדום"?'],[2,'נילוס','מהו הנהר הארוך שזורם במצרים?'],[2,'כנרת','מהו האגם הגדול של ישראל?'],
+ [2,'אפריקה','באיזו יבשת חיים אריות וזברות בטבע?'],[2,'פינגווין','איזו ציפור לא עפה, אבל שוחה מצוין בים הקר?'],[2,'דולפין','איזה יונק חכם שוחה בים וקופץ מעל הגלים?'],
+ [2,'עכביש','למי יש שמונה רגליים והוא טווה קורים?'],[2,'זחל','מה היה הפרפר לפני שהיה פרפר?'],[2,'מטוס','באיזה כלי תחבורה טסים לחו"ל?'],
+ [2,'אלף','מהי האות הראשונה באלף-בית?'],[2,'ספטמבר','באיזה חודש מתחילה שנת הלימודים?'],[2,'אוויר','מה אנחנו נושמים?'],
+ [2,'כדורגל','באיזה משחק בועטים בכדור לתוך השער?'],[2,'פסנתר','לאיזה כלי נגינה יש קלידים שחורים ולבנים?'],[2,'גיטרה','לאיזה כלי נגינה יש בדרך כלל שישה מיתרים?'],
+ [2,'אילת','איזו עיר נמצאת בקצה הדרומי של ישראל, ליד הים האדום?'],[2,'חרמון','על איזה הר בישראל יורד שלג כמעט בכל חורף?'],[2,'צפון','לאיזה כיוון מצביעה מחט המצפן?'],
+ [2,'שבת','באיזה יום בשבוע מדליקים נרות בערב ונחים?'],[2,'קנגורו','איזו חיה מאוסטרליה קופצת ונושאת את הגור בכיס?'],
+ [3,'ברלין','מהי בירת גרמניה?'],[3,'מדריד','מהי בירת ספרד?'],[3,'טוקיו','מהי בירת יפן?'],[3,'קהיר','מהי בירת מצרים?'],[3,'אתונה','מהי בירת יוון?'],
+ [3,'יופיטר','מהו כוכב הלכת הגדול ביותר במערכת השמש?'],[3,'אוורסט','מהו ההר הגבוה בעולם?'],[3,'לוויתן','מהו היונק הגדול ביותר בעולם?'],
+ [3,'חמצן','איזה גז אנחנו צריכים כדי לנשום?'],[3,'משולש','איך נקראת צורה עם שלוש צלעות?'],[3,'מגנט','מה מושך אליו מסמרים מברזל?'],
+ [3,'מצפן','באיזה מכשיר משתמשים כדי לדעת איפה הצפון?'],[3,'דינוזאור','איך נקראות הלטאות הענקיות שחיו לפני מיליוני שנים?'],[3,'אסיה','מהי היבשת הגדולה בעולם?'],
+ [3,'הרצל','מי נקרא "חוזה המדינה"?'],[3,'מאה','כמה סנטימטרים יש במטר? (במילה)'],[3,'אוקיינוס','איך נקרא מקווה מים ענק, כמו השקט או האטלנטי?'],
+ [3,'אנטארקטיקה','איזו יבשת מכוסה כמעט כולה בקרח?'],[3,'שבתאי','לאיזה כוכב לכת יש טבעות גדולות ויפות?'],[3,'צפרדע','איזה בעל חיים היה ראשן כשהיה קטן?']
+];
+function triviaFor(l,lv){const lo=lv<=1?1:lv-1;return TRIV.filter(([m,a])=>m>=lo&&m<=Math.max(lv,1)&&[...a].map(norm).includes(l))}
+function pTrivia(p,lv,r){
+ const used=new Set();
+ const items=[...p.kw].map(c=>{const l=norm(c);let opts=triviaFor(l,lv).filter(t=>!used.has(t[1]));if(!opts.length)opts=triviaFor(l,lv);const t=pick(r,opts);used.add(t[1]);
+  const al=[...t[1]];const idx=al.findIndex(x=>norm(x)===l);return {q:t[2],a:t[1],al,idx}});
+ const rows=items.map((it,j)=>`<li><div>${esc(it.q)}</div><div class="trow">${it.al.map((x,k)=>`<span class="tb${k===it.idx?' hi':''}"></span>`).join('')}</div></li>`).join('');
+ return {html:`<p>ענו על כל שאלה, אות אחת בכל ריבוע. האותיות ב<b>ריבועים המודגשים</b> יגלו לאן ללכת:</p><ol class="triv">${rows}</ol>${kwBoxes(p)}`,extra:items.map(i=>i.a).join(', ')};
+}
 function pMaze(p,lv){
  return {html:`<p>${lv===0?'עזרו לי להגיע לסוף המבוך! בסוף מחכה המקום של הפתק הבא.':'עברו את המבוך עם העיפרון. בסוף תגלו לאן ללכת!'}</p><div class="maze-wrap"><div class="st"><span class="emo">🙂</span>התחלה</div><canvas data-maze="${lv}" width="760" height="760" style="width:290px;height:290px"></canvas><div class="en"><span class="emo">${p.emo||'⭐'}</span>${esc(p.text)}</div></div>`,maze:true};
 }
@@ -485,6 +540,7 @@ function fits(t,p,lv,opts){
   case 'impostor':return n<=18;
   case 'shift':return n<=18;
   case 'riddles':return !!p.kw&&k<=(lv===1?3:5);
+  case 'trivia':return !!p.kw&&k<=(lv===1?3:6)&&[...p.kw].every(c=>triviaFor(norm(c),lv).length);
   case 'acrostic':return !!p.kw&&k>=3&&k<=6;
   case 'rhyme':return opts.claude;
  }
@@ -502,8 +558,8 @@ function plan(st,r){
   const lv=lvOf(age+d);
   let cands=allowed.filter(t=>TYPES[t].lv.includes(lv)&&fits(t,p,lv,{claude:st.claudeOn}));
   if(!cands.length)cands=[lv<=1?'maze':'mirror'];
-  let best=null,bs=1e9;
-  for(const t of cands){const s=(count[t]||0)*10+(t===prev?100:0)+(t==='rhyme'?6:0)+r()*6;if(s<bs){bs=s;best=t}}
+  let best=null,bs=1e9;const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
+  for(const t of cands){const s=(count[t]||0)*10+(t===prev?100:0)+(t==='rhyme'?6:0)+rn()*6;if(s<bs){bs=s;best=t}}
   count[best]=(count[best]||0)+1;prev=best;
   notes.push({p,kid,lv,type:best});
  });
@@ -546,7 +602,7 @@ async function build(st,seed){
  const out=[];
  notes.forEach((n,i)=>{
   if(n.kid)n.kidLabel=`בשביל ${n.kid.name||'ילד '+(i%kids.length+1)} (גיל ${n.kid.age})`;
-  let res;
+  let res;const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type));
   switch(n.type){
    case 'symbol':res=pSymbol(n.p.text,n.lv,r);break;
    case 'mirror':res=pMirror(n.p.text,n.lv);break;
@@ -554,6 +610,7 @@ async function build(st,seed){
    case 'impostor':res=pImpostor(n.p.text,n.lv,r);break;
    case 'shift':res=pShift(n.p.text);break;
    case 'riddles':res=pRiddles(n.p,n.lv,r);break;
+   case 'trivia':res=pTrivia(n.p,n.lv,r);break;
    case 'acrostic':res=pAcrostic(n.p,r);break;
    case 'maze':res=pMaze(n.p,n.lv);break;
    case 'picture':res=pPicture(n.p);break;
@@ -577,6 +634,7 @@ async function build(st,seed){
   const pw=(st.password.trim()||th.pw);
   const to=st.toWhom.trim()||'לאבא או לאמא';
   const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
+  const r=rngFrom(hs(st.seed+'fin'+pw+flv));
   const puzzle=useMath?pMath(pw,Math.min(flv,2),r):pSymbol(pw,Math.max(1,Math.min(flv,2)),r);
   fin={html:`<p class="intro">${esc(th.end)}</p><p style="margin:0">כדי לקבל את המטמון, פענחו את הסיסמה ואמרו אותה <b>${esc(to)}</b> בקול רם!</p>${puzzle.html}`,pw,to,ptype:useMath?'קוד מספרים':'כתב סתרים'};
  }
@@ -592,6 +650,7 @@ async function build(st,seed){
   const rows=notes.map((n,i)=>{
    const where=i===0?'נותנים ביד בהתחלה':esc(notes[i-1].p.text);
    let sol=`<b>${esc(n.p.text)}</b>`;
+   if(n.type==='trivia')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
    if(n.type==='riddles')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
    if(n.type==='acrostic')sol=`ראשי השורות: <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
    if(n.type==='impostor')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.text)}</b>`;
@@ -797,6 +856,28 @@ function start(data){
  if(st.places.trim())generate();
 }
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+
+/* ---------- phone app: install & share ---------- */
+if(window.top===window.self&&location.protocol==='https:'){
+ $('hact').hidden=false;
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ let deferred=null;
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});
+ if(ios&&!standalone)$('installBtn').hidden=false;
+ $('installBtn').addEventListener('click',async()=>{
+  if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('installBtn').hidden=true}
+  else $('iosTip').hidden=false;
+ });
+ addEventListener('appinstalled',()=>{$('installBtn').hidden=true});
+ $('tipClose').addEventListener('click',()=>{$('iosTip').hidden=true});
+ $('shareBtn').addEventListener('click',async()=>{
+  const url=location.origin+location.pathname;
+  if(navigator.share){try{await navigator.share({title:'חפש את המטמון',text:'מחולל פתקי חידות לחפש את המטמון בבית',url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);say('הקישור הועתק: '+url)}catch(e){say('הקישור: '+url)}
+ });
+}
 
 (async()=>{
  try{downloads=await window.claude?.use?.('downloads')||null}catch(e){}
