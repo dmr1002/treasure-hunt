@@ -1,0 +1,125 @@
+/* The form: state <-> form, live preview, swap button, theme chips, demo mode.
+   Shared bits for export.js / pwa.js are on TH.app. */
+(function(TH){
+const {esc}=TH.util, t=TH.t, store=TH.store;
+const $=id=>document.getElementById(id);
+const DEF=store.DEFAULTS;
+let st=store.loadState();
+const app=TH.app={$,get st(){return st},caps:{downloads:null,sample:false}};
+
+TH.i18n.apply();
+
+/* ---------- options that come from the registries ---------- */
+const typesBox=$('types');
+typesBox.innerHTML=TH.puzzles.selectable().map(d=>`<label><input type="checkbox" id="t-${d.id}" data-t="${d.id}">${TH.i18n.loc(d.name)}</label>`).join('');
+$('theme').innerHTML='\n   '+TH.themes.all().map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('')+'\n  ';
+$('story').innerHTML='\n   '+[['auto',t('form.storyAuto')],['none',t('form.storyNone')],...TH.stories.all().map(d=>[d.id,d.label])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')+'\n  ';
+const typeBoxes=()=>typesBox.querySelectorAll('[data-t]');
+
+function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="13" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
+function drawKids(){$('kids').innerHTML=st.kids.map(kidRow).join('')}
+function placeRow(v,i){return `<li><input type="text" aria-label="${t('place.label',{n:i+1})}" placeholder="${i===0?t('place.first'):t('place.more')}" value="${esc(v)}" data-p="${i}"><button type="button" class="x" aria-label="${t('place.remove',{n:i+1})}" data-pdel="${i}">×</button></li>`}
+function placesArr(){const a=st.places.split('\n');return a.length?a:['']}
+function drawPlaces(focus){const a=placesArr();$('placeList').innerHTML=a.map(placeRow).join('');if(focus!=null)$('placeList').querySelectorAll('input')[focus]?.focus()}
+
+function toForm(){
+ $('names').value=st.names;$('age').value=st.age;$('theme').value=st.theme;$('useNames').checked=!!st.useNames;
+ drawPlaces();
+ $(st.mode==='family'?'modeFamily':'modeSingle').checked=true;
+ if(st.diffN==null)st.diffN={'-1.5':3,'1.5':8}[st.diff]||5;
+ $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
+ $(st.fin==='place'?'finPlace':'finPw').checked=true;
+ $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=st.cert!==false;$('useClaude').checked=st.useClaude;
+ typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
+ drawKids();sync();
+}
+function sync(){document.documentElement.dataset.kidTheme=st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
+ $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
+ $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
+ $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';
+ $('inkThemeL').hidden=st.theme==='none';
+ $('password').placeholder=TH.themes.forState(st).pw;
+ $('themeOther').hidden=st.theme!=='other';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;
+}
+function fromForm(){
+ st.places=[...$('placeList').querySelectorAll('input')].map(i=>i.value.replace(/\n/g,' ')).join('\n');st.names=$('names').value;st.age=$('age').value;st.theme=$('theme').value;
+ const un=$('useNames').checked;if(un!==!!st.useNames){st.useNames=un;drawKids()}
+ st.mode=$('modeFamily').checked?'family':'single';
+ st.diffN=+$('diffN').value||5;st.diff=String(((st.diffN-5)*0.6).toFixed(1));
+ st.themeOther=$('themeOther').value;st.story=$('story').value;st.longc=$('longc').value;st.longText=$('longText').value;
+ st.fin=$('finPlace').checked?'place':'pw';
+ st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
+ if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
+ st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.useClaude=$('useClaude').checked;
+ typeBoxes().forEach(c=>st.types[c.dataset.t]=c.checked);
+ document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(k)k[inp.dataset.f]=inp.dataset.f==='age'?(inp.value?+inp.value:''):inp.value});
+ save();sync();
+}
+function save(){store.saveState(st);window.claude?.hot?.snapshot?.(()=>st)}
+
+const form=$('f');
+form.addEventListener('input',fromForm);
+form.addEventListener('change',fromForm);
+$('kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;st.kids.splice(+d.dataset.del,1);drawKids();save()});
+$('addPlace').addEventListener('click',()=>{st.places+='\n';save();drawPlaces(placesArr().length-1)});
+$('placeList').addEventListener('click',e=>{const d=e.target.closest('[data-pdel]');if(!d)return;const a=placesArr();a.splice(+d.dataset.pdel,1);st.places=(a.length?a:['']).join('\n');save();drawPlaces(Math.max(0,Math.min(+d.dataset.pdel,a.length-1)))});
+$('placeList').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.p)return;e.preventDefault();fromForm();const i=+e.target.dataset.p,a=placesArr();a.splice(i+1,0,'');st.places=a.join('\n');save();drawPlaces(i+1)});
+$('placeList').addEventListener('paste',e=>{const tx=e.clipboardData?.getData('text')||'';if(!tx.includes('\n')||!e.target.dataset.p)return;e.preventDefault();fromForm();const i=+e.target.dataset.p,a=placesArr(),ls=tx.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);a.splice(i,a[i].trim()?0:1,...ls);st.places=a.join('\n');save();drawPlaces(i+ls.length-1)});
+$('addKid').addEventListener('click',()=>{st.kids.push({name:'',age:''});drawKids();save();$('kids').lastElementChild.querySelector('input').focus()});
+
+function say(tx,err){const m=$('msg');m.textContent=tx||'';m.className=err?'err':''}
+const pagesEl=$('pages');
+function zoomFit(){const w=$('viewer').clientWidth-32;pagesEl.style.setProperty('--z',Math.min(1,w/794).toFixed(3))}
+new ResizeObserver(zoomFit).observe($('viewer'));
+
+let built=false;
+async function generate(){
+ fromForm();
+ say('');
+ try{
+  st.claudeOn=!!(st.useClaude&&app.caps.sample);
+  if(st.mode==='family'&&!st.kids.some(k=>k.age))throw new Error(t('err.familyNoAge'));
+  if(st.claudeOn)say(t('msg.claudeWriting'));
+  const res=await TH.engine.build(st,st.seed);
+  let warned=false;res.warnings.forEach(w=>{say(w);warned=true});
+  pagesEl.innerHTML=res.html;
+  if(st.nikudMode&&st.nikudMode!=='off'){try{await TH.nikud.apply(pagesEl,st)}catch(e){say(t('err.nikud'),true);warned=true}}
+  try{await document.fonts?.load('700 40px Rubik')}catch(e){}
+  await document.fonts?.ready;
+  TH.renderers.get('notes').paint(pagesEl,res.model);zoomFit();
+  const pages=pagesEl.querySelectorAll('.page').length;
+  $('info').innerHTML=t('ui.infoHtml',{count:res.count,pages,sol:st.solutions?t('ui.infoSol'):''});
+  ['shuffle','pdf','print'].forEach(i=>$(i).disabled=false);
+  if(st.claudeOn&&!warned)say('');
+  built=true;document.body.classList.add('built');updM();
+ }catch(e){say(e.message||t('err.generic'),true)}
+}
+form.addEventListener('submit',e=>{e.preventDefault();generate()});
+$('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);st.swaps={};save();generate()});
+// "replace puzzle" on a note: bump the swap counter of that place; the plan picks the next candidate
+pagesEl.addEventListener('click',async e=>{const b=e.target.closest('[data-swap]');if(!b)return;const i=+b.dataset.swap;const pl=TH.place.list(st)[i];if(pl==null)return;const k=i+'|'+TH.place.parse(pl).text;st.swaps[k]=(st.swaps[k]||0)+1;save();const y=b.closest('.note').getBoundingClientRect().top;await generate();const nb=pagesEl.querySelector(`[data-swap="${i}"]`);if(nb){const ny=nb.closest('.note').getBoundingClientRect().top;window.scrollBy(0,ny-y);nb.focus({preventScroll:true})}});
+
+/* ---------- design layer: demo state, live preview, theme chips, mobile CTA ---------- */
+$('themeChips').innerHTML=TH.themes.all().map(d=>`<button type="button" class="chip" role="radio" data-v="${esc(d.id)}"><span class="e" aria-hidden="true">${d.chip||'⭐'}</span>${esc(d.short||d.label)}</button>`).join('');
+$('themeChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;$('theme').value=c.dataset.v;$('theme').dispatchEvent(new Event('change',{bubbles:true}));if(c.dataset.v==='other')setTimeout(()=>$('themeOther').focus(),0)});
+let demo=!store.hasState();
+document.body.classList.toggle('demo',demo);
+function updM(){$('mGo').innerHTML=built&&!demo?$('pdf').innerHTML:t('ui.go')}
+function endDemo(){if(!demo)return;demo=false;document.body.classList.remove('demo');updM()}
+function toast(title,body){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=`<button type="button" aria-label="${t('ui.close')}">×</button><b>${esc(title)}</b>${esc(body)}`;d.querySelector('button').addEventListener('click',()=>d.remove());document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}
+const live=()=>built&&!$('useClaude').checked;
+let regenT;
+form.addEventListener('input',e=>{endDemo();if(live()){clearTimeout(regenT);regenT=setTimeout(generate,600)}});
+form.addEventListener('change',e=>{endDemo();if(live()&&e.target.type!=='text'&&e.target.tagName!=='TEXTAREA'){clearTimeout(regenT);regenT=setTimeout(generate,200)}});
+$('clearDemo').addEventListener('click',()=>{endDemo();st.places='';save();drawPlaces(0);built=false;document.body.classList.remove('built');['shuffle','pdf','print'].forEach(i=>$(i).disabled=true);pagesEl.innerHTML=`<div class="empty">${t('ui.emptyMine')}</div>`;updM();$('placeList').scrollIntoView({behavior:'smooth',block:'center'})});
+$('mGo').addEventListener('click',async()=>{if(built&&!demo){$('pdf').click();return}endDemo();await generate();$('viewer').scrollIntoView({behavior:'smooth'})});
+{const go=form.querySelector('.go');form.addEventListener('submit',()=>{go.textContent=t('ui.going');setTimeout(()=>{go.textContent=t('ui.go')},700)})}
+
+function start(data){
+ if(data&&data.places!==undefined)st=Object.assign({},DEF,data);
+ toForm();
+ if(st.places.trim())generate();
+}
+Object.assign(app,{say,toast,generate,save,toForm,pagesEl,start});
+})(window.TH);
