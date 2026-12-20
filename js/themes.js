@@ -20,6 +20,7 @@ TH.stories.forState=function(st){
  if(st.story==='auto'){
   if(st.theme==='none')return null;
   const d=TH.themes.get(st.theme);
+  if(d&&d.resolveHero){const h=d.resolveHero(st);if(h)return h}
   return (d&&d.hero)||TH.themes.get(FALLBACK_HERO).hero;
  }
  return TH.stories.get(st.story)||null;
@@ -29,6 +30,7 @@ TH.themes.RAINBOW=['#e0452b','#1f6fd1','#138a4f','#d98a00','#8a3fb3','#d6336c','
 TH.themes.paletteFor=function(st){
  if(st.ink==='bw')return null;
  const d=TH.themes.get(st.theme);
+ if(st.ink==='theme'&&d&&d.resolve){const r=d.resolve(st);if(r.palette)return r.palette}
  return st.ink==='theme'&&d&&d.palette?d.palette:TH.themes.RAINBOW;
 };
 })(window.TH);

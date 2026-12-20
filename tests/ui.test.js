@@ -104,7 +104,7 @@ async function checks(b,url){
   ok('i18n apply (switch language and back)', i18n[0]==='ltr|1Where?|Go|e.g. Ann|1'&&i18n[1]==='rtl'&&i18n[2], JSON.stringify(i18n));
   // saved hunts: snapshot -> save -> get -> regenerate identical HTML; list/remove
   const hs = await pg.evaluate(async()=>{
-   const st=TH.app.st;const a=await TH.engine.build(st,st.seed);
+   localStorage.removeItem(TH.store.HUNTS_KEY);const st=TH.app.st;const a=await TH.engine.build(st,st.seed);
    const rec=TH.store.hunts.save(TH.store.hunts.snapshot(st,{title:'test'}));
    TH.store.hunts.save(TH.store.hunts.snapshot(Object.assign({},st,{seed:7})));
    const got=TH.store.hunts.get(rec.id);const s2=TH.store.hunts.stateOf(got);s2.claudeOn=false;
@@ -112,6 +112,28 @@ async function checks(b,url){
    const list=TH.store.hunts.list();const rm=TH.store.hunts.remove(rec.id);
    return [a.html===b.html,list.length,list.every(x=>x.title&&x.createdAt&&x.appVersion&&!x.state),rm,TH.store.hunts.list().length,TH.store.hunts.remove('nope')]});
   ok('store.hunts save/get/list/remove + identical regeneration', JSON.stringify(hs)==='[true,2,true,true,1,false]', JSON.stringify(hs));
+ }
+ // generate -> saved in "my hunts"; drawer opens and reopens a hunt
+ if(await pg.evaluate(()=>!!document.getElementById('huntsBtn'))){
+  await pg.evaluate(()=>localStorage.removeItem(TH.store.HUNTS_KEY));
+  await pg.evaluate(()=>document.querySelector('form .go').click());await sleep(1500);
+  const sv=await pg.evaluate(()=>[TH.store.hunts.list().length,!document.getElementById('savedPill').hidden,document.getElementById('huntsCount').textContent]);
+  ok('generate saves a hunt (pill + count)', JSON.stringify(sv)==='[1,true,"1"]', JSON.stringify(sv));
+  await pg.evaluate(()=>document.getElementById('huntsBtn').click());await sleep(400);
+  const dr=await pg.evaluate(()=>[!document.getElementById('huntsDrawer').hidden,document.querySelectorAll('#huntsList .hunt').length]);
+  await pg.keyboard.press('Escape');await sleep(400);
+  ok('hunts drawer lists saved hunt, Esc closes', dr[0]&&dr[1]===1&&await pg.evaluate(()=>document.getElementById('huntsDrawer').hidden), JSON.stringify(dr));
+  // custom theme reacts: France
+  const cu=await pg.evaluate(async()=>{const r=document.querySelector('#theme')||null;
+   const sel=document.querySelector('[name=theme][value=other], #theme option[value=other]');
+   if(sel&&sel.tagName==='OPTION'){r.value='other';r.dispatchEvent(new Event('change',{bubbles:true}))}else if(sel){sel.click()}
+   const i=document.getElementById('themeOther');i.value='צרפת';i.dispatchEvent(new Event('input',{bubbles:true}));
+   await new Promise(r=>setTimeout(r,700));
+   return [document.documentElement.dataset.kidTheme,document.getElementById('heroEmo').textContent,getComputedStyle(document.documentElement).getPropertyValue('--cu-hue').trim()!==''||document.documentElement.style.cssText.includes('--cu')]});
+  ok('custom theme "צרפת" changes the app', cu[0]==='custom'&&cu[1]==='🗼'&&cu[2], JSON.stringify(cu));
+  // relative difficulty: caption follows age, per-kid sliders in family mode
+  const df=await pg.evaluate(()=>[document.getElementById('diffFor').textContent,document.getElementById('diffText').textContent.length>5]);
+  ok('difficulty caption is per age', /\d/.test(df[0])&&df[1], JSON.stringify(df));
  }
  ok('no page errors', errors.length===0, errors.join(' | '));
  await pg.close();

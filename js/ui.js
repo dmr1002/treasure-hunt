@@ -16,7 +16,7 @@ $('theme').innerHTML='\n   '+TH.themes.all().map(d=>`<option value="${esc(d.id)}
 $('story').innerHTML='\n   '+[['auto',t('form.storyAuto')],['none',t('form.storyNone')],...TH.stories.all().map(d=>[d.id,d.label])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')+'\n  ';
 const typeBoxes=()=>typesBox.querySelectorAll('[data-t]');
 
-function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="13" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
+function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="13" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="10" value="${+k.diff||+st.diffN||5}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${+k.diff||+st.diffN||5}/10</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
 function drawKids(){$('kids').innerHTML=st.kids.map(kidRow).join('')}
 function placeRow(v,i){return `<li><input type="text" aria-label="${t('place.label',{n:i+1})}" placeholder="${i===0?t('place.first'):t('place.more')}" value="${esc(v)}" data-p="${i}"><button type="button" class="x" aria-label="${t('place.remove',{n:i+1})}" data-pdel="${i}">×</button></li>`}
 function placesArr(){const a=st.places.split('\n');return a.length?a:['']}
@@ -34,13 +34,44 @@ function toForm(){
  typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
-function sync(){document.documentElement.dataset.kidTheme=st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
+function sync(){document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
  $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
  $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
  $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';
  $('inkThemeL').hidden=st.theme==='none';
  $('password').placeholder=TH.themes.forState(st).pw;
  $('themeOther').hidden=st.theme!=='other';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;
+ syncCustom(st.theme!=='other');syncDiff();fillAll();
+}
+function fillRange(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
+function fillAll(){document.querySelectorAll('input[type=range]').forEach(fillRange)}
+/* custom theme ("אחר"): the app takes the colours and emoji of what was typed (debounced) */
+const CU=['--cu-a','--cu-ad','--cu-s','--cu-sd','--cu-h1','--cu-h2','--cu-hi','--cu-tr'];
+const cuVars=h=>{const al=h>=45&&h<=80?28:32;return {'--cu-a':`hsl(${h} 62% ${al}%)`,'--cu-ad':`hsl(${h} 70% 72%)`,'--cu-s':`hsl(${h} 70% 94%)`,'--cu-sd':`hsl(${h} 35% 18%)`,'--cu-h1':`hsl(${h} 90% 96%)`,'--cu-h2':`hsl(${h} 75% 87%)`,'--cu-hi':`hsl(${h} 65% 24%)`,'--cu-tr':`hsl(${h} 45% 62%)`}};
+let cuT=null,cuLast='';
+function syncCustom(now){
+ clearTimeout(cuT);
+ const run=()=>{
+  const de=document.documentElement,chip=document.querySelector('.chip[data-v="other"]'),n=(st.themeOther||'').trim();
+  const on=st.theme==='other'&&n;const c=on?TH.custom(n):null;
+  if(on){de.dataset.kidTheme='custom';Object.entries(cuVars(c.hue)).forEach(([k,v])=>de.style.setProperty(k,v))}
+  else CU.forEach(k=>de.style.removeProperty(k));
+  $('heroEmo').textContent=on?c.emoji:'';
+  const tag=$('heroTag');tag.hidden=!on;if(on)tag.textContent=t('theme.yours',{name:n,emo:c.emoji});
+  if(chip){const key=on?c.emoji+n:'';chip.querySelector('.e').textContent=on?c.emoji:(TH.themes.get('other').chip||'✏️');chip.lastChild.textContent=on?n:(TH.themes.get('other').short||'');
+   chip.classList.toggle('typed',!!on);if(on&&key!==cuLast){chip.classList.remove('typed');void chip.offsetWidth;chip.classList.add('typed')}cuLast=key}
+ };
+ if(now||st.theme!=='other')run();else cuT=setTimeout(run,300);
+}
+/* difficulty is relative to the age: "7 / 10 לגיל 6" with a sentence; one slider per kid in family mode */
+function diffBand(n){return n<=3?1:n<=6?2:n<=8?3:4}
+function syncDiff(){
+ const fam=st.mode==='family';
+ $('diffSingle').hidden=fam;$('diffFam').hidden=!fam;
+ const n=+st.diffN||5,a=st.age;
+ $('diffFor').textContent=t('diff.for',{a});$('diffOut').value=n;
+ $('diffText').textContent=t('diff.text'+diffBand(n),{n,a});
+ document.querySelectorAll('#kids .kd').forEach(el=>el.hidden=!fam);
 }
 function fromForm(){
  st.places=[...$('placeList').querySelectorAll('input')].map(i=>i.value.replace(/\n/g,' ')).join('\n');st.names=$('names').value;st.age=$('age').value;st.theme=$('theme').value;
@@ -53,7 +84,7 @@ function fromForm(){
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
  st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.useClaude=$('useClaude').checked;
  typeBoxes().forEach(c=>st.types[c.dataset.t]=c.checked);
- document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(k)k[inp.dataset.f]=inp.dataset.f==='age'?(inp.value?+inp.value:''):inp.value});
+ document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(!k)return;const f=inp.dataset.f;k[f]=f==='age'||f==='diff'?(inp.value?+inp.value:''):inp.value;if(f==='diff'){const o=inp.parentElement.querySelector('.kdo');if(o)o.textContent=inp.value+'/10'}});
  save();sync();
 }
 function save(){store.saveState(st);window.claude?.hot?.snapshot?.(()=>st)}
@@ -74,7 +105,8 @@ function zoomFit(){const w=$('viewer').clientWidth-32;pagesEl.style.setProperty(
 new ResizeObserver(zoomFit).observe($('viewer'));
 
 let built=false;
-async function generate(){
+async function generate(opt){
+ opt=opt||{};
  fromForm();
  say('');
  try{
@@ -93,12 +125,13 @@ async function generate(){
   ['shuffle','pdf','print'].forEach(i=>$(i).disabled=false);
   if(st.claudeOn&&!warned)say('');
   built=true;document.body.classList.add('built');updM();
+  if(opt.save)saveHunt(opt.save==='new',res);
  }catch(e){say(e.message||t('err.generic'),true)}
 }
-form.addEventListener('submit',e=>{e.preventDefault();generate()});
-$('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);st.swaps={};save();generate()});
+form.addEventListener('submit',e=>{e.preventDefault();generate({save:'new'})});
+$('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);st.swaps={};save();generate({save:'new'})});
 // "replace puzzle" on a note: bump the swap counter of that place; the plan picks the next candidate
-pagesEl.addEventListener('click',async e=>{const b=e.target.closest('[data-swap]');if(!b)return;const i=+b.dataset.swap;const pl=TH.place.list(st)[i];if(pl==null)return;const k=i+'|'+TH.place.parse(pl).text;st.swaps[k]=(st.swaps[k]||0)+1;save();const y=b.closest('.note').getBoundingClientRect().top;await generate();const nb=pagesEl.querySelector(`[data-swap="${i}"]`);if(nb){const ny=nb.closest('.note').getBoundingClientRect().top;window.scrollBy(0,ny-y);nb.focus({preventScroll:true})}});
+pagesEl.addEventListener('click',async e=>{const b=e.target.closest('[data-swap]');if(!b)return;const i=+b.dataset.swap;const pl=TH.place.list(st)[i];if(pl==null)return;const k=i+'|'+TH.place.parse(pl).text;st.swaps[k]=(st.swaps[k]||0)+1;save();const y=b.closest('.note').getBoundingClientRect().top;await generate({save:'update'});const nb=pagesEl.querySelector(`[data-swap="${i}"]`);if(nb){const ny=nb.closest('.note').getBoundingClientRect().top;window.scrollBy(0,ny-y);nb.focus({preventScroll:true})}});
 
 /* ---------- design layer: demo state, live preview, theme chips, mobile CTA ---------- */
 $('themeChips').innerHTML=TH.themes.all().map(d=>`<button type="button" class="chip" role="radio" data-v="${esc(d.id)}"><span class="e" aria-hidden="true">${d.chip||'⭐'}</span>${esc(d.short||d.label)}</button>`).join('');
@@ -110,10 +143,10 @@ function endDemo(){if(!demo)return;demo=false;document.body.classList.remove('de
 function toast(title,body){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=`<button type="button" aria-label="${t('ui.close')}">×</button><b>${esc(title)}</b>${esc(body)}`;d.querySelector('button').addEventListener('click',()=>d.remove());document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}
 const live=()=>built&&!$('useClaude').checked;
 let regenT;
-form.addEventListener('input',e=>{endDemo();if(live()){clearTimeout(regenT);regenT=setTimeout(generate,600)}});
-form.addEventListener('change',e=>{endDemo();if(live()&&e.target.type!=='text'&&e.target.tagName!=='TEXTAREA'){clearTimeout(regenT);regenT=setTimeout(generate,200)}});
+form.addEventListener('input',e=>{endDemo();if(live()){clearTimeout(regenT);regenT=setTimeout(()=>generate({save:'update'}),600)}});
+form.addEventListener('change',e=>{endDemo();if(live()&&e.target.type!=='text'&&e.target.tagName!=='TEXTAREA'){clearTimeout(regenT);regenT=setTimeout(()=>generate({save:'update'}),200)}});
 $('clearDemo').addEventListener('click',()=>{endDemo();st.places='';save();drawPlaces(0);built=false;document.body.classList.remove('built');['shuffle','pdf','print'].forEach(i=>$(i).disabled=true);pagesEl.innerHTML=`<div class="empty">${t('ui.emptyMine')}</div>`;updM();$('placeList').scrollIntoView({behavior:'smooth',block:'center'})});
-$('mGo').addEventListener('click',async()=>{if(built&&!demo){$('pdf').click();return}endDemo();await generate();$('viewer').scrollIntoView({behavior:'smooth'})});
+$('mGo').addEventListener('click',async()=>{if(built&&!demo){$('pdf').click();return}endDemo();await generate({save:'new'});$('viewer').scrollIntoView({behavior:'smooth'})});
 {const go=form.querySelector('.go');form.addEventListener('submit',()=>{go.textContent=t('ui.going');setTimeout(()=>{go.textContent=t('ui.go')},700)})}
 
 function start(data){
@@ -121,5 +154,52 @@ function start(data){
  toForm();
  if(st.places.trim())generate();
 }
-Object.assign(app,{say,toast,generate,save,toForm,pagesEl,start});
+/* ---------- "הציידים שלי": every generated hunt is saved and can be reopened / reprinted ---------- */
+const hunts=store.hunts;let curId=null;
+function huntEmoji(stt){if(stt.theme==='other'&&(stt.themeOther||'').trim())return TH.custom(stt.themeOther).emoji;const d=TH.themes.get(stt.theme);return (d&&d.chip)||'🗺️'}
+function saveHunt(isNew,res){
+ if(demo)return;
+ try{
+  const snap=hunts.snapshot(st);snap.count=res?res.count:null;
+  if(isNew&&curId){const old=hunts.get(curId);if(old&&JSON.stringify(hunts.stateOf(old))===JSON.stringify(hunts.stateOf(snap)))isNew=false}// same hunt again: no duplicate
+  if(!isNew&&curId){const old=hunts.get(curId);if(old){snap.id=old.id;snap.createdAt=old.createdAt;if(old.renamed){snap.title=old.title;snap.renamed=true}}}
+  const rec=hunts.save(snap);curId=rec.id;
+  $('savedPill').hidden=false;drawHunts(rec.id);
+ }catch(e){}
+}
+function huntMeta(rec){
+ const s=rec.state,d=new Date(rec.createdAt);
+ const ages=s.mode==='family'?(s.kids||[]).filter(k=>k.age).map(k=>k.age):[s.age];
+ const n=rec.count||(TH.place.list(s).length+1);
+ return [`${d.getDate()}.${d.getMonth()+1}`,t('hunts.notes',{n}),ages.length>1?t('hunts.ages',{a:ages.join(', ')}):t('hunts.age',{a:ages[0]})].join(' · ');
+}
+function drawHunts(fresh){
+ const list=hunts.list();$('huntsCount').textContent=list.length||'';
+ $('huntsEmpty').hidden=!!list.length;
+ $('huntsList').innerHTML=list.map(h=>{const rec=hunts.get(h.id);if(!rec)return '';const pl=TH.place.list(rec.state).slice(0,3).map(x=>x.replace(/[\[\]]/g,'')).join(' · ');
+  return `<li class="hunt${h.id===fresh?' new':''}" data-id="${esc(h.id)}"><div class="hunt-emo">${huntEmoji(rec.state)}</div><input class="hunt-title" value="${esc(h.title||'')}" aria-label="${t('hunts.rename')}"><div class="hunt-meta">${esc(huntMeta(rec))}</div><div class="hunt-places">${esc(pl)}</div><div class="hunt-acts"><button type="button" data-act="open">${t('hunts.open')}</button><button type="button" data-act="pdf">${t('hunts.pdf')}</button><button type="button" data-act="rename">${t('hunts.rename')}</button><button type="button" data-act="del">${t('hunts.del')}</button></div></li>`}).join('');
+}
+function openDrawer(on){const d=$('huntsDrawer'),sc=$('huntsScrim');if(on){drawHunts();d.hidden=false;requestAnimationFrame(()=>{d.classList.add('on');sc.classList.add('on')});setTimeout(()=>$('huntsClose').focus(),50)}else{d.classList.remove('on');sc.classList.remove('on');setTimeout(()=>{d.hidden=true},260);$('huntsBtn').focus()}}
+async function loadHunt(id){const rec=hunts.get(id);if(!rec)return false;st=hunts.stateOf(rec);curId=rec.id;demo=false;document.body.classList.remove('demo');save();toForm();drawKids();await generate();return true}
+$('huntsBtn').addEventListener('click',()=>openDrawer(true));
+$('savedPill').addEventListener('click',()=>openDrawer(true));
+$('huntsClose').addEventListener('click',()=>openDrawer(false));
+$('huntsScrim').addEventListener('click',()=>openDrawer(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('huntsDrawer').hidden)openDrawer(false)});
+$('huntsList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const li=b.closest('.hunt'),id=li.dataset.id;
+ if(b.dataset.act==='rename'){const i=li.querySelector('.hunt-title');i.focus();i.select();return}
+ if(b.dataset.act==='del'){const rec=hunts.get(id);hunts.remove(id);if(curId===id)curId=null;li.remove();drawHunts();
+  document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=`<b>${t('hunts.deleted')}</b> <button type="button" class="undo">${t('hunts.undo')}</button>`;
+  d.querySelector('.undo').addEventListener('click',()=>{if(rec)hunts.save(rec);drawHunts(rec&&rec.id);d.remove()});document.body.appendChild(d);setTimeout(()=>d.remove(),8000);return}
+ openDrawer(false);
+ if(await loadHunt(id)){$('viewer').scrollIntoView({behavior:'smooth'});if(b.dataset.act==='pdf')setTimeout(()=>$('pdf').click(),100)}
+});
+$('huntsList').addEventListener('change',e=>{const i=e.target.closest('.hunt-title');if(!i)return;const rec=hunts.get(i.closest('.hunt').dataset.id);if(!rec)return;rec.title=i.value.trim()||rec.title;rec.renamed=true;hunts.save(rec)});
+$('huntsList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.hunt-title'))e.target.blur()});
+drawHunts();
+
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type=range]'))fillRange(e.target)});
+new MutationObserver(fillAll).observe($('f'),{childList:true,subtree:true});fillAll();
+Object.assign(app,{say,toast,generate,save,toForm,pagesEl,start,loadHunt,openDrawer});
 })(window.TH);

@@ -60,7 +60,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .kid{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:6px;align-items:center}
 .kid .ord{display:none}
 .rng{display:flex;align-items:center;gap:10px}
-.rng input{flex:1;accent-color:var(--accent);min-height:36px}
+.rng input{flex:1;accent-color:var(--accent);min-height:8px;max-height:8px}
 .rng output{font-weight:700;min-width:2.2em;text-align:center;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
 .rng span{font-size:13px;color:var(--soft)}
 .lwrap{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;margin:6px 0;direction:rtl}
@@ -211,6 +211,69 @@ footer .hact button{flex:none!important}
 @media(max-width:900px){.toast{inset:auto 12px 86px 12px;max-width:none}}
 @media print{.toast{display:none!important}}
 
+/* ===== design v3: saved hunts, age-relative difficulty, custom theme ===== */
+
+/* --- 1. "הציידים שלי" --- */
+.hunts-btn{position:absolute;top:14px;left:16px;z-index:2;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:999px;border:0;background:light-dark(rgba(255,255,255,.9),rgba(30,40,60,.85));color:var(--ink);font-weight:700;box-shadow:0 1px 0 light-dark(#ecd3a6,#0b0f18)}
+.hunts-btn .cnt{min-width:22px;height:22px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.hunts-btn .cnt:empty{display:none}
+.scrim{position:fixed;inset:0;background:rgba(10,14,22,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.hdrawer{position:fixed;top:0;bottom:0;left:0;width:min(420px,92vw);z-index:41;background:var(--bg);box-shadow:8px 0 40px -10px rgba(0,0,0,.4);display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .25s ease}
+.hdrawer.on{transform:none}
+@media(max-width:600px){.hdrawer{top:auto;width:100%;height:88vh;border-radius:20px 20px 0 0;transform:translateY(102%)}}
+.hd-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.hd-head h2{margin:0;font:700 20px/1.2 Fredoka,Rubik,sans-serif;flex:1}
+.hd-head button{min-height:40px;min-width:40px;padding:0;border-radius:999px}
+.hd-list{list-style:none;margin:0;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1}
+.hunt{background:var(--panel);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;box-shadow:0 1px 0 light-dark(#ecdfc8,#0b0f18)}
+.hunt.new{animation:huntIn .5s ease}
+@keyframes huntIn{from{box-shadow:0 0 0 3px var(--cta)}}
+.hunt-emo{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:24px}
+.hunt-title{font-weight:700;font-size:15.5px;border:0;background:none;padding:0;color:var(--ink);width:100%;min-height:24px;border-radius:6px}
+.hunt-title:focus{outline:2px solid var(--accent);background:var(--field);padding:0 6px}
+.hunt-meta{font-size:13px;color:var(--soft)}
+.hunt-places{grid-column:2;font-size:13.5px;color:var(--ink);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hunt-acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hunt-acts button{min-height:40px;font-size:14px}
+.hunt-acts [data-act=open]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hunt-acts [data-act=del]{margin-inline-start:auto;border:0;background:none;color:var(--soft)}
+.hd-empty{margin:auto;text-align:center;color:var(--soft);padding:30px 24px;font-size:15px}
+.hd-empty b{display:block;font:700 18px Fredoka,Rubik,sans-serif;color:var(--ink);margin-bottom:6px}
+.saved-pill{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--c6);background:light-dark(#e8f6ea,#16301c);border-radius:999px;padding:4px 10px;border:0;min-height:30px;cursor:pointer}
+.saved-pill[hidden]{display:none}
+@media print{.hunts-btn,.hdrawer,.scrim,.saved-pill{display:none!important}}
+
+/* --- 2. age-relative difficulty --- */
+.diffcap{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.diffcap .val{font:700 22px/1 Fredoka,Rubik,sans-serif;color:var(--accent)}
+.diffcap .val small{font-size:13px;color:var(--soft);font-weight:500}
+.rng{position:relative}
+.rng input[type=range]{width:100%}
+.dticks{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin-top:-2px}
+.dticks span:nth-child(2){font-weight:600;color:var(--ink)}
+#diffText{font-size:14px;color:var(--ink);background:var(--accent-soft);border-radius:10px;padding:6px 10px;margin:4px 0 0}
+/* family mode: one slider per kid inside the kid row */
+.kid{grid-template-columns:minmax(0,1fr) 72px minmax(0,1.2fr) 40px}
+.kid .kd{display:flex;align-items:center;gap:6px}
+.kid .kd input{flex:1;accent-color:var(--accent)}
+.kid .kd output{font-weight:700;font-size:13px;min-width:2.6em;text-align:center;color:var(--accent)}
+@media(max-width:520px){.kid{grid-template-columns:minmax(0,1fr) 72px 40px}.kid .kd{grid-column:1/-1;order:5}}
+
+/* --- 3. custom theme --- */
+:root[data-kid-theme=custom]{--accent:light-dark(var(--cu-a),var(--cu-ad));--accent-soft:light-dark(var(--cu-s),var(--cu-sd));--hero-a:light-dark(var(--cu-h1),#1b2233);--hero-b:light-dark(var(--cu-h2),#141a28);--hero-ink:light-dark(var(--cu-hi),var(--cu-ad));--trail:light-dark(var(--cu-tr),#55607a)}
+.hero,.chip,.seg span,button.go,.step{transition:background-color .35s,color .35s,border-color .35s}
+.hero-emo{position:absolute;inset-inline-start:auto;left:6%;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:120px;line-height:1;opacity:.16;pointer-events:none;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;transition:opacity .3s}
+.hero-emo:empty{opacity:0}
+@media(max-width:900px){.hero-emo{font-size:84px;left:4%;top:24px;transform:rotate(-8deg)}}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;color:var(--accent)}
+.hero-tag:empty,.hero-tag[hidden]{display:none}
+.chip[data-v=other].typed{border-style:solid}
+.chip[data-v=other].typed .e{animation:pop .3s ease}
+@keyframes pop{50%{transform:scale(1.35)}}
+#themeOther{border-color:var(--accent);font-weight:600}
+
+.hunt-acts .undo,.toast .undo{margin-inline-start:8px}
 /* ===== printable notes (always black on white) ===== */
 .note .ptype{font-size:12px;font-weight:500;color:#444;margin-top:2px;letter-spacing:.2px}
 .note .hl{margin:0}
@@ -417,3 +480,10 @@ table.abc tr.n td{font-size:12px}
 .page ul>li::before,.page ol>li::before{position:absolute;right:-22px;top:0;width:18px;text-align:center}
 .page ul>li::before{content:"•"}
 .page ol>li::before{content:counter(li) "."}
+
+/* range sliders: fill from the start side (right in RTL) */
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:99px;margin:10px 0;background:linear-gradient(to left,var(--accent) var(--p,50%),var(--line) var(--p,50%))}
+[dir=ltr] input[type=range]{background:linear-gradient(to right,var(--accent) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}
+input[type=range]:focus-visible{outline:3px solid var(--accent);outline-offset:4px}

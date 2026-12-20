@@ -15,8 +15,11 @@ const {hs,rngFrom}=TH.util, t=TH.t;
 
 /* ---------- levels: 0 (pre-reader) .. 4 ---------- */
 const base=a=>a<6?0:a<7?1:a<9?2:a<10?3:4;
-function forAge(age,st){if(age<6)return 0;const b=base(age),dn=+st.diffN||5,s=dn<=3?-1:dn>=8?1:0;return Math.max(0,Math.min(4,b+s))}
-TH.levels={base,forAge,MAX:4};
+/* difficulty 1..10 is relative to the age: 1-2 drop a level, 9-10 add one, and df (0..1) fine-tunes each puzzle */
+const dnOf=(st,kid)=>+(kid&&kid.diff)||+st.diffN||5;
+function forAge(age,st,dn){if(age<6)return 0;const b=base(age);dn=dn||+st.diffN||5;const s=dn<=2?-1:dn>=9?1:0;return Math.max(0,Math.min(4,b+s))}
+const dfOf=dn=>(dn-1)/9;
+TH.levels={base,forAge,dnOf,dfOf,MAX:4};
 
 // the place parser of the current language
 TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
@@ -35,7 +38,7 @@ function plan(st){
  places.forEach((p,i)=>{
   const kid=kids.length?kids[i%kids.length]:null;
   const age=kid?+kid.age:+st.age;
-  const b=base(age);let lv=forAge(age,st);
+  const dn=dnOf(st,kid);const b=base(age);let lv=forAge(age,st,dn);
   const lo=age<6?0:Math.max(0,b-1),hi=age<6?0:Math.min(4,b+1);
   if(i===0)lv=Math.max(lo,lv-1);else if(i===climax)lv=Math.min(hi,lv+1);
   let cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
@@ -46,7 +49,7 @@ function plan(st){
   const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   count[best]=(count[best]||0)+1;prev=best;prevF=fam(best)||null;
-  notes.push({p,kid,age,lv,type:sc[sk%sc.length][0],sk});
+  notes.push({p,kid,age,lv,type:sc[sk%sc.length][0],sk,df:dfOf(dn)});
  });
  if(st.longc&&st.longc!=='none'&&N){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
@@ -102,7 +105,7 @@ async function hunt(st,seed){
   if(n.kid)n.kidLabel=st.useNames&&n.kid.name?t('note.forKid',{name:n.kid.name,age:n.kid.age}):t('note.forAge',{age:n.kid.age});
   const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
   const def=P.get(n.type);
-  const res=def.make(n.p,n.lv,r,{st,theme:th,note:n});
+  const res=def.make(n.p,n.lv,r,{st,theme:th,note:n,df:n.df});
   const sc=story&&story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
   model.notes.push({
    index:i,place:n.p,kid:n.kid,kidLabel:n.kidLabel,age:n.age,level:n.lv,type:n.type,swap:n.sk,

@@ -14,7 +14,7 @@ TH.puzzles.register({
  id:"trivia", name:"שאלות ידע", levels:[1,2,3,4], family:"trivia",
  intro:"מישהו בטוח שאתם לא יודעים מספיק. הוכיחו לו שהוא טועה!",
  fits(p,lv,ctx){const {k,kwl}=TH.pz.measure(p);return !!p.kw&&k<=(lv===1?3:6)&&kwl.every(c=>triviaFor(c,Math.min(lv,3)).length);},
- make(p,lv,r,ctx){return pTrivia(p,Math.min(lv,3),r);},
+ make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);if(df!=null&&df<.3&&q>1&&p.kw&&[...p.kw].every(c=>triviaFor(TH.data.he.norm(c),q-1).length))q--;else if(df!=null&&df>.7&&q<3&&[...p.kw].every(c=>triviaFor(TH.data.he.norm(c),q+1).length))q++;return pTrivia(p,q,r);},
  solution:TH.pz.solKeyword
 });
 })(window.TH);

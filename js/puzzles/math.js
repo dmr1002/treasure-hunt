@@ -21,7 +21,7 @@ TH.puzzles.register({
  id:"math", name:"קוד המספרים", levels:[2,3,4], family:"number",
  intro:"הרמז נעול במנעול של מספרים. כל תרגיל שתפתרו פותח עוד אות.",
  fits(p,lv,ctx){const {n}=TH.pz.measure(p);return n<=(lv>=3?16:12);},
- make(p,lv,r,ctx){return pMath(p.text,Math.min(lv,3),r);},
+ make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);if(df!=null&&df>.7&&q<3)q++;else if(df!=null&&df<.3&&q>2)q--;return pMath(p.text,q,r);},
  text:pMath,
  solution:n=>`${letters(n.place.text).map(c=>AB.indexOf(c)+1).join(',')} ← <b>${esc(n.place.text)}</b>`
 });

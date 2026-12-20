@@ -53,7 +53,7 @@ function writeHunts(d){d.v=HUNTS_VERSION;if(!ls.set(HUNTS_KEY,JSON.stringify(d))
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function defaultTitle(st){
  const th=TH.themes&&TH.themes.get(st.theme);
- const first=(st.places||'').split('\n').map(s=>s.trim()).find(Boolean)||'';
+ const first=((st.places||'').split('\n').map(s=>s.trim()).find(Boolean)||'').replace(/[\[\]]/g,'');
  return [th&&st.theme!=='none'?(st.theme==='other'&&st.themeOther?st.themeOther:th.label):'',first].filter(Boolean).join(' · ');
 }
 const hunts={
