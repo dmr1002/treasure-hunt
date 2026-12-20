@@ -21,6 +21,7 @@
  --err:light-dark(#b42318,#f97066);--hero:var(--accent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Heebo,Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 header{background:var(--panel);border-bottom:1px solid var(--line);padding:18px 20px}
 header .in{max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:center}
@@ -61,6 +62,11 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-4px}
 .kid{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:6px;align-items:center}
 .kid .ord{display:none}
+.kid .kn{color:var(--soft);font-size:14px}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:pl}
+.plist li{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:6px;align-items:center;counter-increment:pl}
+.plist li::before{content:counter(pl);font-weight:600;color:var(--soft);text-align:center}
+#addPlace{align-self:flex-start}
 button{font:inherit;font-size:14px;cursor:pointer;border-radius:6px;min-height:40px;padding:8px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;transition:background .15s,border-color .15s}
 button:hover:not(:disabled){border-color:var(--soft)}
 button:disabled{opacity:.45;cursor:default}
@@ -182,8 +188,10 @@ table.abc tr.n td{font-size:12px}
 <form id="f" autocomplete="off">
  <fieldset>
   <legend><span class="step">1</span>איפה מחביאים?</legend>
-  <textarea id="places" aria-describedby="placesHelp" placeholder="מקום בכל שורה, לפי סדר המסלול"></textarea>
-  <p class="help" id="placesHelp">שורה לכל מקום, לפי הסדר. הפתק הראשון ניתן ביד ומוביל למקום הראשון. אפשר לסמן מילה חשובה בסוגריים מרובעים: מתחת ל[ספה].</p>
+  <p class="help" id="placesHelp" style="margin-top:-4px">אפשר כמה מקומות שרוצים, לפי סדר המסלול. כל מקום = פתק אחד. הפתק הראשון ניתן ביד ומוביל למקום 1.</p>
+  <ol id="placeList" class="plist" aria-describedby="placesHelp"></ol>
+  <button type="button" id="addPlace">+ הוספת מקום</button>
+  <p class="help">טיפ: Enter מוסיף מקום חדש. אפשר לסמן מילה חשובה בסוגריים מרובעים: מתחת ל[ספה].</p>
  </fieldset>
 
  <fieldset>
@@ -193,9 +201,9 @@ table.abc tr.n td{font-size:12px}
    <label><input type="radio" name="mode" id="modeFamily" value="family"><span>משפחתי: כל פתק לילד אחר</span></label>
   </div>
   <div id="singleBox" class="row">
-   <label class="lbl" for="grade" style="flex:0 0 auto;margin:0;font-weight:500">כיתה</label>
-   <select id="grade">
-    <option value="4.5">גן (4–5)</option><option value="6">א'</option><option value="7.5">ב'</option><option value="8.5" selected>ג'</option><option value="9.5">ד'</option><option value="10.5">ה'</option><option value="11.5">ו'</option>
+   <label class="lbl" for="age" style="flex:0 0 auto;margin:0;font-weight:500">גיל</label>
+   <select id="age">
+    <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12 ומעלה</option>
    </select>
   </div>
   <div id="familyBox" hidden>
@@ -206,9 +214,13 @@ table.abc tr.n td{font-size:12px}
  </fieldset>
 
  <fieldset id="namesBox">
-  <legend><span class="step">3</span>שמות הילדים</legend>
-  <input type="text" id="names" placeholder="למשל: נועה ואיתי">
-  <p class="help">יופיעו בפתק הראשון ובפתק האחרון. לא חובה.</p>
+  <legend><span class="step">3</span>שמות הילדים (לא חובה)</legend>
+  <label class="chk"><input type="checkbox" id="useNames">להוסיף שמות ילדים לפתקים</label>
+  <div id="namesIn" hidden>
+   <input type="text" id="names" placeholder="למשל: נועה ואיתי">
+   <p class="help">יופיעו בפתק הראשון.</p>
+  </div>
+  <p class="help" id="namesFam" hidden>כתבו את השמות ליד כל גיל ברשימת הילדים למעלה.</p>
  </fieldset>
 
  <fieldset>
@@ -554,7 +566,7 @@ function plan(st,r){
  const allowed=Object.keys(TYPES).filter(t=>st.types[t]!==false&&(!TYPES[t].claude||st.claudeOn));
  places.forEach((p,i)=>{
   const kid=kids.length?kids[i%kids.length]:null;
-  const age=kid?+kid.age:+st.grade;
+  const age=kid?+kid.age:+st.age;
   const lv=lvOf(age+d);
   let cands=allowed.filter(t=>TYPES[t].lv.includes(lv)&&fits(t,p,lv,{claude:st.claudeOn}));
   if(!cands.length)cands=[lv<=1?'maze':'mirror'];
@@ -579,7 +591,7 @@ async function build(st,seed){
  const th=THEMES[st.theme]||THEMES.none;
  const {places,kids,notes}=plan(st,r);
  if(!places.length)throw new Error('צריך לכתוב לפחות מקום אחד.');
- const names=st.names.trim()||(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):'');
+ const names=!st.useNames?'':(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):st.names.trim());
 
  // Claude rhymes
  const rh=notes.filter(n=>n.type==='rhyme');
@@ -588,7 +600,7 @@ async function build(st,seed){
   try{
    const sample=await window.claude?.use?.('sample');
    if(sample){
-    const ask=rh.map((n,j)=>({id:j,place:n.p.text,age:Math.round(n.kid?+n.kid.age:+st.grade)}));
+    const ask=rh.map((n,j)=>({id:j,place:n.p.text,age:Math.round(n.kid?+n.kid.age:+st.age)}));
     const res=await sample.json(`כתוב חידות מחורזות בעברית לפתקי "חפש את המטמון" בבית. לכל פריט: חידה של 3-4 שורות קצרות, מחורזת, מותאמת לגיל הילד, שהתשובה שלה היא המקום (בלי לכתוב את שם המקום עצמו). אם במקום מופיע שם של אדם (למשל "החדר של עומר") זה שם של בן משפחה ולא חפץ. נושא המשחק: ${th.who}. החזר JSON בלבד: מערך של {"id":מספר,"riddle":"שורות מופרדות ב-\\n"}.\n${JSON.stringify(ask)}`,{modelTier:'default'});
     const arr=Array.isArray(res)?res:(res?.items||[]);
     rh.forEach((n,j)=>{const it=arr.find(x=>x&&x.id===j);if(it&&typeof it.riddle==='string'&&it.riddle.trim()){n.riddle=it.riddle}});
@@ -601,7 +613,7 @@ async function build(st,seed){
 
  const out=[];
  notes.forEach((n,i)=>{
-  if(n.kid)n.kidLabel=`בשביל ${n.kid.name||'ילד '+(i%kids.length+1)} (גיל ${n.kid.age})`;
+  if(n.kid)n.kidLabel=st.useNames&&n.kid.name?`בשביל ${n.kid.name} (גיל ${n.kid.age})`:`לגיל ${n.kid.age}`;
   let res;const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type));
   switch(n.type){
    case 'symbol':res=pSymbol(n.p.text,n.lv,r);break;
@@ -625,7 +637,7 @@ async function build(st,seed){
 
  // final note
  const total=notes.length+1;
- const maxAge=kids.length?Math.max(...kids.map(k=>+k.age)):+st.grade;
+ const maxAge=kids.length?Math.max(...kids.map(k=>+k.age)):+st.age;
  const flv=lvOf(maxAge+(+st.diff||0));
  let fin;
  if(st.fin==='place'){
@@ -655,7 +667,7 @@ async function build(st,seed){
    if(n.type==='acrostic')sol=`ראשי השורות: <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
    if(n.type==='impostor')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.text)}</b>`;
    if(n.type==='math')sol=`${letters(n.p.text).map(c=>AB.indexOf(c)+1).join(',')} ← <b>${esc(n.p.text)}</b>`;
-   return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(n.kid.name||'')}</td>`:''}<td>${TYPES[n.type].name.replace(' (Claude)','')}</td><td>${sol}</td></tr>`;
+   return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(st.useNames&&n.kid.name?n.kid.name:'גיל '+n.kid.age)}</td>`:''}<td>${TYPES[n.type].name.replace(' (Claude)','')}</td><td>${sol}</td></tr>`;
   });
   const lastWhere=esc(notes[notes.length-1].p.text);
   rows.push(`<tr><td>${total}</td><td>${lastWhere}</td>${kids.length?'<td>כולם</td>':''}<td>${st.fin==='place'?'סיום':fin.ptype}</td><td>${st.fin==='place'?'כאן מחביאים את המטמון עצמו':`סיסמה: <b>${esc(fin.pw)}</b>. אומרים אותה ${esc(fin.to)}, ומקבלים את המטמון`}</td></tr>`);
@@ -741,17 +753,22 @@ function paint(root,seed){
 /* ---------- state & UI ---------- */
 const $=id=>document.getElementById(id);
 const KEY='matmon-app-v1';
-const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nהחדר של עומר\nבארגז הצעצועים',mode:'single',grade:'8.5',names:'',kids:[{name:'נועה',age:8},{name:'איתי',age:6},{name:'מיה',age:4}],theme:'none',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,ink:'bw',seed:1234};
+const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nהחדר של עומר\nבארגז הצעצועים',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,ink:'bw',seed:1234};
 let st;
 try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st=Object.assign({},DEF)}
+if(st.grade&&!localStorage.getItem(KEY+'-m2')){st.age=String(Math.min(12,Math.max(4,Math.floor(+st.grade))));delete st.grade;st.useNames=false;try{localStorage.setItem(KEY+'-m2','1')}catch(e){}}
 const typesBox=$('types');
 typesBox.innerHTML=Object.entries(TYPES).filter(([k,t])=>!t.claude).map(([k,t])=>`<label><input type="checkbox" id="t-${k}" data-t="${k}">${t.name}</label>`).join('');
 
-function kidRow(k,i){return `<div class="kid"><input type="text" aria-label="שם" placeholder="שם" value="${esc(k.name||'')}" data-k="${i}" data-f="name"><input type="number" aria-label="גיל" min="3" max="13" placeholder="גיל" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><button type="button" class="x" aria-label="הסרה" data-del="${i}">×</button></div>`}
+function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="שם" placeholder="שם" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">ילד ${i+1}, גיל:</span>`}<input type="number" aria-label="גיל" min="3" max="13" placeholder="גיל" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><button type="button" class="x" aria-label="הסרה" data-del="${i}">×</button></div>`}
 function drawKids(){$('kids').innerHTML=st.kids.map(kidRow).join('')}
+function placeRow(v,i){return `<li><input type="text" aria-label="מקום ${i+1}" placeholder="${i===0?'למשל: מתחת לספה':'עוד מקום'}" value="${esc(v)}" data-p="${i}"><button type="button" class="x" aria-label="הסרת מקום ${i+1}" data-pdel="${i}">×</button></li>`}
+function placesArr(){const a=st.places.split('\n');return a.length?a:['']}
+function drawPlaces(focus){const a=placesArr();$('placeList').innerHTML=a.map(placeRow).join('');if(focus!=null)$('placeList').querySelectorAll('input')[focus]?.focus()}
 
 function toForm(){
- $('places').value=st.places;$('names').value=st.names;$('grade').value=st.grade;$('theme').value=st.theme;
+ $('names').value=st.names;$('age').value=st.age;$('theme').value=st.theme;$('useNames').checked=!!st.useNames;
+ drawPlaces();
  $(st.mode==='family'?'modeFamily':'modeSingle').checked=true;
  ({'-1.5':$('dEasy'),'0':$('dMid'),'1.5':$('dHard')}[st.diff]||$('dMid')).checked=true;
  $(st.fin==='place'?'finPlace':'finPw').checked=true;
@@ -762,12 +779,14 @@ function toForm(){
 }
 function sync(){
  $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
+ $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
  $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';
  $('inkThemeL').hidden=st.theme==='none';
  $('password').placeholder=(THEMES[st.theme]||THEMES.none).pw;
 }
 function fromForm(){
- st.places=$('places').value;st.names=$('names').value;st.grade=$('grade').value;st.theme=$('theme').value;
+ st.places=[...$('placeList').querySelectorAll('input')].map(i=>i.value.replace(/\n/g,' ')).join('\n');st.names=$('names').value;st.age=$('age').value;st.theme=$('theme').value;
+ const un=$('useNames').checked;if(un!==!!st.useNames){st.useNames=un;drawKids()}
  st.mode=$('modeFamily').checked?'family':'single';
  st.diff=document.querySelector('input[name=diff]:checked')?.value||'0';
  st.fin=$('finPlace').checked?'place':'pw';
@@ -784,6 +803,10 @@ const form=$('f');
 form.addEventListener('input',fromForm);
 form.addEventListener('change',fromForm);
 $('kids').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;st.kids.splice(+d.dataset.del,1);drawKids();save()});
+$('addPlace').addEventListener('click',()=>{st.places+='\n';save();drawPlaces(placesArr().length-1)});
+$('placeList').addEventListener('click',e=>{const d=e.target.closest('[data-pdel]');if(!d)return;const a=placesArr();a.splice(+d.dataset.pdel,1);st.places=(a.length?a:['']).join('\n');save();drawPlaces(Math.max(0,Math.min(+d.dataset.pdel,a.length-1)))});
+$('placeList').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.p)return;e.preventDefault();fromForm();const i=+e.target.dataset.p,a=placesArr();a.splice(i+1,0,'');st.places=a.join('\n');save();drawPlaces(i+1)});
+$('placeList').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(!t.includes('\n')||!e.target.dataset.p)return;e.preventDefault();fromForm();const i=+e.target.dataset.p,a=placesArr(),ls=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);a.splice(i,a[i].trim()?0:1,...ls);st.places=a.join('\n');save();drawPlaces(i+ls.length-1)});
 $('addKid').addEventListener('click',()=>{st.kids.push({name:'',age:''});drawKids();save();$('kids').lastElementChild.querySelector('input').focus()});
 
 function say(t,err){const m=$('msg');m.textContent=t||'';m.className=err?'err':''}
