@@ -118,11 +118,34 @@ async function checks(b,url){
  return R;
 }
 
+// service worker: precaches every script/style that index.html loads, and the app works offline
+async function swCheck(b,url,rootDir){
+ const R={};
+ const html=fs.readFileSync(path.join(rootDir,'index.html'),'utf8');
+ const want=[...html.matchAll(/<script src="([^"]+)"|<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1]||m[2]).filter(u=>!/^https?:/.test(u));
+ const sw=fs.readFileSync(path.join(rootDir,'sw.js'),'utf8');
+ const missing=want.filter(u=>!sw.includes("'./"+u+"'"));
+ R['sw.js lists every local script/style']=missing.length?'FAIL '+missing.join(','):'ok';
+ const ctx=await b.createBrowserContext();const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto(url);
+ const cached=await pg.evaluate(async()=>{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  for(let i=0;i<40&&!navigator.serviceWorker.controller;i++)await new Promise(r=>setTimeout(r,100));
+  const ks=await caches.keys();const c=await caches.open(ks[0]);return [ks,(await c.keys()).map(r=>new URL(r.url).pathname)]});
+ const notCached=want.filter(u=>!cached[1].some(p=>p.endsWith('/'+u)));
+ R['service worker precaches app files ('+cached[0].join()+')']=notCached.length?'FAIL '+notCached.join(','):'ok';
+ await pg.setOfflineMode(true);await pg.reload({waitUntil:'load'});await sleep(1500);
+ const n=await pg.$$eval('#pages .note',a=>a.length).catch(()=>0);
+ R['offline reload renders notes']=n>0&&!errs.length?'ok':'FAIL '+n+' '+errs.join('|');
+ await ctx.close();
+ return R;
+}
+
 (async()=>{
- const {srv,url} = await serve(root());
+ const rootDir = root();
+ const {srv,url} = await serve(rootDir);
  const b = await launch();
  const snaps = await snapshots(b,url);
- const R = await checks(b,url);
+ const R = Object.assign(await checks(b,url), /js\/core\.js/.test(fs.readFileSync(path.join(rootDir,'index.html'),'utf8'))?await swCheck(b,url,rootDir):{});
  await b.close();srv.close();
  for(const [k,v] of Object.entries(R))console.log(v.padEnd(6).slice(0,60),k);
  let fail = Object.values(R).some(v=>v!=='ok');
