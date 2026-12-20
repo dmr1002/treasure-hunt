@@ -365,6 +365,66 @@ table.abc tr.n td{font-size:12px}
   #pages{zoom:1;gap:0;width:auto}
   #pages .page{box-shadow:none;page-break-after:always;break-after:page}
 }
+/* ===== design pass: printed notes (B&W-safe, thin lines) ===== */
+.page{--wm:none}
+.note .frame{position:relative;--ib:none;--io:8px}
+.note .frame::before,.pin::before,.cin::before{content:"";position:absolute;inset:var(--io);border:var(--ib);border-radius:inherit;pointer-events:none;z-index:0}
+.pin,.cin{--ib:none;--io:10px}
+.note .frame::after,.pin::after,.cin::after{content:"";position:absolute;width:120px;height:120px;left:14px;bottom:10px;background:var(--wm) center/contain no-repeat;opacity:.13;pointer-events:none;z-index:0}
+.pin,.cin{position:relative}
+.pin::after,.cin::after{width:240px;height:240px;left:24px;bottom:24px;opacity:.09}
+.frame>*,.pin>*,.cin>*{position:relative;z-index:1}
+/* story lines read like a book, not a caption */
+.chap{font-style:normal;font-weight:500;font-size:.92em;line-height:1.5;border-inline-start-width:4px;background:#f6f6f6;border-radius:0 8px 8px 0;padding:6px 12px}
+.chap.scene{background:#fff}
+.tease{font-style:normal;font-weight:600;font-size:.8em}
+.tease::before{content:"➜ ";font-weight:700}
+.note .hl{font-size:26px;letter-spacing:-.2px}
+.note .ptype{font-size:11.5px;color:#555;font-weight:500}
+/* young readers (4–7): bigger type and answer boxes */
+.note:is([data-age="4"],[data-age="5"],[data-age="6"],[data-age="7"]) .body{line-height:1.6}
+.note:is([data-age="4"],[data-age="5"],[data-age="6"],[data-age="7"]) .box{width:48px;height:52px;border-width:3px}
+.note:is([data-age="4"],[data-age="5"],[data-age="6"],[data-age="7"]) .hl{font-size:28px}
+/* rotating header layouts so consecutive notes don't look identical */
+.page:nth-child(odd) .note+.note .head,.page:nth-child(even) .note:first-child .head{border-bottom:0;padding-bottom:0}
+.page:nth-child(odd) .note+.note .head h2,.page:nth-child(even) .note:first-child .head h2{border:2px solid var(--c);border-radius:999px;padding:3px 16px 4px;background:#fff}
+.page:nth-child(3n) .note+.note .head{border-bottom:4px double var(--c)}
+/* theme frames + watermark art (line art only, prints light) */
+.page[data-theme=pirates]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='10' r='5'/%3E%3Cpath d='M32 15v42M20 24h24M10 40c2 10 11 17 22 17s20-7 22-17M10 40l-4 4M10 40l5 3M54 40l4 4M54 40l-5 3'/%3E%3C/svg%3E")}
+.page[data-theme=pirates] .frame{border:3px solid var(--c);border-radius:6px;--ib:1.5px dashed var(--c);--io:6px}
+.page[data-theme=space]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='14'/%3E%3Cellipse cx='32' cy='32' rx='29' ry='9' transform='rotate(-20 32 32)'/%3E%3Cpath d='M10 8l1.5 4 4 1.5-4 1.5L10 19l-1.5-4L4.5 13.5l4-1.5zM54 50l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3C/svg%3E")}
+.page[data-theme=space] .frame{border:2px solid var(--c);border-radius:0;background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c));background-size:22px 5px,5px 22px,22px 5px,5px 22px;background-position:top 6px right 6px,top 6px right 6px,bottom 6px left 6px,bottom 6px left 6px;background-repeat:no-repeat}
+.page:is([data-theme=detectives],[data-theme=none],[data-theme=other]){--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='26' cy='26' r='16'/%3E%3Cpath d='M38 38l18 18M18 22a9 9 0 0 1 8-6'/%3E%3C/svg%3E")}
+.page[data-theme=detectives] .frame{border:2px solid var(--c);border-radius:4px;border-top-width:10px}
+.page[data-theme=birthday]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='24' cy='22' rx='11' ry='14'/%3E%3Cpath d='M24 36l-2 3h4zM24 39c0 8 6 10 4 20'/%3E%3Cellipse cx='44' cy='18' rx='9' ry='11'/%3E%3Cpath d='M44 29c0 10-6 14-4 28'/%3E%3C/svg%3E")}
+.page[data-theme=birthday] .frame{border:3px dotted var(--c);border-radius:26px}
+.page[data-theme=hanukkah]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 4v10M20 14h24l-2 26-10 16-10-16z'/%3E%3Cpath d='M27 26h10l-5 12z'/%3E%3C/svg%3E")}
+.page[data-theme=hanukkah] .frame{border:2px solid var(--c);border-radius:14px;--ib:2px solid var(--c);--io:5px}
+.page[data-theme=dinos]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round'%3E%3Cellipse cx='32' cy='40' rx='13' ry='15'/%3E%3Cellipse cx='16' cy='18' rx='5' ry='8' transform='rotate(-20 16 18)'/%3E%3Cellipse cx='32' cy='12' rx='5' ry='8'/%3E%3Cellipse cx='48' cy='18' rx='5' ry='8' transform='rotate(20 48 18)'/%3E%3C/svg%3E")}
+.page[data-theme=heroes]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M36 4L14 36h14l-4 24 26-34H36z'/%3E%3C/svg%3E")}
+.page:is([data-theme=fairy],[data-theme=magic]){--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M8 48L6 18l14 12 12-20 12 20 14-12-2 30z'/%3E%3Cpath d='M8 56h48'/%3E%3Ccircle cx='32' cy='38' r='4'/%3E%3C/svg%3E")}
+.page[data-theme=ocean]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M6 32c10-14 30-14 40 0-10 14-30 14-40 0zM46 32l12-10v20z'/%3E%3Ccircle cx='18' cy='29' r='2'/%3E%3Cpath d='M4 56c6-4 10 4 16 0s10 4 16 0 10 4 16 0'/%3E%3C/svg%3E")}
+.page[data-theme=football]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='26'/%3E%3Cpath d='M32 20l10 7-4 12H26l-4-12zM32 20V6M42 27l13-4M38 39l8 11M26 39l-8 11M22 27L9 23'/%3E%3C/svg%3E")}
+.page[data-theme=jungle]{--wm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M10 54C14 26 32 10 56 8c-2 24-18 42-46 46zM10 54L40 24M24 40h-8M32 32l-2-9M24 40l1 8M32 32h9'/%3E%3C/svg%3E")}
+.page:is([data-theme=dinos],[data-theme=jungle],[data-theme=football]) .frame{border:3px solid var(--c);border-radius:16px}
+.page:is([data-theme=heroes]) .frame{border:3px solid var(--c);border-radius:4px;--ib:1.5px solid var(--c);--io:5px}
+.page:is([data-theme=fairy],[data-theme=magic]) .frame{border:2px solid var(--c);border-radius:30px 30px 10px 10px;--ib:1px solid var(--c);--io:5px}
+.page[data-theme=ocean] .frame{border:3px solid var(--c);border-radius:28px 8px 28px 8px}
+/* prologue: official briefing */
+.page.prologue .pin{border:3px solid #000;border-radius:10px;--ib:1.5px solid #000;--io:8px;padding:36px 42px}
+.pin h1{font-size:36px;letter-spacing:-.3px}
+.ptag{font-weight:700;background:#000;color:#fff;letter-spacing:3px}
+.pin h3{display:inline-block;border-bottom:2.5px solid #000;padding-bottom:1px;align-self:flex-start}
+.pin .oath{border-width:2.5px;background:#f6f6f6}
+.pin .go{border:2.5px solid #000;border-radius:999px;align-self:center;padding:6px 24px;font-weight:800}
+/* certificate */
+.page.cert .cin{border:4px double #000;border-radius:14px;--ib:1.5px solid #000;--io:12px;padding:40px 44px}
+.cin h1{font-size:40px;letter-spacing:-.4px}
+.cin h1::before,.cin h1::after{content:"★";font-size:.6em;vertical-align:middle;margin:0 12px}
+.cnames{font-weight:800}
+.seal{border-width:3px;border-style:double;font-weight:700}
+.note[data-t=move] .body{line-height:1.45}.note[data-t=move] .hl{font-size:25px}.note[data-t=move] .chap{padding:3px 10px}
+.cin::after{bottom:auto;top:150px;left:34px;width:150px;height:150px}
 </style>
 </head>
 <body>
@@ -1406,7 +1466,7 @@ function drawMaze(cv,seed){
 function fit(root){
  root.querySelectorAll('.note').forEach(note=>{
   const frame=note.querySelector('.frame'),body=note.querySelector('.body');
-  let fs=20;body.style.setProperty('--fs',fs+'px');
+  let fs=(+note.dataset.age&&+note.dataset.age<=7)?23:20;body.style.setProperty('--fs',fs+'px');
   while(fs>12&&frame.scrollHeight>frame.clientHeight+1){fs-=1;body.style.setProperty('--fs',fs+'px');
    note.querySelectorAll('.box').forEach(b=>{b.style.width=Math.round(fs*2)+'px';b.style.height=Math.round(fs*2.2)+'px'});
    note.querySelectorAll('.ex').forEach(b=>{b.style.width=Math.round(fs*2.6)+'px'});
