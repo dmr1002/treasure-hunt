@@ -13,9 +13,10 @@ const REPO = path.resolve(__dirname,'..');
 
 function prepareRoot(){
  const ref = opt('ref');
- if(!ref) return REPO;
+ if(!ref && /js\/core\.js/.test(fs.readFileSync(path.join(REPO,'index.html'),'utf8'))) return REPO;
  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'th-ref-'));
- cp.execSync(`git -C "${REPO}" archive ${ref} | tar -x -C "${dir}"`);
+ if(ref) cp.execSync(`git -C "${REPO}" archive ${ref} | tar -x -C "${dir}"`);
+ else cp.execSync(`cp -r "${REPO}/." "${dir}"`);
  const f = path.join(dir,'index.html');let html = fs.readFileSync(f,'utf8');
  if(!/js\/core\.js/.test(html)){ // legacy single file: expose internals of the { ... } block
   const at = html.lastIndexOf('\n}\n</script>');
