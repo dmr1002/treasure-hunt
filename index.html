@@ -425,6 +425,14 @@ table.abc tr.n td{font-size:12px}
 .seal{border-width:3px;border-style:double;font-weight:700}
 .note[data-t=move] .body{line-height:1.45}.note[data-t=move] .hl{font-size:25px}.note[data-t=move] .chap{padding:3px 10px}
 .cin::after{bottom:auto;top:150px;left:34px;width:150px;height:150px}
+/* RTL-safe list markers (html2canvas draws native markers on the left) */
+.page ul,.page ol{list-style:none;padding-inline-start:26px}
+.page ol{counter-reset:li}
+.page ul>li,.page ol>li{position:relative}
+.page ol>li{counter-increment:li}
+.page ul>li::before,.page ol>li::before{position:absolute;right:-22px;top:0;width:18px;text-align:center}
+.page ul>li::before{content:"•"}
+.page ol>li::before{content:counter(li) "."}
 </style>
 </head>
 <body>
