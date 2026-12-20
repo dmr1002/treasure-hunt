@@ -307,6 +307,15 @@ footer .hact button{flex:none!important}
 table.abc.enab td{width:22px;font-size:12px}
 p.err{color:var(--err);font-weight:600;font-size:14px;margin:0;flex-basis:100%}
 #age[aria-invalid=true]{border-color:var(--err)}
+.pq-par{font-weight:700;margin:0 0 2px}
+.pq-q{font-size:1.15em;font-weight:700;margin:4px 0 8px}
+.pq-opts{margin:4px 0;padding-inline-start:26px}
+.pq-opts li{margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pq-a{border:2px solid #000;border-radius:8px;padding:2px 10px;font-weight:600}
+.pq-arrow{font-weight:700}
+.pq-mir{display:inline-block;transform:scaleX(-1);font-weight:700}
+.pq-enc{font-weight:700;letter-spacing:.12em}
+.pq-how{font-size:.85em}
 /* ===== printable notes (always black on white) ===== */
 .note .ptype{font-size:12px;font-weight:500;color:#444;margin-top:2px;letter-spacing:.2px}
 .note .hl{margin:0}

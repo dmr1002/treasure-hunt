@@ -30,14 +30,14 @@ function toForm(){
  $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $(st.fin==='place'?'finPlace':'finPw').checked=true;
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
- $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=st.cert!==false;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=st.cert!==false;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);fillParasha();
  typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
 function sync(){document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
  $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
  $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
- $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';$('gradeRow').hidden=!st.subject||st.subject==='none';syncGrade();$('toWhomBox').hidden=st.fin==='place';
+ $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';$('gradeRow').hidden=!st.subject||st.subject==='none'||st.subject==='parasha';$('parashaRow').hidden=st.subject!=='parasha';syncGrade();$('toWhomBox').hidden=st.fin==='place';
  $('inkThemeL').hidden=st.theme==='none';
  $('password').placeholder=TH.themes.forState(st).pw;
  $('themeOther').hidden=st.theme!=='other';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;
@@ -48,6 +48,9 @@ function syncGrade(){const a=st.mode==='family'?Math.min(...st.kids.filter(k=>k.
 /* age: any whole number (kids or adults); digits only, warn when missing */
 function ageOK(v){const n=parseInt(String(v).replace(/\D/g,''),10);return n>=3&&n<=120?n:0}
 function checkAge(){if(st.mode==='family')return true;const ok=!!ageOK($('age').value);$('ageErr').hidden=ok;$('age').setAttribute('aria-invalid',ok?'false':'true');if(!ok){$('age').focus();$('age').scrollIntoView({block:'center',behavior:'smooth'})}return ok}
+/* parasha list: this week's portion (Israel) is marked and is the default */
+function fillParasha(){const D=TH.data.he;if(!D.PARASHOT)return;const now=D.parashaNow();if(st.parasha==null)st.parasha=now;
+ const sel=$('parasha');sel.innerHTML=D.PARASHOT.map((n,i)=>`<option value="${i}">${esc(n)}${i===now?' '+t('lesson.thisWeek'):''}</option>`).join('');sel.value=String(st.parasha)}
 function fillRange(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
 function fillAll(){document.querySelectorAll('input[type=range]').forEach(fillRange)}
 /* custom theme ("אחר"): the app takes the colours and emoji of what was typed (debounced) */
@@ -87,7 +90,7 @@ function fromForm(){
  st.fin=$('finPlace').checked?'place':'pw';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
- st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.useClaude=$('useClaude').checked;st.longGame=$('longGame').checked;st.subject=$('subject').value;st.grade=+$('grade').value||0;
+ st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.useClaude=$('useClaude').checked;st.longGame=$('longGame').checked;st.subject=$('subject').value;st.grade=+$('grade').value||0;if($('parasha').value!=='')st.parasha=+$('parasha').value;
  typeBoxes().forEach(c=>st.types[c.dataset.t]=c.checked);
  document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(!k)return;const f=inp.dataset.f;k[f]=f==='age'||f==='diff'?(inp.value?+inp.value:''):inp.value;if(f==='diff'){const o=inp.parentElement.querySelector('.kdo');if(o)o.textContent=inp.value+'/10'}});
  save();sync();

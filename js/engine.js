@@ -48,6 +48,7 @@ function plan(st){
  // lesson mode: every note practises one school subject (types that declare subject:'math' / 'english')
  const subj=st.subject&&st.subject!=='none'?st.subject:null;
  const sPool=subj?P.available().filter(d=>d.subject===subj&&!(st.easy&&d.hardRead)).map(d=>d.id):[];
+ let bank=0;// questions used so far from a lesson bank (parasha), so notes never repeat one
  const N=places.length;
  const climax=N>=3?N-1:-1;
  places.forEach((p,i)=>{
@@ -58,7 +59,7 @@ function plan(st){
   if(i===0)lv=Math.max(lo,lv-1);else if(i===climax)lv=Math.min(hi,lv+1);
   const grade=gradeOf(st,age);
   let cands=[];
-  if(subj&&age>=6){const sc={claude:st.claudeOn,st,grade};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
+  if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
   if(!cands.length)cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
@@ -67,7 +68,8 @@ function plan(st){
   const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   count[best]=(count[best]||0)+1;prev=best;prevF=fam(best)||null;
-  notes.push({p,kid,age,lv,type:sc[sk%sc.length][0],sk,df:dfOf(dn),grade});
+  const type=sc[sk%sc.length][0];const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
+  notes.push({p,kid,age,lv,type,sk,df:dfOf(dn),grade,bankOff});
  });
  if(st.longc&&st.longc!=='none'&&N){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}

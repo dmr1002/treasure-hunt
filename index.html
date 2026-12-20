@@ -130,7 +130,12 @@
   <fieldset>
    <legend data-i18n="form.lessonL">מערך שיעור</legend>
    <p class="help" data-i18n="form.lessonHelp">כל החידות יתרגלו חומר לימודי, בלי קשר לנושא ולעלילה. מגיל 6.</p>
-   <select id="subject"><option value="none" data-i18n="lesson.none">בלי, חידות רגילות</option><option value="math" data-i18n="lesson.math">חשבון</option><option value="english" data-i18n="lesson.english">אנגלית</option></select>
+   <select id="subject"><option value="none" data-i18n="lesson.none">בלי, חידות רגילות</option><option value="math" data-i18n="lesson.math">חשבון</option><option value="english" data-i18n="lesson.english">אנגלית</option><option value="parasha" data-i18n="lesson.parasha">פרשת השבוע</option></select>
+   <div id="parashaRow" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+    <label class="help" for="parasha" data-i18n="lesson.parashaL">איזו פרשה?</label>
+    <select id="parasha"></select>
+    <p class="help" data-i18n="lesson.parashaHelp">בכל פתק שאלה על הפרשה, והתשובה הנכונה מובילה למחבוא הבא. לקטנים ההורים יכולים להקריא.</p>
+   </div>
    <div id="gradeRow" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
     <label class="help" for="grade" data-i18n="lesson.gradeL">כיתה</label>
     <select id="grade"><option value="0">לפי הגיל</option><option value="1" data-i18n="lesson.g1">כיתה א'</option><option value="2" data-i18n="lesson.g2">כיתה ב'</option><option value="3" data-i18n="lesson.g3">כיתה ג'</option><option value="4" data-i18n="lesson.g4">כיתה ד'</option><option value="5" data-i18n="lesson.g5">כיתה ה'</option><option value="6" data-i18n="lesson.g6">כיתה ו'</option></select>
@@ -256,6 +261,8 @@
 <script src="js/puzzles/mathword.js"></script>
 <script src="js/puzzles/engword.js"></script>
 <script src="js/puzzles/engspell.js"></script>
+<script src="js/data/he/parasha.js"></script>
+<script src="js/puzzles/parashaq.js"></script>
 <!-- engine, renderers, app -->
 <script src="js/engine.js"></script>
 <script src="js/render/notes.js"></script>

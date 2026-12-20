@@ -55,6 +55,8 @@ const APP=[
  './js/puzzles/mathword.js',
  './js/puzzles/engword.js',
  './js/puzzles/engspell.js',
+ './js/data/he/parasha.js',
+ './js/puzzles/parashaq.js',
  './js/engine.js',
  './js/render/notes.js',
  './js/render/paint.js',
