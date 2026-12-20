@@ -93,6 +93,26 @@ async function checks(b,url){
  ok('toast after PDF', !!toast);
  // shuffle
  const h1 = await bodies();await pg.click('#shuffle');await sleep(1500);ok('shuffle', (await bodies()).join()!==h1.join());
+ // i18n drives the page text and dir (a throwaway language, then back to Hebrew)
+ if(await pg.evaluate(()=>!!window.TH)){
+  const i18n = await pg.evaluate(()=>{
+   const before=document.getElementById('f').outerHTML;
+   TH.i18n.add('xx',{dir:'ltr',strings:{'form.places':'Where?','ui.go':'Go','form.namesPh':'e.g. Ann'}});TH.i18n.setLang('xx');TH.i18n.apply();
+   const r=[document.documentElement.dir,document.querySelector('legend[data-i18n="form.places"]').textContent,document.querySelector('form .go').textContent,document.getElementById('names').placeholder,document.querySelector('legend .step')?.textContent].join('|');
+   TH.i18n.setLang('he');TH.i18n.apply();
+   return [r,document.documentElement.dir,before===document.getElementById('f').outerHTML]});
+  ok('i18n apply (switch language and back)', i18n[0]==='ltr|1Where?|Go|e.g. Ann|1'&&i18n[1]==='rtl'&&i18n[2], JSON.stringify(i18n));
+  // saved hunts: snapshot -> save -> get -> regenerate identical HTML; list/remove
+  const hs = await pg.evaluate(async()=>{
+   const st=TH.app.st;const a=await TH.engine.build(st,st.seed);
+   const rec=TH.store.hunts.save(TH.store.hunts.snapshot(st,{title:'test'}));
+   TH.store.hunts.save(TH.store.hunts.snapshot(Object.assign({},st,{seed:7})));
+   const got=TH.store.hunts.get(rec.id);const s2=TH.store.hunts.stateOf(got);s2.claudeOn=false;
+   const b=await TH.engine.build(s2,s2.seed);
+   const list=TH.store.hunts.list();const rm=TH.store.hunts.remove(rec.id);
+   return [a.html===b.html,list.length,list.every(x=>x.title&&x.createdAt&&x.appVersion&&!x.state),rm,TH.store.hunts.list().length,TH.store.hunts.remove('nope')]});
+  ok('store.hunts save/get/list/remove + identical regeneration', JSON.stringify(hs)==='[true,2,true,true,1,false]', JSON.stringify(hs));
+ }
  ok('no page errors', errors.length===0, errors.join(' | '));
  await pg.close();
  return R;
