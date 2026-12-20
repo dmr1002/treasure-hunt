@@ -40,7 +40,7 @@ function sync(){document.documentElement.dataset.kidTheme=st.theme==='other'&&(s
  $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';$('gradeRow').hidden=!st.subject||st.subject==='none'||st.subject==='parasha';$('parashaRow').hidden=st.subject!=='parasha';syncGrade();$('toWhomBox').hidden=st.fin==='place';
  $('inkThemeL').hidden=st.theme==='none';
  $('password').placeholder=TH.themes.forState(st).pw;
- $('themeOther').hidden=st.theme!=='other';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;
+ $('themeOther').hidden=st.theme!=='other';$('storyBox').hidden=st.theme==='none';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;
  syncCustom(st.theme!=='other');syncDiff();fillAll();
 }
 function syncGrade(){const a=st.mode==='family'?Math.min(...st.kids.filter(k=>k.age).map(k=>+k.age).concat([99])):+st.age;const g=TH.engine.gradeOf({grade:0},a<99?a:8);

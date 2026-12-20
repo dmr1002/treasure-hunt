@@ -485,6 +485,11 @@ html[dir=ltr] #adv .chk input:checked{background-position:calc(100% - 2px) 50%}
 .done-emo{font-size:64px;line-height:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.done-emo{animation:none}}
+/* theme: one compact scrolling strip of colorful icons */
+#themeChips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;gap:8px;padding:4px 2px 10px;margin-inline:-2px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to left,#000 88%,transparent)}
+#themeChips .chip{flex:0 0 auto;flex-direction:column;gap:2px;min-width:72px;min-height:68px;padding:8px 6px;border-radius:16px;scroll-snap-align:start;font-size:12.5px;line-height:1.2;text-align:center;justify-content:center}
+#themeChips .chip .e{font-size:26px;line-height:1}
+#themeChips .chip{order:2}#themeChips .chip[data-v=none]{order:0}#themeChips .chip[data-v=other]{order:1}
 /* ===== printable notes (always black on white) ===== */
 .note .ptype{font-size:12px;font-weight:500;color:#444;margin-top:2px;letter-spacing:.2px}
 .note .hl{margin:0}
