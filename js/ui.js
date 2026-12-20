@@ -16,7 +16,7 @@ $('theme').innerHTML='\n   '+TH.themes.all().map(d=>`<option value="${esc(d.id)}
 $('story').innerHTML='\n   '+[['auto',t('form.storyAuto')],['none',t('form.storyNone')],...TH.stories.all().map(d=>[d.id,d.label])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')+'\n  ';
 const typeBoxes=()=>typesBox.querySelectorAll('[data-t]');
 
-function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="13" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="10" value="${+k.diff||+st.diffN||5}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${+k.diff||+st.diffN||5}/10</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
+function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="120" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="10" value="${+k.diff||+st.diffN||5}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${+k.diff||+st.diffN||5}/10</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
 function drawKids(){$('kids').innerHTML=st.kids.map(kidRow).join('')}
 function placeRow(v,i){return `<li><input type="text" aria-label="${t('place.label',{n:i+1})}" placeholder="${i===0?t('place.first'):t('place.more')}" value="${esc(v)}" data-p="${i}"><button type="button" class="x" aria-label="${t('place.remove',{n:i+1})}" data-pdel="${i}">×</button></li>`}
 function placesArr(){const a=st.places.split('\n');return a.length?a:['']}
@@ -30,19 +30,24 @@ function toForm(){
  $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $(st.fin==='place'?'finPlace':'finPw').checked=true;
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
- $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=st.cert!==false;$('useClaude').checked=st.useClaude;
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=st.cert!==false;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);
  typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
 function sync(){document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
  $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
  $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
- $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';$('toWhomBox').hidden=st.fin==='place';
+ $('pwBox').style.display=st.fin==='place'?'none':'flex';$('placeHelp').hidden=st.fin!=='place';$('gradeRow').hidden=!st.subject||st.subject==='none';syncGrade();$('toWhomBox').hidden=st.fin==='place';
  $('inkThemeL').hidden=st.theme==='none';
  $('password').placeholder=TH.themes.forState(st).pw;
  $('themeOther').hidden=st.theme!=='other';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;
  syncCustom(st.theme!=='other');syncDiff();fillAll();
 }
+function syncGrade(){const a=st.mode==='family'?Math.min(...st.kids.filter(k=>k.age).map(k=>+k.age).concat([99])):+st.age;const g=TH.engine.gradeOf({grade:0},a<99?a:8);
+ const o=$('grade').querySelector('option[value="0"]');if(o)o.textContent=st.mode==='family'?t('lesson.gradeAutoFam'):t('lesson.gradeAuto',{g:t('lesson.g'+g)})}
+/* age: any whole number (kids or adults); digits only, warn when missing */
+function ageOK(v){const n=parseInt(String(v).replace(/\D/g,''),10);return n>=3&&n<=120?n:0}
+function checkAge(){if(st.mode==='family')return true;const ok=!!ageOK($('age').value);$('ageErr').hidden=ok;$('age').setAttribute('aria-invalid',ok?'false':'true');if(!ok){$('age').focus();$('age').scrollIntoView({block:'center',behavior:'smooth'})}return ok}
 function fillRange(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
 function fillAll(){document.querySelectorAll('input[type=range]').forEach(fillRange)}
 /* custom theme ("אחר"): the app takes the colours and emoji of what was typed (debounced) */
@@ -70,11 +75,11 @@ function syncDiff(){
  $('diffSingle').hidden=fam;$('diffFam').hidden=!fam;
  const n=+st.diffN||5,a=st.age;
  $('diffFor').textContent=t('diff.for',{a});$('diffOut').value=n;
- $('diffText').textContent=t('diff.text'+diffBand(n),{n,a});
+ $('diffText').textContent=t('diff.text'+diffBand(n)+(+a>=16?'a':''),{n,a});
  document.querySelectorAll('#kids .kd').forEach(el=>el.hidden=!fam);
 }
 function fromForm(){
- st.places=[...$('placeList').querySelectorAll('input')].map(i=>i.value.replace(/\n/g,' ')).join('\n');st.names=$('names').value;st.age=$('age').value;st.theme=$('theme').value;
+ st.places=[...$('placeList').querySelectorAll('input')].map(i=>i.value.replace(/\n/g,' ')).join('\n');st.names=$('names').value;{const a=ageOK($('age').value);if(a)st.age=String(a)}st.theme=$('theme').value;
  const un=$('useNames').checked;if(un!==!!st.useNames){st.useNames=un;drawKids()}
  st.mode=$('modeFamily').checked?'family':'single';
  st.diffN=+$('diffN').value||5;st.diff=String(((st.diffN-5)*0.6).toFixed(1));
@@ -82,7 +87,7 @@ function fromForm(){
  st.fin=$('finPlace').checked?'place':'pw';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
- st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.useClaude=$('useClaude').checked;
+ st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.useClaude=$('useClaude').checked;st.longGame=$('longGame').checked;st.subject=$('subject').value;st.grade=+$('grade').value||0;
  typeBoxes().forEach(c=>st.types[c.dataset.t]=c.checked);
  document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(!k)return;const f=inp.dataset.f;k[f]=f==='age'||f==='diff'?(inp.value?+inp.value:''):inp.value;if(f==='diff'){const o=inp.parentElement.querySelector('.kdo');if(o)o.textContent=inp.value+'/10'}});
  save();sync();
@@ -128,7 +133,7 @@ async function generate(opt){
   if(opt.save)saveHunt(opt.save==='new',res);
  }catch(e){say(e.message||t('err.generic'),true)}
 }
-form.addEventListener('submit',e=>{e.preventDefault();generate({save:'new'})});
+form.addEventListener('submit',e=>{e.preventDefault();if(!checkAge())return;generate({save:'new'})});
 $('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);st.swaps={};save();generate({save:'new'})});
 // "replace puzzle" on a note: bump the swap counter of that place; the plan picks the next candidate
 pagesEl.addEventListener('click',async e=>{const b=e.target.closest('[data-swap]');if(!b)return;const i=+b.dataset.swap;const pl=TH.place.list(st)[i];if(pl==null)return;const k=i+'|'+TH.place.parse(pl).text;st.swaps[k]=(st.swaps[k]||0)+1;save();const y=b.closest('.note').getBoundingClientRect().top;await generate({save:'update'});const nb=pagesEl.querySelector(`[data-swap="${i}"]`);if(nb){const ny=nb.closest('.note').getBoundingClientRect().top;window.scrollBy(0,ny-y);nb.focus({preventScroll:true})}});
@@ -201,5 +206,8 @@ drawHunts();
 
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type=range]'))fillRange(e.target)});
 new MutationObserver(fillAll).observe($('f'),{childList:true,subtree:true});fillAll();
+document.getElementById('age').addEventListener('input',e=>{const i=e.target,c=i.value.replace(/\D/g,'');if(c!==i.value)i.value=c;if(ageOK(c))document.getElementById('ageErr').hidden=true});
+document.getElementById('age').addEventListener('blur',()=>{if(TH.app.st.mode!=='family'&&!ageOK(document.getElementById('age').value))document.getElementById('ageErr').hidden=false});
 Object.assign(app,{say,toast,generate,save,toForm,pagesEl,start,loadHunt,openDrawer});
 })(window.TH);
+

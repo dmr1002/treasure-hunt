@@ -21,7 +21,7 @@
   <div>
    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></div><div class="ttl">
     <h1 data-i18n="app.name">חפש את המטמון <span class="en" lang="en" dir="ltr">Treasure Hunt</span></h1>
-    <p class="sub" data-i18n="hero.sub">פתקי חידות מוכנים להדפסה לחפש את המטמון בבית. כל פתק מוביל למקום הבא, ובסוף מחכה סיסמה סודית.</p>
+    <p class="sub" data-i18n="hero.sub">תוך כמה דקות מכינים ציד מטמון מותאם אישית: חידות לפי הגיל, הנושא והמחבואים שלכם, מוכנות להדפסה.</p>
    </div></div>
    <ul class="promise"><li data-i18n="hero.free">בחינם</li><li data-i18n="hero.noSignup">בלי הרשמה</li><li data-i18n="hero.twoPerPage">2 פתקים בכל דף A4</li><li data-i18n="hero.solutions">דף פתרונות להורים</li></ul>
    <span class="hero-tag" id="heroTag" hidden></span>
@@ -56,9 +56,8 @@
   </div>
   <div id="singleBox" class="row">
    <label class="lbl" for="age" data-i18n="form.age" style="flex:0 0 auto;margin:0;font-weight:500">גיל</label>
-   <select id="age">
-    <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8" selected>8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12" data-i18n="form.age12">12 ומעלה</option>
-   </select>
+   <input type="text" id="age" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="8" autocomplete="off" aria-describedby="ageErr" style="flex:0 0 5.5em;width:5.5em;text-align:center">
+   <p class="err" id="ageErr" role="alert" hidden data-i18n="form.ageErr">כתבו גיל במספרים, למשל 8</p>
   </div>
   <div id="familyBox" hidden>
    <p class="help" style="margin-bottom:8px" data-i18n="form.familyHelp">הפתקים עוברים בין הילדים לפי הסדר: הראשון ברשימה פותר את פתק 1, השני את פתק 2, וכן הלאה בסבב.</p>
@@ -66,17 +65,16 @@
    <button type="button" id="addKid" data-i18n="form.addKid" style="margin-top:8px">+ ילד נוסף</button>
   </div>
  </fieldset>
-
- <fieldset id="namesBox">
-  <legend data-i18n="form.names"><span class="step s3">3</span>שמות הילדים (לא חובה)</legend>
-  <label class="chk" data-i18n="form.useNames"><input type="checkbox" id="useNames">להוסיף שמות ילדים לפתקים</label>
-  <div id="namesIn" hidden>
-   <input type="text" id="names" placeholder="למשל: נועה ואיתי" data-i18n-attr="placeholder:form.namesPh">
-   <p class="help" data-i18n="form.namesHelp">יופיעו בפתק הראשון.</p>
+ <fieldset>
+  <legend data-i18n="form.difficulty"><span class="step s3">3</span>רמת קושי</legend>
+  <div id="diffSingle">
+  <div class="diffcap"><span id="diffFor">לגיל 8</span><span class="val"><output id="diffOut" for="diffN">5</output><small> / 10</small></span></div>
+  <div class="rng"><input type="range" id="diffN" min="1" max="10" step="1" aria-describedby="diffText"></div>
+  <div class="dticks" aria-hidden="true"><span data-i18n="diff.t1">קל לגיל</span><span data-i18n="diff.t2">מתאים לגיל</span><span data-i18n="diff.t3">מאתגר לגיל</span></div>
+  <p id="diffText"></p>
   </div>
-  <p class="help" id="namesFam" hidden data-i18n="form.namesFam">כתבו את השמות ליד כל גיל ברשימת הילדים למעלה.</p>
+  <p class="help" id="diffFam" hidden data-i18n="diff.family">בכל ילד יש סרגל קושי משלו, ביחס לגיל שלו.</p>
  </fieldset>
-
  <fieldset>
   <legend data-i18n="form.theme"><span class="step s4">4</span>נושא (לא חובה)</legend>
   <div class="chips" id="themeChips" role="radiogroup" aria-label="נושא" data-i18n-attr="aria-label:form.themeLabel"></div>
@@ -86,20 +84,8 @@
   <select id="story"></select>
   <p class="help" data-i18n="form.storyHelp">עם עלילה, הפתקים הופכים לסיפור: עמוד פתיחה עם שבועת גיבורים שמכניס את כולם לעלילה, פרק בכל פתק (ובחלקם סצנה ארוכה יותר), וסוף לסיפור. "אוטומטי" בונה עלילה לפי הנושא שבחרתם, ובלי נושא אין עלילה.</p>
  </fieldset>
-
  <fieldset>
-  <legend data-i18n="form.difficulty"><span class="step s5">5</span>רמת קושי</legend>
-  <div id="diffSingle">
-  <div class="diffcap"><span id="diffFor">לגיל 8</span><span class="val"><output id="diffOut" for="diffN">5</output><small> / 10</small></span></div>
-  <div class="rng"><input type="range" id="diffN" min="1" max="10" step="1" aria-describedby="diffText"></div>
-  <div class="dticks" aria-hidden="true"><span data-i18n="diff.t1">קל לגיל</span><span data-i18n="diff.t2">מתאים לגיל</span><span data-i18n="diff.t3">מאתגר לגיל</span></div>
-  <p id="diffText"></p>
-  </div>
-  <p class="help" id="diffFam" hidden data-i18n="diff.family">בכל ילד יש סרגל קושי משלו, ביחס לגיל שלו.</p>
- </fieldset>
-
- <fieldset>
-   <legend data-i18n="form.final"><span class="step s6">6</span>הפתק האחרון</legend>
+   <legend data-i18n="form.final"><span class="step s5">5</span>הפתק האחרון</legend>
    <p class="help" data-i18n="form.finHelp">מה קורה בסוף הציד? בחרו איך הילדים מגיעים לאוצר.</p>
    <div class="fincards" role="radiogroup">
     <label><input type="radio" name="fin" id="finPlace" value="place"><span><b data-i18n="form.finPlace">🎁 הפתק האחרון מוביל לאוצר</b><small data-i18n="form.finPlaceSub">הפתק האחרון מגלה את המקום שבו החבאתם את האוצר עצמו.</small></span></label>
@@ -111,6 +97,23 @@
    </div>
    <p class="help" id="placeHelp" hidden data-i18n="form.placeHelp">הפתק האחרון מוביל למקום האחרון ברשימה. שם מחביאים את האוצר, ואין פתק נוסף.</p>
   </fieldset>
+ <fieldset id="namesBox">
+  <legend data-i18n="form.names"><span class="step s6">6</span>שמות הילדים (לא חובה)</legend>
+  <label class="chk" data-i18n="form.useNames"><input type="checkbox" id="useNames">להוסיף שמות ילדים לפתקים</label>
+  <div id="namesIn" hidden>
+   <input type="text" id="names" placeholder="למשל: נועה ואיתי" data-i18n-attr="placeholder:form.namesPh">
+   <p class="help" data-i18n="form.namesHelp">יופיעו בפתק הראשון.</p>
+  </div>
+  <p class="help" id="namesFam" hidden data-i18n="form.namesFam">כתבו את השמות ליד כל גיל ברשימת הילדים למעלה.</p>
+ </fieldset>
+
+
+
+
+
+
+
+
 
  <details id="adv">
   <summary data-i18n="form.advanced">מתקדם</summary>
@@ -118,6 +121,20 @@
    <legend data-i18n="form.toWhomL">למי אומרים את הסיסמה</legend>
    <p class="help" data-i18n="form.toWhomHelp">רק כשהסוף הוא סיסמה. אם משאירים ריק, כתוב "לאבא או לאמא".</p>
    <input type="text" id="toWhom" placeholder="לאבא או לאמא" aria-label="למי אומרים את הסיסמה" data-i18n-attr="placeholder:final.toDefault">
+  </fieldset>
+  <fieldset>
+   <legend data-i18n="form.longL">משחק ארוך</legend>
+   <label class="chk" data-i18n="form.longGame"><input type="checkbox" id="longGame">כל משימה ארוכה יותר: הודעות שלמות בכתב סתרים, יותר שאלות ויותר שלבים</label>
+   <p class="help" data-i18n="form.longHelp">כשרוצים שהציד יימשך הרבה יותר זמן. מגיל 7 בערך ההודעות המוצפנות הופכות למשפטים שלמים.</p>
+  </fieldset>
+  <fieldset>
+   <legend data-i18n="form.lessonL">מערך שיעור</legend>
+   <p class="help" data-i18n="form.lessonHelp">כל החידות יתרגלו חומר לימודי, בלי קשר לנושא ולעלילה. מגיל 6.</p>
+   <select id="subject"><option value="none" data-i18n="lesson.none">בלי, חידות רגילות</option><option value="math" data-i18n="lesson.math">חשבון</option><option value="english" data-i18n="lesson.english">אנגלית</option></select>
+   <div id="gradeRow" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+    <label class="help" for="grade" data-i18n="lesson.gradeL">כיתה</label>
+    <select id="grade"><option value="0">לפי הגיל</option><option value="1" data-i18n="lesson.g1">כיתה א'</option><option value="2" data-i18n="lesson.g2">כיתה ב'</option><option value="3" data-i18n="lesson.g3">כיתה ג'</option><option value="4" data-i18n="lesson.g4">כיתה ד'</option><option value="5" data-i18n="lesson.g5">כיתה ה'</option><option value="6" data-i18n="lesson.g6">כיתה ו'</option></select>
+   </div>
   </fieldset>
   <fieldset>
    <legend data-i18n="form.ink">צבעים</legend>
@@ -234,6 +251,11 @@
 <script src="js/puzzles/binary.js"></script>
 <script src="js/puzzles/longc.js"></script>
 <script src="js/puzzles/rhyme.js"></script>
+<script src="js/data/he/lessons.js"></script>
+<script src="js/puzzles/mathgrade.js"></script>
+<script src="js/puzzles/mathword.js"></script>
+<script src="js/puzzles/engword.js"></script>
+<script src="js/puzzles/engspell.js"></script>
 <!-- engine, renderers, app -->
 <script src="js/engine.js"></script>
 <script src="js/render/notes.js"></script>

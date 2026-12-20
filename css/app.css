@@ -285,6 +285,28 @@ footer .hact button{flex:none!important}
 .fincards small{font-size:13px;color:var(--soft);line-height:1.45}
 .fincards input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
 .fincards input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+
+/* lesson mode puzzles */
+.lexs{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.lexw{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}
+.lexw+.lexw{border-top:1px dashed #999;padding-top:6px}
+.lex{display:flex;align-items:center;gap:5px;font-size:.9em}
+.lex .q{font-weight:600;white-space:nowrap}
+.lex .a,.wpa .a{display:inline-block;width:2.4em;height:1.5em;border-bottom:2px solid #000}
+.lex .l,.wpa .l{display:inline-block;width:1.5em;height:1.6em;border:2px solid #000;border-radius:5px}
+.wps{margin:4px 0;padding-inline-start:24px;font-size:.86em}
+.wps li{margin-bottom:6px}
+.wpa{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;white-space:nowrap}
+.engl li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.engl .trow{margin-top:0}
+.enw{text-align:start;font-size:1.05em}.enw .emo{font-size:1.1em}
+.esps{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center;margin:6px 0}
+.esp{display:flex;flex-direction:column;align-items:center;border:2px solid #000;border-radius:8px;padding:3px 8px;min-width:58px}
+.esp .hint{font-size:.85em}
+.esp .w{font-size:1.05em;letter-spacing:.06em;font-weight:600}
+.esp .w i{display:inline-block;width:.9em;height:1.1em;border-bottom:2.5px solid #000;margin:0 1px;vertical-align:bottom}
+table.abc.enab td{width:22px;font-size:12px}
+p.err{color:var(--err);font-weight:600;font-size:14px;margin:0;flex-basis:100%}
+#age[aria-invalid=true]{border-color:var(--err)}
 /* ===== printable notes (always black on white) ===== */
 .note .ptype{font-size:12px;font-weight:500;color:#444;margin-top:2px;letter-spacing:.2px}
 .note .hl{margin:0}

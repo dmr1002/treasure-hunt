@@ -51,7 +51,7 @@ async function checks(b,url){
  ok('demo preview rendered', (await heads()).length>=5);
  // live preview: change the age select, pages regenerate without pressing the button
  const b0 = await bodies();
- await pg.select('#age','11');await sleep(1500);
+ await pg.$eval('#age',e=>{e.value='11';e.dispatchEvent(new Event('input',{bubbles:true}))});await sleep(1500);
  const b1 = await bodies();ok('live preview (age change)', b1.join()!==b0.join() && await pg.$eval('#age',e=>e.value)==='11');
  // swap: only note 2 changes
  await pg.click('[data-swap="1"]');await sleep(1500);

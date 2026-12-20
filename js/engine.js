@@ -25,6 +25,18 @@ TH.levels={base,forAge,dnOf,dfOf,MAX:4};
 TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
 TH.place.list=st=>st.places.split('\n').map(s=>s.trim()).filter(Boolean);
 
+/* school grade (1..6) for lesson mode: chosen, or from the age */
+const gradeOf=(st,age)=>+st.grade>0?+st.grade:Math.max(1,Math.min(6,Math.round(age)-5));
+/* long game: text ciphers encode a whole sentence instead of the place; every other type gets its "more" setting */
+const LONG_CAP={mathgrade:15,engspell:11,symbol:40,shift:40,atbash:40,mirror:36,math:26,morse:30,pigpen:30,phone:30};
+function longPlace(p,type,lv,r){
+ const cap=LONG_CAP[type];if(!cap||lv<2)return null;
+ const S=TH.data.he.LONGS||[];if(!S.length)return null;
+ const text=S[Math.floor(r()*S.length)].replace('{מקום}',p.text);
+ if(TH.data.he.letters(text).length>cap)return p.kw?Object.assign({},p,{kw:null,pre:'',post:''}):null;
+ return Object.assign({},p,{text,kw:null,pre:'',post:''});
+}
+
 /* ---------- plan ---------- */
 function plan(st){
  const P=TH.puzzles;
@@ -33,6 +45,9 @@ function plan(st){
  const notes=[];const count={};let prev=null,prevF=null;
  const allowed=P.available().filter(d=>st.types[d.id]!==false&&!d.special&&(!d.needsClaude||st.claudeOn)&&!(st.easy&&d.hardRead)).map(d=>d.id);
  const ctx={claude:st.claudeOn,st};
+ // lesson mode: every note practises one school subject (types that declare subject:'math' / 'english')
+ const subj=st.subject&&st.subject!=='none'?st.subject:null;
+ const sPool=subj?P.available().filter(d=>d.subject===subj&&!(st.easy&&d.hardRead)).map(d=>d.id):[];
  const N=places.length;
  const climax=N>=3?N-1:-1;
  places.forEach((p,i)=>{
@@ -41,7 +56,10 @@ function plan(st){
   const dn=dnOf(st,kid);const b=base(age);let lv=forAge(age,st,dn);
   const lo=age<6?0:Math.max(0,b-1),hi=age<6?0:Math.min(4,b+1);
   if(i===0)lv=Math.max(lo,lv-1);else if(i===climax)lv=Math.min(hi,lv+1);
-  let cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
+  const grade=gradeOf(st,age);
+  let cands=[];
+  if(subj&&age>=6){const sc={claude:st.claudeOn,st,grade};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
+  if(!cands.length)cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
@@ -49,7 +67,7 @@ function plan(st){
   const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   count[best]=(count[best]||0)+1;prev=best;prevF=fam(best)||null;
-  notes.push({p,kid,age,lv,type:sc[sk%sc.length][0],sk,df:dfOf(dn)});
+  notes.push({p,kid,age,lv,type:sc[sk%sc.length][0],sk,df:dfOf(dn),grade});
  });
  if(st.longc&&st.longc!=='none'&&N){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
@@ -105,7 +123,10 @@ async function hunt(st,seed){
   if(n.kid)n.kidLabel=st.useNames&&n.kid.name?t('note.forKid',{name:n.kid.name,age:n.kid.age}):t('note.forAge',{age:n.kid.age});
   const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
   const def=P.get(n.type);
-  const res=def.make(n.p,n.lv,r,{st,theme:th,note:n,df:n.df});
+  let pp=n.p,df=n.df;
+  if(st.longGame){df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text)))||n.p}
+  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade});
+  if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
   const sc=story&&story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
   model.notes.push({
    index:i,place:n.p,kid:n.kid,kidLabel:n.kidLabel,age:n.age,level:n.lv,type:n.type,swap:n.sk,
@@ -146,5 +167,5 @@ async function build(st,seed,renderer){
  return {html,count:model.notes.length+1,kids:model.kids,model,warnings:model.warnings};
 }
 
-TH.engine={plan,hunt,build,metaPieces};
+TH.engine={plan,hunt,build,metaPieces,gradeOf};
 })(window.TH);
