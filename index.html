@@ -87,6 +87,13 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .chap{font-style:italic;border-inline-start:3px solid var(--c);padding:2px 10px;margin:0 0 8px;font-size:.88em}
 .story{font-size:1.12em;line-height:1.65}
 .story h3{margin:4px 0 10px;font-size:1.3em;text-align:center}
+.chap.scene{font-style:normal;border:2px dashed var(--c);border-radius:12px;padding:6px 12px;font-size:.9em}
+.oath{border:2px dashed #000;border-radius:14px;padding:8px 14px;margin-top:10px;font-size:.92em}
+.oath p{margin:2px 0}.oath .sig{display:flex;gap:18px;margin-top:8px;align-items:flex-end}.oath .sig span{flex:1;border-bottom:1.5px solid #000;height:1.6em}
+.note .swap{position:absolute;top:6px;left:44px;z-index:2;min-height:30px;padding:3px 12px;font-size:13px;border-radius:999px;border:1.5px solid #0f6b6b;background:#fff;color:#0f6b6b;font-family:Heebo,Rubik,sans-serif;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.note .swap:hover{background:#0f6b6b;color:#fff}
+.measure .swap{display:none}
+@media print{.note .swap{display:none!important}}
 .kid .kn{color:var(--soft);font-size:14px}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:pl}
 .plist li{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:6px;align-items:center;counter-increment:pl}
@@ -359,9 +366,9 @@ table.abc tr.n td{font-size:12px}
   <input type="text" id="themeOther" placeholder="כתבו את הנושא, למשל: חדי קרן" hidden>
   <label class="lbl" for="story" style="margin:10px 0 0;font-weight:500">עלילה (לא חובה)</label>
   <select id="story">
-   <option value="none">בלי עלילה</option><option value="mystery">מתח ובלשות</option><option value="funny">מצחיק</option><option value="adventure">הרפתקה</option><option value="magic">קסום</option>
+   <option value="auto">אוטומטי: הילדים הם גיבורי הנושא</option><option value="none">בלי עלילה</option><option value="mystery">מתח ובלשות</option><option value="funny">מצחיק</option><option value="adventure">הרפתקה</option><option value="magic">קסום</option>
   </select>
-  <p class="help">עם עלילה, הפתקים הופכים לסיפור: פתק פתיחה שמכניס את כולם לעלילה, פרק קצר בכל פתק, וסוף לסיפור.</p>
+  <p class="help">עם עלילה, הפתקים הופכים לסיפור: עמוד פתיחה עם שבועת גיבורים שמכניס את כולם לעלילה, פרק בכל פתק (ובחלקם סצנה ארוכה יותר), וסוף לסיפור. "אוטומטי" בונה עלילה לפי הנושא שבחרתם, ובלי נושא אין עלילה.</p>
  </fieldset>
 
  <fieldset>
@@ -418,6 +425,8 @@ table.abc tr.n td{font-size:12px}
   <fieldset>
    <legend>הדפסה</legend>
    <label class="chk"><input type="checkbox" id="solutions" checked>דף פתרונות להורים</label>
+   <label class="chk"><input type="checkbox" id="nikud">טקסט מנוקד (לילדים שמתחילים לקרוא)</label>
+   <p class="help">הניקוד נעשה אוטומטית בעזרת הנקדן של דיקטה, ולכן צריך חיבור לאינטרנט. כתבי סתרים וחידות אותיות נשארים בלי ניקוד.</p>
   </fieldset>
  </details>
 
@@ -643,6 +652,62 @@ const STORIES={
   ch:['חלק מהכישוף נשבר! נצנוץ קטן נדלק באוויר.','השרביט רועד. אתם בדרך הנכונה.','המכשפה צוחקת מרחוק, אבל היא קצת מודאגת.','עוד לחש נפתר, והקסם נחלש.','ינשוף קסום לוחש לכם: המשיכו!','הענן מתחיל להתפזר...','רק עוד קצת, והכישוף ייעלם לגמרי.'],
   end:'שברתם את הכישוף! המטמון חזר, והמכשפה מבטיחה להתנהג יפה (עד הפעם הבאה).'}
 };
+/* hero narratives: the kids are the heroes (used when story is 'auto' and a theme is chosen) */
+const HERO={
+ pirates:{title:'הקללה של קפטן זקן-שחור',open:'אהוי, {מי}! הבוקר נשטף לחוף בקבוק עם מכתב: קפטן זקן-שחור גנב את אוצר הספינה והטיל עליו קללה. אם לא תמצאו אותו עד השקיעה, הספינה שלנו תהפוך לסירת גומי! הקפטן פיזר רמזים מוצפנים בכל פינה, ורק הצוות הכי אמיץ בים יצליח לפענח אותם.',oath:'אני מבטיח/ה לשמור על הצוות, לפענח כל רמז ולא לפחד מגלים',
+  ch:['מצאתם את העקבות הראשונות של הקפטן. הוא ממש היה כאן!','התוכי של הקפטן צורח: "לא תפתרו! לא תפתרו!" הוכיחו לו שהוא טועה.','הספינה מתנדנדת. תחזיקו חזק ותמשיכו לפענח!','מצאתם חצי מפה קרועה. החצי השני מחכה בפתק הבא.','הקפטן מתחיל לדאוג. הוא שמע שאתם הצוות הכי חכם בים.','סערה מתקרבת! פתרו מהר לפני שהגלים יגיעו.','הקפטן נוחר בתא שלו. עכשיו הזמן!'],
+  sc:['פתאום נשמע קול צרוד מאחורי התורן: "אף אחד לא ימצא את האוצר שלי!" זה הקפטן. הוא לא יודע שאתם כבר שני צעדים לפניו.','מתחת לקרש רופף מצאתם מפתח חלוד וחריטה ישנה: "רק מי שפותר בלי לוותר ימשיך הלאה". הקפטן כנראה לא הכיר אתכם.'],
+  end:'הקללה נשברה! קפטן זקן-שחור מודה בהפסד ומעניק לכם את התואר "קפטנים של כבוד".'},
+ space:{title:'מבצע הצלת החללית',open:'כאן מרכז הבקרה, {מי}! החללית "כוכבית 7" איבדה קשר, והמחשב שלה התפרק לפתקים מוצפנים שהתפזרו ברחבי הבסיס. רק צוות האסטרונאוטים הכי מיומן יצליח להרכיב אותו מחדש ולהחזיר את החללית הביתה. הספירה לאחור מתחילה.',oath:'אני מבטיח/ה לעבוד עם הצוות, לפענח כל שידור ולהחזיר את החללית הביתה',
+  ch:['קיבלנו אות חלש מהחללית. אתם בכיוון הנכון!','מטאור קטן חלף ליד הבסיס. לא נורא, ממשיכים.','חלק ראשון של המחשב תוקן. נשארו עוד כמה.','החייזרים מהכוכב השכן מנסים לבלבל אתכם. אל תיפלו בפח!','מרכז הבקרה מדווח: הדלק מספיק עוד לקצת זמן. מהר!','האות מהחללית מתחזק. אתם קרובים!','הטייס בחללית שומע אתכם ומנפנף לשלום.'],
+  sc:['הרמקול בבסיס מתעורר: "כאן החללית! אנחנו מסתובבים סביב הירח ולא מוצאים את הדרך. בבקשה, תמשיכו לפענח!"','חייזר קטן וירוק השאיר כאן פתק בשפה מוזרה. מסתבר שהוא בכלל רוצה לעזור, אבל רק למי שיפתור את החידה שלו.'],
+  end:'נחיתה מוצלחת! החללית חזרה הביתה בזכותכם, ומרכז הבקרה מעניק לכם עיטור אסטרונאוט מצטיין.'},
+ detectives:{title:'תיק 007: הכתר שנעלם',open:'בלשים, {מי}! הלילה נעלם מהבית חפץ יקר מאוד. החשוד המסתורי, "הצל", השאיר אחריו סדרת פתקים מוצפנים כי הוא בטוח שאף אחד לא יצליח לפענח אותם. המשטרה כבר ויתרה. עכשיו התיק עובר אליכם.',oath:'אני מבטיח/ה לבדוק כל רמז, לחשוב לפני שאני מנחש/ת, ולתפוס את "הצל"',
+  ch:['עקבות קטנות מובילות הלאה. "הצל" היה כאן לפני רגע!','מצאתם טביעת אצבע מוזרה. של מי היא?','עד ראייה לוחש: "ראיתי מישהו רץ לכיוון הזה".','"הצל" השאיר עוד הודעה. הוא בטוח שלא תפענחו אותה.','אתם מתקרבים, ו"הצל" מתחיל להילחץ!','עוד חתיכה בפאזל. התמונה מתחילה להתבהר.','רגע! הכתב הזה נראה מוכר...'],
+  sc:['בזכוכית המגדלת אתם רואים פירור קטן של עוגייה. "הצל" אוכל עוגיות בזמן העבודה! זה רמז חשוב, תרשמו אותו.','הטלפון בתחנה מצלצל. קול מוסווה אומר: "לעולם לא תמצאו אותי!" ומנתק. אבל בלשים טובים יודעים שמי שמתקשר, כבר מפחד.'],
+  end:'התיק נסגר! "הצל" נתפס, והכתר חזר למקומו. אתם הבלשים הכי טובים בעיר.'},
+ birthday:{title:'מבצע עוגת יום ההולדת',open:'חגיגה בסכנה, {מי}! מישהו החביא את הפתעת יום ההולדת, והשאיר רק פתקים מוצפנים. בלי ההפתעה אין מסיבה! רק מי שיפתור את כל החידות יחזיר את השמחה לחגיגה.',oath:'אני מבטיח/ה לפתור כל חידה, לעזור לחברים ולשמור על חיוך',
+  ch:['מצאתם קונפטי על הרצפה. ההפתעה עברה כאן!','בלון אחד התפוצץ מרוב התרגשות. ממשיכים!','מישהו זמזם "היום יום הולדת" מהחדר השני...','הנרות על העוגה מחכים. אל תתעכבו!','ריח של עוגה באוויר. אתם מתקרבים!','הכובעים המצחיקים כבר מוכנים. עוד קצת!','שומעים צחוקים מרחוק. המסיבה ממש קרובה.'],
+  sc:['ליד הפתק מצאתם כובע מסיבה קטן עם כתובת: "מי שמגיע עד הסוף מקבל את המשאלה הראשונה". כדאי להמשיך!','בלון כחול מרחף לאט ומצביע לכיוון הבא, כאילו הוא יודע את הדרך. אבל רק החידה תגלה לאן באמת.'],
+  end:'מצאתם את ההפתעה! המסיבה יכולה להתחיל. מזל טוב!'},
+ hanukkah:{title:'האור האבוד של החנוכייה',open:'חג שמח, {מי}! השמן של החנוכייה נעלם, ובלעדיו אי אפשר להדליק את הנר הבא. המכבים השאירו רמזים מוצפנים, ורק מי שאמיץ כמו יהודה המכבי ימצא את כד השמן.',oath:'אני מבטיח/ה להיות אמיץ/ה כמו המכבים ולהביא את האור בחזרה',
+  ch:['מצאתם טיפת שמן אחת. הכד עבר כאן!','סביבון מסתובב לבד ונעצר על האות נ. נס!','ריח של לביבות מגיע מהמטבח. ממשיכים בכוח!','עוד נר מחכה שתדליקו אותו. אל תוותרו!','המכבים היו גאים בכם. עוד קצת!','אור קטן מנצנץ מרחוק. אתם בכיוון!','הכד כמעט בידיים שלכם.'],
+  sc:['סופגנייה עם הרבה אבקת סוכר השאירה עקבות לבנים לכיוון הבא. מישהו כאן אכל בזמן שהחביא את הכד!','סביבון ישן לוחש: "נס גדול היה פה, ונס גדול עוד יקרה, אם רק תמשיכו לפתור".'],
+  end:'מצאתם את כד השמן! החנוכייה דולקת שוב, ונס גדול היה פה.'},
+ dinos:{title:'הביצה של הטירנוזאורוס',open:'חוקרי דינוזאורים, {מי}! ביצת טירנוזאורוס נדירה נעלמה מהמוזיאון, ואמא טירנוזאורוס כועסת מאוד. אם לא תמצאו את הביצה לפני שהיא בוקעת, דינוזאור קטן יתחיל להתרוצץ בבית! הרמזים מחכים לכם.',oath:'אני מבטיח/ה לחפש בכל פינה, לא לפחד משאגות, ולהחזיר את הביצה לאמא שלה',
+  ch:['עקבות ענקיות על הרצפה. היא עברה כאן!','שאגה מרחוק! אמא טירנוזאורוס מחכה.','מצאתם קליפה קטנה. הביצה כבר מתחילה להיסדק!','פטרודקטיל חג מעליכם ומסמן לכיוון הבא.','ברונטוזאור ענק חוסם את הדרך. פתרו מהר!','אתם שומעים "טוק טוק" מתוך הביצה...','הביצה ממש קרובה, והיא חמימה!'],
+  sc:['מאחורי עלה ענק מצאתם עצם ועליה חריטה: "מי שמבין חידות, מבין גם דינוזאורים". נראה שמישהו השאיר לכם עצה.','האדמה רועדת קלות. זה רק סטגוזאורוס שמחפש חטיף. הוא מסתכל עליכם, מהנהן, ונותן לכם לעבור.'],
+  end:'מצאתם את הביצה! אמא טירנוזאורוס כל כך שמחה, שהיא נותנת לכם את האוצר שלה.'},
+ heroes:{title:'העיר צריכה אתכם',open:'גיבורי על, {מי}! הנבל "ד"ר בלגן" השתלט על העיר והחביא את מקור הכוח שלה. הוא השאיר אחריו חידות מוצפנות, כי הוא בטוח שאף אחד לא חכם מספיק. אבל הוא עוד לא פגש אתכם. הגיע הזמן להפעיל את כוחות העל!',oath:'אני מבטיח/ה להשתמש בכוחות שלי רק לטובה ולהציל את העיר',
+  ch:['ד"ר בלגן השאיר כאן בלגן ענק. אבל גם רמז!','האזעקה בעיר מצלצלת. אין זמן לבזבז!','גיבור על אמיתי לא מוותר. ממשיכים!','ד"ר בלגן צוחק מרחוק: "לא תצליחו!" אתם כבר יודעים שתצליחו.','אחד הרובוטים של ד"ר בלגן התקלקל. הדרך פנויה!','העיר מריעה לכם. עוד קצת!','מקור הכוח מנצנץ קרוב מאוד.'],
+  sc:['רובוט קטן של ד"ר בלגן מסתובב כאן ומצפצף. כשאתם מתקרבים הוא נבהל ובורח, ומשאיר אחריו את הפתק הבא.','על הקיר מרוסס בגדול: "אין לכם סיכוי!" ומתחת, בכתב קטן: "חוץ אם תפתרו את החידה". אופס, ד"ר בלגן.'],
+  end:'הצלתם את העיר! ד"ר בלגן מבקש סליחה ומבטיח לסדר את החדר שלו.'},
+ fairy:{title:'הכישוף על הממלכה',open:'אבירים ונסיכות, {מי}! מכשפה זועפת הטילה כישוף על הממלכה: כל הצבעים נעלמו, והמלך והמלכה נרדמו. היא החביאה את המפתח לשבירת הכישוף, ופיזרה חידות קסומות בכל הטירה. רק אבירים אמיצים ונסיכות חכמות יצליחו למצוא אותו.',oath:'אני, אביר/ת הממלכה, מבטיח/ה להיות אמיץ/ה, לעזור לחלשים ולשבור את הכישוף',
+  ch:['השער הראשון של הטירה נפתח. הכישוף מתחיל להיחלש!','דרקון ישן ליד המדרגות. דברו בשקט!','פרח אחד חזר להיות צבעוני. אתם מצליחים!','המכשפה שולחת עורבים לבלבל אתכם. אל תקשיבו להם!','מגדל הטירה כבר נראה באופק.','המלכה זזה מעט בשינה. היא מרגישה שאתם קרובים.','עוד חידה אחת, והכישוף מתחיל להישבר.'],
+  sc:['ליד הבאר יושבת צפרדע עם כתר קטן. "פעם הייתי נסיך", היא אומרת, "ורק מי שפותר את כל החידות יכול להציל גם אותי".','המכשפה מופיעה בענן של עשן סגול וצועקת: "הדרקון ישן רק עוד עשר דקות!" ונעלמת. מהר, לפני שהוא מתעורר!'],
+  end:'הכישוף נשבר! הצבעים חזרו, המלך והמלכה התעוררו, ואתם הוכתרתם לגיבורי הממלכה.'},
+ ocean:{title:'הפנינה של מלך הים',open:'צוללים, {מי}! הפנינה הקסומה של מלך הים נעלמה, ובלעדיה הים מתחיל להתייבש. תמנון ערמומי החביא אותה, ופיזר הודעות בדיו שחורה על כל קרקעית הים. לבשו מסכה, קחו נשימה עמוקה, וצללו!',oath:'אני מבטיח/ה לשמור על הים ועל יצוריו, ולהחזיר את הפנינה למלך',
+  ch:['להקת דגים צבעוניים מסמנת לכם את הדרך.','מצאתם צדף ריק. הפנינה הייתה כאן!','כריש מנומנם שוחה ליד. בשקט בשקט...','התמנון השאיר כתם דיו. אבל אתם יודעים לקרוא גם דרכו!','צב ים זקן מהנהן: "אתם בכיוון".','הבועות מתרבות. הפנינה קרובה!','מלך הים שולח לכם ברכה מהארמון.'],
+  sc:['סוסון ים קטן נצמד אליכם ולוחש: "התמנון החביא את הרמז הבא בדיוק במקום שאף אחד לא יחשוב עליו. אבל אתם תחשבו".','דולפין קופץ מעל הגלים וצוחק. בפה שלו יש בקבוק, ובתוכו הפתק הבא. הוא נותן לכם אותו רק אחרי שתפתרו.'],
+  end:'מצאתם את הפנינה! הים התמלא שוב, ומלך הים מזמין אתכם לחגיגה בארמון התת-ימי.'},
+ football:{title:'הגביע שנעלם לפני הגמר',open:'שחקנים, {מי}! שעה לפני הגמר הגדול, גביע האליפות נעלם מחדר ההלבשה. השופט מצא רק פתקים מוצפנים. בלי גביע אין משחק! המאמן סומך רק עליכם: פתרו את כל המשימות, מסירה אחרי מסירה, עד שער הניצחון.',oath:'אני מבטיח/ה לשחק הוגן, למסור לחברים ולא לוותר עד השריקה',
+  ch:['מסירה ראשונה מדויקת. ממשיכים בהתקפה!','הקהל שר את השם שלכם. אל תאכזבו!','השופט מסתכל על השעון. מהר!','הגנה חזקה של הקבוצה היריבה. תחשבו על מהלך חכם.','בעיטה מהקורה! כמעט. נסו שוב בפתק הבא.','המאמן מחייך מהקווים. אתם בכושר שיא!','דקה אחרונה למשחק. הכול בידיים שלכם.'],
+  sc:['בחדר ההלבשה מצאתם נעל אחת עם פתק בפנים: "מי שרוצה את הגביע צריך להיות חכם, לא רק מהיר". כדאי לחשוב טוב על החידה הבאה.','הקמע של הקבוצה, ציפור צהובה וגדולה, מנופף לכם מהיציע ומצביע. זה רמז, או שהוא סתם שמח לראות אתכם?'],
+  end:'גול! מצאתם את הגביע, הגמר יכול להתחיל, ואתם מלכי השערים.'},
+ magic:{title:'הלחש שהתפזר',open:'קוסמים צעירים, {מי}! הקוסם הגדול התעטש באמצע לחש, והמילים התפזרו בכל הבית. בלי הלחש השלם, השרביטים הפסיקו לעבוד והארנבות לא יוצאות מהכובע! אספו את המילים, פתק אחרי פתק, ותחזירו את הקסם.',oath:'אני מבטיח/ה להשתמש בקסם רק לטובה ולאסוף את כל מילות הלחש',
+  ch:['ניצוץ קטן יוצא מהשרביט. הקסם חוזר לאט!','ינשוף לבן מביא לכם הודעה מוצפנת.','ספר הלחשים נפתח מעצמו בעמוד הנכון.','ארנב קופץ מהכובע לרגע ומיד חוזר. עוד קצת!','השיקוי בקדרה משנה צבע. אתם מצליחים!','הכוכבים בתקרה מסתדרים לצורה של חץ.','הקוסם הגדול מחייך. הלחש כמעט שלם!'],
+  sc:['גליל קלף מתגלגל לרגליכם ונפתח: "מילה אחת מהלחש מסתתרת כאן. רק קוסם אמיתי יפענח אותה". אתם קוסמים אמיתיים, נכון?','חתול שחור עם כובע קוסמים קטן יושב ליד הפתק ומגרגר. כל פעם שאתם פותרים חידה, הכובע שלו נוצץ.'],
+  end:'הלחש שלם! השרביטים חזרו לעבוד, וקיבלתם את תעודת הקוסם המוסמך.'},
+ jungle:{title:'הסוד של האריה',open:'סיירים, {מי}! מלך הג\'ונגל איבד את הכתר, וכל החיות התחילו להתווכח מי יהיה המלך החדש. רק מי שימצא את הכתר יחזיר את השקט לג\'ונגל. הקוף השובב החביא רמזים בין העצים. קחו משקפת ויוצאים לדרך!',oath:'אני מבטיח/ה לכבד את כל החיות, ללכת בשבילים ולהחזיר את הכתר לאריה',
+  ch:['עקבות של קוף שובב. הוא עבר כאן!','תוכי צבעוני חוזר על המילה: "קרוב! קרוב!"','נחש ענקי ישן על הענף. עוברים בשקט...','הפיל נותן לכם טרמפ על הגב. קדימה!','מפל מים חוסם את הדרך. רק החידה תגלה איך עוברים.','האריה שואג מרחוק. הוא מחכה לכם.','הכתר מנצנץ בין העלים!'],
+  sc:['הקוף השובב תלוי הפוך מענף וצוחק: "מצאתם רק חלק מהרמזים שלי! את השאר לא תמצאו לעולם!" ואז מפיל בטעות את הפתק הבא.','נמר מנומנם מרים ראש ואומר: "גם אני ניסיתי למצוא את הכתר. החידות קשות מדי בשבילי, אבל אולי לא בשבילכם".'],
+  end:'מצאתם את הכתר! האריה חזר למלוך, וכל חיות הג\'ונגל חוגגות לכבודכם.'},
+ other:{title:'המשימה הגדולה',open:'{מי}, הגיע הזמן! משהו חשוב נעלם, ורק אתם יכולים להחזיר אותו. מישהו פיזר בבית סדרת פתקים מוצפנים, כל אחד מוביל לבא אחריו. רק צוות חכם ואמיץ יגיע עד הסוף.',oath:'אני מבטיח/ה לפתור כל חידה, לעזור לצוות ולא לוותר עד הסוף',
+  ch:['הרמז הראשון פוענח. המסע התחיל!','אתם בכיוון הנכון. ממשיכים!','משהו מוזר קורה. כדאי למהר.','עוד חתיכה בפאזל נמצאה.','אתם מתקרבים, ומישהו מתחיל לדאוג.','כמעט שם! עוד קצת.','הסוף נראה באופק.'],
+  sc:['ליד הפתק מצאתם סימן מסתורי שמישהו צייר בחיפזון. נראה שהוא לא ציפה שתגיעו כל כך מהר.','קול חלש מרחוק קורא: "תמשיכו! אתם היחידים שיכולים!" מי זה היה? אולי תגלו בסוף.'],
+  end:'הצלחתם! המשימה הושלמה, ואתם גיבורי היום.'}
+};
+
 const LONGT=['כל הכבוד, {מי}! פענחתם הודעה סודית וארוכה. הפתק הבא מחכה לכם כאן: {מקום}. רוצו לשם!','הודעה סודית ביותר: המטמון כבר קרוב. כדי להמשיך במשימה חפשו כאן: {מקום}. בהצלחה!','רק {מי} חכמים מגיעים עד לכאן. המקום הבא שלכם הוא: {מקום}. אל תגלו לאף אחד!'];
 function pLong(place,lv,r,who,custom){
  let msg=(custom&&custom.trim())?custom.trim():pick(r,LONGT);
@@ -707,8 +772,8 @@ function pTrivia(p,lv,r){
  const rows=items.map((it,j)=>`<li><div>${esc(it.q)}</div><div class="trow">${it.al.map((x,k)=>`<span class="tb${k===it.idx?' hi':''}"></span>`).join('')}</div></li>`).join('');
  return {html:`<p>ענו על כל שאלה, אות אחת בכל ריבוע. האותיות ב<b>ריבועים המודגשים</b> יגלו לאן ללכת:</p><ol class="triv">${rows}</ol>${kwBoxes(p)}`,extra:items.map(i=>i.a).join(', ')};
 }
-function pMaze(p,lv){
- return {html:`<p>${lv===0?'עזרו לי להגיע לסוף המבוך! בסוף מחכה המקום של הפתק הבא.':'עברו את המבוך עם העיפרון. בסוף תגלו לאן ללכת!'}</p><div class="maze-wrap"><div class="st"><span class="emo">🙂</span>התחלה</div><canvas data-maze="${lv}" width="760" height="760" style="width:290px;height:290px"></canvas><div class="en"><span class="emo">${p.emo||'⭐'}</span>${esc(p.text)}</div></div>`,maze:true};
+function pMaze(p,lv,r){
+ return {html:`<p>${lv===0?'עזרו לי להגיע לסוף המבוך! בסוף מחכה המקום של הפתק הבא.':'עברו את המבוך עם העיפרון. בסוף תגלו לאן ללכת!'}</p><div class="maze-wrap"><div class="st"><span class="emo">🙂</span>התחלה</div><canvas data-maze="${lv}" data-ms="${r?Math.floor(r()*1e9):0}" width="760" height="760" style="width:290px;height:290px"></canvas><div class="en"><span class="emo">${p.emo||'⭐'}</span>${esc(p.text)}</div></div>`,maze:true};
 }
 
 function pPicture(p){
@@ -752,9 +817,11 @@ function plan(st,r){
   let cands=allowed.filter(t=>TYPES[t].lv.includes(lv)&&fits(t,p,lv,{claude:st.claudeOn}));
   if(!cands.length)cands=[lv<=1?'maze':'mirror'];
   let best=null,bs=1e9;const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
-  for(const t of cands){const s=(count[t]||0)*10+(t===prev?100:0)+(t==='rhyme'?6:0)+rn()*6;if(s<bs){bs=s;best=t}}
+  const sk=(st.swaps||{})[i+'|'+p.text]||0;
+  const sc=cands.map(t=>[t,(count[t]||0)*10+(t===prev?100:0)+(t==='rhyme'?6:0)+rn()*6]).sort((a,b)=>a[1]-b[1]);
+  best=sc[0][0];
   count[best]=(count[best]||0)+1;prev=best;
-  notes.push({p,kid,lv,type:best});
+  notes.push({p,kid,lv,type:sc[sk%sc.length][0],sk});
  });
  if(st.longc&&st.longc!=='none'){
   let el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);
@@ -773,13 +840,14 @@ function noteHtml(n,i,total,st,th,body,title){
  const label=i===0?'משימה ראשונה':(i===total-1&&n.final?'משימה אחרונה':`משימה ${i+1}`);
  const forWho=n.kidLabel?`<div class="for">${esc(n.kidLabel)}</div>`:'';
  const pal=st.ink==='bw'?null:(st.ink==='theme'&&TPAL[st.theme]?TPAL[st.theme]:RAINBOW);const c=pal?pal[i%pal.length]:null;
- return `<div class="note${c?'':' bw'}"${c?` style="--c:${c};--t:${tint(c)}"`:''}><div class="frame"><div class="head"><div><h2>${th.deco} ${label}: ${esc(title)}</h2>${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
+ const sw=n.p&&!n.final?`<button type="button" class="swap" data-swap="${i}" data-html2canvas-ignore title="חידה אחרת למקום הזה">🔄 החלף חידה</button>`:'';
+ return `<div class="note${c?'':' bw'}"${n.type?` data-t="${n.type}"`:''}${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2>${th.deco} ${label}: ${esc(title)}</h2>${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
 }
 
 async function build(st,seed){
  const r=rngFrom(seed);
  const th=themeOf(st);
- const story=STORIES[st.story]||null;
+ const story=st.story==='auto'?(st.theme!=='none'?(HERO[st.theme]||HERO.other):null):(STORIES[st.story]||null);
  const {places,kids,notes}=plan(st,r);
  if(!places.length)throw new Error('צריך לכתוב לפחות מקום אחד.');
  const names=!st.useNames?'':(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):st.names.trim());
@@ -805,7 +873,7 @@ async function build(st,seed){
  const out=[];
  notes.forEach((n,i)=>{
   if(n.kid)n.kidLabel=st.useNames&&n.kid.name?`בשביל ${n.kid.name} (גיל ${n.kid.age})`:`לגיל ${n.kid.age}`;
-  let res;const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type));
+  let res;const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
   switch(n.type){
    case 'symbol':res=pSymbol(n.p.text,n.lv,r);break;
    case 'mirror':res=pMirror(n.p.text,n.lv);break;
@@ -816,12 +884,12 @@ async function build(st,seed){
    case 'riddles':res=pRiddles(n.p,n.lv,r);break;
    case 'trivia':res=pTrivia(n.p,n.lv,r);break;
    case 'acrostic':res=pAcrostic(n.p,r);break;
-   case 'maze':res=pMaze(n.p,n.lv);break;
+   case 'maze':res=pMaze(n.p,n.lv,r);break;
    case 'picture':res=pPicture(n.p);break;
    case 'rhyme':res=pRhyme(n.p,n.riddle);break;
   }
   let body=res.html;
-  if(story)body=`<p class="chap">פרק ${i+1}: ${esc(story.ch[i%story.ch.length])}</p>`+body;
+  if(story){const sc=story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';body=(sc?`<p class="chap scene"><b>פרק ${i+1}:</b> ${esc(sc)}</p>`:`<p class="chap">פרק ${i+1}: ${esc(story.ch[i%story.ch.length])}</p>`)+body}
   else if(i===0)body=`<p class="intro">${names?'<b>לכבוד '+esc(names)+':</b> ':''}${esc(th.intro)}</p>`+body;
   if(n.lv===0)body+=`<div class="adult">מבוגר יכול להקריא ולעזור</div>`;
   n.res=res;
@@ -849,7 +917,7 @@ async function build(st,seed){
 
  // pages
  let html='';
- if(story){const pn={kidLabel:kids.length?'לכל המשפחה ביחד':''};const pb=`<div class="story">${names?`<p class="intro"><b>לכבוד ${esc(names)}:</b></p>`:''}<h3>${esc(story.title)}</h3><p>${esc(story.open.replace('{מי}',th.who))}</p><p><b>קחו את פתק 1 ותתחילו לפתור!</b></p></div>`;
+ if(story){const pn={kidLabel:kids.length?'לכל המשפחה ביחד':''};const pb=`<div class="story">${names?`<p class="intro"><b>לכבוד ${esc(names)}:</b></p>`:''}<h3>${esc(story.title)}</h3><p>${esc(story.open.replace('{מי}',th.who))}</p>${story.oath?`<div class="oath"><p><b>שבועת הגיבורים</b> (קוראים בקול ביחד):</p><p>"${esc(story.oath)}"</p><div class="sig">חתימות:<span></span><span></span><span></span></div></div>`:''}<p><b>קחו את פתק 1 ותתחילו לפתור!</b></p></div>`;
   out.unshift({html:`<div class="note${st.ink==='bw'?' bw':''}"><div class="frame"><div class="head"><div><h2>${th.deco} פתיחה: הסיפור מתחיל</h2>${pn.kidLabel?`<div class="for">${pn.kidLabel}</div>`:''}</div><div class="num">0</div></div><div class="body">${pb}</div></div></div>`,n:pn})}
  for(let i=0;i<out.length;i+=2)html+=`<div class="page">${out[i].html}${out[i+1]?out[i+1].html:''}</div>`;
 
@@ -943,17 +1011,19 @@ function fit(root){
 }
 function paint(root,seed){
  root.querySelectorAll('canvas[data-mirror]').forEach(drawMirror);
- root.querySelectorAll('canvas[data-maze]').forEach((cv,i)=>drawMaze(cv,seed+i*97));
+ root.querySelectorAll('canvas[data-maze]').forEach((cv,i)=>drawMaze(cv,+cv.dataset.ms||seed+i*97));
  fit(root);
 }
 
 /* ---------- state & UI ---------- */
 const $=id=>document.getElementById(id);
 const KEY='matmon-app-v1';
-const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nמתחת ל[כרית] במיטה\nבארגז הצעצועים',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'none',themeOther:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,ink:'bw',seed:1234};
+const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nמתחת ל[כרית] במיטה\nבארגז הצעצועים',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'auto',swaps:{},themeOther:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,nikud:false,ink:'bw',seed:1234};
 let st;
 try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st=Object.assign({},DEF)}
 if(st.grade&&!localStorage.getItem(KEY+'-m2')){st.age=String(Math.min(12,Math.max(4,Math.floor(+st.grade))));delete st.grade;st.useNames=false;try{localStorage.setItem(KEY+'-m2','1')}catch(e){}}
+if(!localStorage.getItem(KEY+'-m3')){if(st.story==='none')st.story='auto';try{localStorage.setItem(KEY+'-m3','1')}catch(e){}}
+if(!st.swaps)st.swaps={};
 const typesBox=$('types');
 typesBox.innerHTML=Object.entries(TYPES).filter(([k,t])=>!t.claude&&!t.special).map(([k,t])=>`<label><input type="checkbox" id="t-${k}" data-t="${k}">${t.name}</label>`).join('');
 
@@ -971,7 +1041,7 @@ function toForm(){
  $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $(st.fin==='place'?'finPlace':'finPw').checked=true;
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
- $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('useClaude').checked=st.useClaude;
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikud').checked=!!st.nikud;$('useClaude').checked=st.useClaude;
  document.querySelectorAll('[data-t]').forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
@@ -992,7 +1062,7 @@ function fromForm(){
  st.fin=$('finPlace').checked?'place':'pw';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
- st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.useClaude=$('useClaude').checked;
+ st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikud=$('nikud').checked;st.useClaude=$('useClaude').checked;
  document.querySelectorAll('[data-t]').forEach(c=>st.types[c.dataset.t]=c.checked);
  document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(k)k[inp.dataset.f]=inp.dataset.f==='age'?(inp.value?+inp.value:''):inp.value});
  save();sync();
@@ -1009,6 +1079,23 @@ $('placeList').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.data
 $('placeList').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(!t.includes('\n')||!e.target.dataset.p)return;e.preventDefault();fromForm();const i=+e.target.dataset.p,a=placesArr(),ls=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);a.splice(i,a[i].trim()?0:1,...ls);st.places=a.join('\n');save();drawPlaces(i+ls.length-1)});
 $('addKid').addEventListener('click',()=>{st.kids.push({name:'',age:''});drawKids();save();$('kids').lastElementChild.querySelector('input').focus()});
 
+const NK=new Map();
+async function nikud(root){
+ const nodes=[];const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ while(w.nextNode()){const t=w.currentNode,el=t.parentElement;if(!/[א-ת]{2}/.test(t.nodeValue)||/[\u05B0-\u05C7]/.test(t.nodeValue))continue;
+  if(el.closest('.sol,.swap,.lwrap,.trow,.boxes,table,.num,[data-t=impostor],[data-t=shift]'))continue;nodes.push(t)}
+ const todo=[...new Set(nodes.map(t=>t.nodeValue))].filter(x=>!NK.has(x));
+ const batches=[];let cur=[],len=0;
+ todo.forEach(x=>{if(len+x.length>2500&&cur.length){batches.push(cur);cur=[];len=0}cur.push(x);len+=x.length+1});if(cur.length)batches.push(cur);
+ await Promise.all(batches.map(async b=>{
+  const r=await fetch('https://nakdan-2-0.loadbalancer.dicta.org.il/api',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({task:'nakdan',data:b.map(x=>x.replace(/\n/g,' ')).join('\n'),genre:'modern',addmorph:false,keepqq:false,nodageshdefmem:false,patachma:false,keepmetagim:true})});
+  if(!r.ok)throw new Error('nakdan '+r.status);
+  const out=(await r.json()).map(t=>t.sep?t.word:((t.options&&t.options[0])||t.word).replace(/\|/g,'')).join('').split('\n');
+  if(out.length!==b.length)throw new Error('nakdan mismatch');
+  b.forEach((x,i)=>NK.set(x,(x.match(/^\s*/)[0])+out[i].trim()+(x.match(/\s*$/)[0])));
+ }));
+ nodes.forEach(t=>{const v=NK.get(t.nodeValue);if(v)t.nodeValue=v});
+}
 function say(t,err){const m=$('msg');m.textContent=t||'';m.className=err?'err':''}
 const pagesEl=$('pages');
 function zoomFit(){const w=$('viewer').clientWidth-32;pagesEl.style.setProperty('--z',Math.min(1,w/794).toFixed(3))}
@@ -1024,6 +1111,7 @@ async function generate(){
   if(st.claudeOn)say('Claude כותב חידות מחורזות...');
   const res=await build(st,st.seed);
   pagesEl.innerHTML=res.html;
+  if(st.nikud){try{await nikud(pagesEl)}catch(e){say('לא הצלחתי לנקד את הטקסט (צריך חיבור לאינטרנט). הפתקים מוצגים בלי ניקוד.',true)}}
   try{await document.fonts?.load('700 40px Rubik')}catch(e){}
   await document.fonts?.ready;
   paint(pagesEl,st.seed);zoomFit();
@@ -1035,7 +1123,8 @@ async function generate(){
  }catch(e){say(e.message||'משהו השתבש.',true)}
 }
 form.addEventListener('submit',e=>{e.preventDefault();generate()});
-$('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);save();generate()});
+$('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);st.swaps={};save();generate()});
+pagesEl.addEventListener('click',async e=>{const b=e.target.closest('[data-swap]');if(!b)return;const i=+b.dataset.swap;const pl=st.places.split('\n').map(x=>x.trim()).filter(Boolean)[i];if(pl==null)return;const k=i+'|'+parsePlace(pl).text;st.swaps[k]=(st.swaps[k]||0)+1;save();const y=b.closest('.note').getBoundingClientRect().top;await generate();const nb=pagesEl.querySelector(`[data-swap="${i}"]`);if(nb){const ny=nb.closest('.note').getBoundingClientRect().top;window.scrollBy(0,ny-y);nb.focus({preventScroll:true})}});
 $('print').addEventListener('click',()=>{try{window.print()}catch(e){say('ההדפסה לא זמינה בתצוגה הזו. נסו "הורדת PDF".',true)}});
 
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('טעינה נכשלה'));document.head.appendChild(s)})}
