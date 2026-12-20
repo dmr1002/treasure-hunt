@@ -71,6 +71,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outli
 .lw .sy{font-size:1.25em;letter-spacing:2px;color:var(--c);font-family:"DejaVu Sans","Segoe UI Symbol",Rubik,sans-serif;white-space:nowrap}
 .lw .wl{border-bottom:2px solid #000;height:1.5em;align-self:stretch;min-width:1.2em}
 #themeOther{margin-top:6px}
+.chap{font-style:italic;border-inline-start:3px solid var(--c);padding:2px 10px;margin:0 0 8px;font-size:.88em}
+.story{font-size:1.12em;line-height:1.65}
+.story h3{margin:4px 0 10px;font-size:1.3em;text-align:center}
 .kid .kn{color:var(--soft);font-size:14px}
 .plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:pl}
 .plist li{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:6px;align-items:center;counter-increment:pl}
@@ -238,6 +241,11 @@ table.abc tr.n td{font-size:12px}
    <option value="none">בלי נושא</option><option value="pirates">פיראטים ואוצר</option><option value="space">חלל</option><option value="detectives">בלשים</option><option value="birthday">יום הולדת</option><option value="hanukkah">חנוכה</option><option value="dinos">דינוזאורים</option><option value="heroes">גיבורי על</option><option value="fairy">נסיכות ואבירים</option><option value="ocean">מתחת לים</option><option value="football">כדורגל</option><option value="magic">קוסמים</option><option value="jungle">ג'ונגל</option><option value="other">אחר (נושא משלכם)</option>
   </select>
   <input type="text" id="themeOther" placeholder="כתבו את הנושא, למשל: חדי קרן" hidden>
+  <label class="lbl" for="story" style="margin:10px 0 0;font-weight:500">עלילה (לא חובה)</label>
+  <select id="story">
+   <option value="none">בלי עלילה</option><option value="mystery">מתח ובלשות</option><option value="funny">מצחיק</option><option value="adventure">הרפתקה</option><option value="magic">קסום</option>
+  </select>
+  <p class="help">עם עלילה, הפתקים הופכים לסיפור: פתק פתיחה שמכניס את כולם לעלילה, פרק קצר בכל פתק, וסוף לסיפור.</p>
  </fieldset>
 
  <fieldset>
@@ -500,6 +508,20 @@ function pImpostor(text,lv,r){
  return {html:`<p>האות <b>${imp}</b> התגנבה להודעה ומבלבלת את כולם!<br>מחקו כל <b>${imp}</b> ותגלו לאן ללכת:</p><div class="scramble">${ws.map(w=>`<span>${esc(w)}</span>`).join(' ')}</div><div class="boxes">${boxesFor(text)}</div>`,extra:`מוחקים כל ${imp}`};
 }
 
+const STORIES={
+ mystery:{name:'מתח ובלשות',title:'התעלומה של המטמון הנעלם',open:'הלילה קרה משהו מוזר בבית: המטמון המשפחתי נעלם! מישהו השאיר אחריו סדרת פתקים מוצפנים. רק {מי} אמיצים וחכמים יוכלו לעקוב אחרי הרמזים, צעד אחרי צעד, ולגלות לאן הוא נעלם. מוכנים? התעלומה מתחילה עכשיו.',
+  ch:['עקבות קטנות מובילות הלאה. מישהו היה כאן לפני רגע!','מצאתם טביעת אצבע מוזרה... של מי היא?','מישהו שמע רעש מוזר. הרמז הבא קרוב!','החשוד השאיר עוד הודעה. הוא בטוח שלא תפענחו אותה.','אתם מתקרבים, והחשוד מתחיל להילחץ!','עוד חתיכה בפאזל. התמונה מתחילה להתבהר.','רגע! הכתב הזה נראה מוכר...'],
+  end:'פתרתם את התעלומה! התברר שהמטמון לא נגנב בכלל. הוא פשוט חיכה לבלשים הכי טובים בבית.'},
+ funny:{name:'מצחיק',title:'החתול שהחביא את המטמון',open:'חדשות מרעישות: חתול משועמם במיוחד החליט להחביא את המטמון! הוא פיזר פתקים בכל הבית, וכתב אותם בכתב הכי מבולגן בעולם. התפקיד שלכם, {מי}: למצוא את המטמון לפני שהחתול יאכל אותו בטעות.',
+  ch:['החתול השאיר כאן שערה אחת וגרב מסריחה. איכס! אבל גם פתק.','החתול ניסה לאכול את הפתק הזה. כנראה היה לו טעים.','שמעתם "מיאו" מהחדר השני? גם אנחנו לא.','החתול נרדם באמצע הכתיבה ונחר חזק מאוד.','החתול גילה שהוא לא יודע לקרוא. אבל אתם כן!','מישהו רקד פה ריקוד מוזר. כנראה החתול.','החתול מבקש להודיע שהוא כבר מתחרט על כל העניין.'],
+  end:'מצאתם! החתול מודה שהפסיד, ומבקש בתמורה רק ליטוף אחד.'},
+ adventure:{name:'הרפתקה',title:'המסע אל האוצר האגדי',open:'לפני מאות שנים הסתיר כאן מגלה ארצות אמיץ אוצר אגדי. הוא השאיר מפה קרועה וסדרת חידות, כדי שרק מי שראוי לכך ימצא אותו. היום הגיע תורכם, {מי}, לצאת למסע.',
+  ch:['המסע מתחיל. הדרך ארוכה, אבל אתם אמיצים.','חציתם נהר דמיוני בלי להירטב. כל הכבוד!','מצאתם עוד חתיכה מהמפה הקרועה.','השביל מתפצל, ורק החידה תגלה לאן לפנות.','רוח חזקה נושבת, אבל אתם ממשיכים.','הנה סימן עתיק על הקיר. המגלה עבר כאן!','אתם שומעים הד מרחוק. האוצר קרוב.'],
+  end:'הגעתם לסוף המסע! המגלה האמיץ היה גאה בכם.'},
+ magic:{name:'קסום',title:'הכישוף על הבית',open:'מכשפה שובבה הטילה כישוף על הבית, והמטמון נעלם בענן של נצנצים! את הכישוף אפשר לשבור רק אם פותרים את כל החידות הקסומות, אחת אחרי השנייה. {מי}, אתם התקווה האחרונה.',
+  ch:['חלק מהכישוף נשבר! נצנוץ קטן נדלק באוויר.','השרביט רועד. אתם בדרך הנכונה.','המכשפה צוחקת מרחוק, אבל היא קצת מודאגת.','עוד לחש נפתר, והקסם נחלש.','ינשוף קסום לוחש לכם: המשיכו!','הענן מתחיל להתפזר...','רק עוד קצת, והכישוף ייעלם לגמרי.'],
+  end:'שברתם את הכישוף! המטמון חזר, והמכשפה מבטיחה להתנהג יפה (עד הפעם הבאה).'}
+};
 const LONGT=['כל הכבוד, {מי}! פענחתם הודעה סודית וארוכה. הפתק הבא מחכה לכם כאן: {מקום}. רוצו לשם!','הודעה סודית ביותר: המטמון כבר קרוב. כדי להמשיך במשימה חפשו כאן: {מקום}. בהצלחה!','רק {מי} חכמים מגיעים עד לכאן. המקום הבא שלכם הוא: {מקום}. אל תגלו לאף אחד!'];
 function pLong(place,lv,r,who,custom){
  let msg=(custom&&custom.trim())?custom.trim():pick(r,LONGT);
@@ -636,6 +658,7 @@ function noteHtml(n,i,total,st,th,body,title){
 async function build(st,seed){
  const r=rngFrom(seed);
  const th=themeOf(st);
+ const story=STORIES[st.story]||null;
  const {places,kids,notes}=plan(st,r);
  if(!places.length)throw new Error('צריך לכתוב לפחות מקום אחד.');
  const names=!st.useNames?'':(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):st.names.trim());
@@ -677,7 +700,8 @@ async function build(st,seed){
    case 'rhyme':res=pRhyme(n.p,n.riddle);break;
   }
   let body=res.html;
-  if(i===0)body=`<p class="intro">${names?'<b>לכבוד '+esc(names)+':</b> ':''}${esc(th.intro)}</p>`+body;
+  if(story)body=`<p class="chap">פרק ${i+1}: ${esc(story.ch[i%story.ch.length])}</p>`+body;
+  else if(i===0)body=`<p class="intro">${names?'<b>לכבוד '+esc(names)+':</b> ':''}${esc(th.intro)}</p>`+body;
   if(n.lv===0)body+=`<div class="adult">מבוגר יכול להקריא ולעזור</div>`;
   n.res=res;
   out.push({html:noteHtml(n,i,notes.length+1,st,th,body,TYPES[n.type].name.replace(' (Claude)','')),n});
@@ -689,14 +713,14 @@ async function build(st,seed){
  const flv=lvOf(maxAge+(+st.diff||0));
  let fin;
  if(st.fin==='place'){
-  fin={html:`<div class="pic"><p class="big" style="font-size:1.5em">${esc(th.end)}</p><p>המטמון מחכה לכם בדיוק כאן, במקום הזה! חפשו טוב...</p><div class="emo" style="font-size:110px">🎁</div></div>`,sol:'המטמון עצמו מוחבא כאן'};
+  fin={html:`<div class="pic"><p class="big" style="font-size:1.5em">${esc(story?story.end:th.end)}</p><p>המטמון מחכה לכם בדיוק כאן, במקום הזה! חפשו טוב...</p><div class="emo" style="font-size:110px">🎁</div></div>`,sol:'המטמון עצמו מוחבא כאן'};
  }else{
   const pw=(st.password.trim()||th.pw);
   const to=st.toWhom.trim()||'לאבא או לאמא';
   const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
   const r=rngFrom(hs(st.seed+'fin'+pw+flv));
   const puzzle=useMath?pMath(pw,Math.min(flv,2),r):pSymbol(pw,Math.max(1,Math.min(flv,2)),r);
-  fin={html:`<p class="intro">${esc(th.end)}</p><p style="margin:0">כדי לקבל את המטמון, פענחו את הסיסמה ואמרו אותה <b>${esc(to)}</b> בקול רם!</p>${puzzle.html}`,pw,to,ptype:useMath?'קוד מספרים':'כתב סתרים'};
+  fin={html:`<p class="intro">${esc(story?story.end:th.end)}</p><p style="margin:0">כדי לקבל את המטמון, פענחו את הסיסמה ואמרו אותה <b>${esc(to)}</b> בקול רם!</p>${puzzle.html}`,pw,to,ptype:useMath?'קוד מספרים':'כתב סתרים'};
  }
  const finTitle=st.fin==='place'?'המטמון!':'הסיסמה!';
  const finN={final:true,kidLabel:kids.length?'לכל המשפחה ביחד':''};
@@ -704,11 +728,14 @@ async function build(st,seed){
 
  // pages
  let html='';
+ if(story){const pn={kidLabel:kids.length?'לכל המשפחה ביחד':''};const pb=`<div class="story">${names?`<p class="intro"><b>לכבוד ${esc(names)}:</b></p>`:''}<h3>${esc(story.title)}</h3><p>${esc(story.open.replace('{מי}',th.who))}</p><p><b>קחו את פתק 1 ותתחילו לפתור!</b></p></div>`;
+  out.unshift({html:`<div class="note${st.ink==='bw'?' bw':''}"><div class="frame"><div class="head"><div><h2>${th.deco} פתיחה: הסיפור מתחיל</h2>${pn.kidLabel?`<div class="for">${pn.kidLabel}</div>`:''}</div><div class="num">0</div></div><div class="body">${pb}</div></div></div>`,n:pn})}
  for(let i=0;i<out.length;i+=2)html+=`<div class="page">${out[i].html}${out[i+1]?out[i+1].html:''}</div>`;
 
  if(st.solutions){
-  const rows=notes.map((n,i)=>{
-   const where=i===0?'נותנים ביד בהתחלה':esc(notes[i-1].p.text);
+  const rows=[];if(story)rows.push(`<tr><td>0</td><td>נותנים ביד בהתחלה</td>${kids.length?'<td>כולם</td>':''}<td>פתק פתיחה</td><td>הסיפור: ${esc(story.title)}</td></tr>`);
+  rows.push(...notes.map((n,i)=>{
+   const where=i===0?(story?'נותנים ביד יחד עם פתק הפתיחה':'נותנים ביד בהתחלה'):esc(notes[i-1].p.text);
    let sol=`<b>${esc(n.p.text)}</b>`;
    if(n.type==='longc')sol=`"${esc(n.res.extra)}" ← <b>${esc(n.p.text)}</b>`;
    if(n.type==='trivia')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.kw)}</b> ← ${esc(n.p.text)}`;
@@ -717,7 +744,7 @@ async function build(st,seed){
    if(n.type==='impostor')sol=`${esc(n.res.extra)} ← <b>${esc(n.p.text)}</b>`;
    if(n.type==='math')sol=`${letters(n.p.text).map(c=>AB.indexOf(c)+1).join(',')} ← <b>${esc(n.p.text)}</b>`;
    return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(st.useNames&&n.kid.name?n.kid.name:'גיל '+n.kid.age)}</td>`:''}<td>${TYPES[n.type].name.replace(' (Claude)','')}</td><td>${sol}</td></tr>`;
-  });
+  }));
   const lastWhere=esc(notes[notes.length-1].p.text);
   rows.push(`<tr><td>${total}</td><td>${lastWhere}</td>${kids.length?'<td>כולם</td>':''}<td>${st.fin==='place'?'סיום':fin.ptype}</td><td>${st.fin==='place'?'כאן מחביאים את המטמון עצמו':`סיסמה: <b>${esc(fin.pw)}</b>. אומרים אותה ${esc(fin.to)}, ומקבלים את המטמון`}</td></tr>`);
   const tips=['בפתקים אין רמזים. אם הילדים נתקעים, אפשר לעזור בעל-פה.'];
@@ -802,7 +829,7 @@ function paint(root,seed){
 /* ---------- state & UI ---------- */
 const $=id=>document.getElementById(id);
 const KEY='matmon-app-v1';
-const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nהחדר של עומר\nבארגז הצעצועים',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',themeOther:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,ink:'bw',seed:1234};
+const DEF={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nהחדר של עומר\nבארגז הצעצועים',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'none',themeOther:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,ink:'bw',seed:1234};
 let st;
 try{st=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st=Object.assign({},DEF)}
 if(st.grade&&!localStorage.getItem(KEY+'-m2')){st.age=String(Math.min(12,Math.max(4,Math.floor(+st.grade))));delete st.grade;st.useNames=false;try{localStorage.setItem(KEY+'-m2','1')}catch(e){}}
@@ -820,7 +847,7 @@ function toForm(){
  drawPlaces();
  $(st.mode==='family'?'modeFamily':'modeSingle').checked=true;
  if(st.diffN==null)st.diffN={'-1.5':3,'1.5':8}[st.diff]||5;
- $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
+ $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $(st.fin==='place'?'finPlace':'finPw').checked=true;
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
  $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('useClaude').checked=st.useClaude;
@@ -840,7 +867,7 @@ function fromForm(){
  const un=$('useNames').checked;if(un!==!!st.useNames){st.useNames=un;drawKids()}
  st.mode=$('modeFamily').checked?'family':'single';
  st.diffN=+$('diffN').value||5;st.diff=String(((st.diffN-5)*0.6).toFixed(1));
- st.themeOther=$('themeOther').value;st.longc=$('longc').value;st.longText=$('longText').value;
+ st.themeOther=$('themeOther').value;st.story=$('story').value;st.longc=$('longc').value;st.longText=$('longText').value;
  st.fin=$('finPlace').checked?'place':'pw';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
