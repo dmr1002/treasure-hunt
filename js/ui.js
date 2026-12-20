@@ -142,6 +142,10 @@ $('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9)
 // "replace puzzle" on a note: bump the swap counter of that place; the plan picks the next candidate
 /* note toolbar: per-note level, theme, look and theme-context, stored in st.noteOpts like swaps */
 const LOOKS=[null,'scroll','stamp','comic','ticket'];
+pagesEl.addEventListener('change',async e=>{const sel=e.target.closest('[data-ntype]');if(!sel)return;
+ const i=+sel.dataset.ntype;const pl=TH.place.list(st)[i];if(pl==null)return;const k=i+'|'+TH.place.parse(pl).text;
+ st.noteOpts=st.noteOpts||{};const o=Object.assign({},st.noteOpts[k]||{});if(sel.value)o.type=sel.value;else delete o.type;st.noteOpts[k]=o;save();
+ const y=sel.closest('.note').getBoundingClientRect().top;await generate({save:'update'});const ns=pagesEl.querySelector(`[data-ntype="${i}"]`);if(ns){window.scrollBy(0,ns.closest('.note').getBoundingClientRect().top-y);ns.focus({preventScroll:true})}});
 pagesEl.addEventListener('click',async e=>{const b=e.target.closest('[data-nact]');if(!b||b.disabled)return;
  const i=+b.dataset.i;const pl=TH.place.list(st)[i];if(pl==null)return;const k=i+'|'+TH.place.parse(pl).text;
  st.noteOpts=st.noteOpts||{};const o=Object.assign({},st.noteOpts[k]||{});const a=b.dataset.nact;

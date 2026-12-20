@@ -28,12 +28,14 @@ TH.place.list=st=>st.places.split('\n').map(s=>s.trim()).filter(Boolean);
 /* school grade (1..6) for lesson mode: chosen, or from the age */
 const gradeOf=(st,age)=>+st.grade>0?+st.grade:Math.max(1,Math.min(8,Math.round(age)-5));
 /* long game: text ciphers encode a whole sentence instead of the place; every other type gets its "more" setting */
-const LONG_CAP={mathgrade:15,engspell:11,symbol:40,shift:40,atbash:40,mirror:36,math:26,morse:30,pigpen:30,phone:30};
-function longPlace(p,type,lv,r){
+const LONG_CAP={mathgrade:15,engspell:11,symbol:40,shift:40,atbash:80,mirror:80,math:26,morse:30,pigpen:30,phone:30};
+// depth by default: mirror writing and Atbash always carry a whole message (~15 words) from age 7
+const DEEP={mirror:1,atbash:1};
+function longPlace(p,type,lv,r,big){
  const cap=LONG_CAP[type];if(!cap||lv<2)return null;
- const S=TH.data.he.LONGS||[];if(!S.length)return null;
+ const D=TH.data.he;const S=(big&&D.LONGS_L)||D.LONGS||[];if(!S.length)return null;
  const text=S[Math.floor(r()*S.length)].replace('{מקום}',p.text);
- if(TH.data.he.letters(text).length>cap)return p.kw?Object.assign({},p,{kw:null,pre:'',post:''}):null;
+ if(D.letters(text).length>cap)return big?longPlace(p,type,lv,r,false):(p.kw?Object.assign({},p,{kw:null,pre:'',post:''}):null);
  return Object.assign({},p,{text,kw:null,pre:'',post:''});
 }
 
@@ -88,8 +90,14 @@ function plan(st){
   const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   count[best]=(count[best]||0)+1;prev=best;prevF=fam(best)||null;
-  const type=sc[sk%sc.length][0];const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
-  notes.push({p,kid,age,lv,type,sk,df:dfOf(dn),grade,bankOff});
+  let type=sc[sk%sc.length][0];
+  // the note toolbar can pin a type: use it at this level, or the nearest level where it fits
+  const pinCtx={claude:st.claudeOn,st,grade,bankOff:bank};
+  const fitAt=(id,L)=>{const d=P.get(id);return d&&d.levels.includes(L)&&d.fits(p,L,pinCtx)};
+  const pool=[...new Set(allowed.concat(sPool))];
+  const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name}));
+  if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
+  notes.push({p,kid,age,lv,type,sk,df:dfOf(dn),grade,bankOff,typeOpts,pinned:!!no.type});
  });
  if(st.longc&&st.longc!=='none'&&N){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
@@ -151,7 +159,9 @@ async function hunt(st,seed){
   const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
   const def=P.get(n.type);
   let pp=n.p,df=n.df;
-  if(st.longGame){df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text)))||n.p}
+  const lr=()=>rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text));
+  if(st.longGame){df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true)||n.p}
+  else if(DEEP[n.type])pp=longPlace(n.p,n.type,n.lv,lr(),true)||n.p;
   const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade});
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
   const sc=story&&story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
@@ -161,7 +171,7 @@ async function hunt(st,seed){
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
    story:story?{chapter:sc||(nStory||story).ch[i%(nStory||story).ch.length],scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
-   deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,ctx:ctxLv,hasWorld:!!world,
+   typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
    intro:!story&&i===0?{names,text:th.intro}:null,
    piece:mp&&mp.own[i].length?mp.own[i].map(j=>({n:j+1,letter:mp.L[j]})):null,

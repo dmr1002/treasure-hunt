@@ -11,20 +11,32 @@ const quizOrder=(st,sid,grade)=>{const b=(TH.data.he.QUIZ||{})[sid];if(!b)return
  const pool=b.questions.filter(q=>q[0]===g||q[0]===g-1).map(q=>q.slice(1));
  return shuffle(rngFrom(hs(st.seed+'|quiz|'+sid+'|'+g)),pool)};
 const shift1=t=>wordsOf(t).map(w=>[...w].filter(isL).map(c=>AB[(AB.indexOf(norm(c))+1)%22]).join('')).join(' ');
+const atb=t=>wordsOf(t).map(w=>[...w].filter(isL).map(c=>AB[21-AB.indexOf(norm(c))]).join('')).join(' ');
+const rev=t=>wordsOf(t).map(w=>[...w].filter(isL).map(norm).reverse().join('')).reverse().join(' ');
+const nums=t=>wordsOf(t).map(w=>[...w].filter(isL).map(c=>AB.indexOf(norm(c))+1).join('-')).join(' / ');
+// how the hiding places are hidden: a different way on each note, so a lesson hunt never looks the same twice in a row
+// one order for all levels, so neighbouring notes never share a method even when their levels differ
+const ORDER=['shift','nums','rev','atbash','mirror'],EASY={nums:1,rev:1,mirror:1};
+const METHODS={2:ORDER.filter(m=>EASY[m]),3:ORDER,4:ORDER};
+const HOW={mirror:'המחבואים כתובים בכתב ראי. החזיקו את הפתק מול מראה, או קראו מהסוף להתחלה.',rev:'המחבואים כתובים מהסוף להתחלה. קראו כל אחד הפוך.',
+ nums:'כל מספר הוא אות: א=1, ב=2, ג=3 וכן הלאה עד ת=22.',shift:'המחבואים כתובים באותיות זזות: כל אות זזה צעד אחד קדימה באלף-בית. כתבו במקומה את האות שלפניה.',
+ atbash:'צופן אתב״ש: א↔ת, ב↔ש, ג↔ר וכן הלאה. החליפו כל אות באות שמולה.'};
+const SHOW={mirror:pl=>`<span class="pq-mir">${esc(pl)}</span>`,rev:pl=>`<span class="pq-enc">${esc(rev(pl))}</span>`,nums:pl=>`<span class="pq-enc" dir="ltr">${esc(nums(pl))}</span>`,
+ shift:pl=>`<span class="pq-enc">${esc(shift1(pl))}</span>`,atbash:pl=>`<span class="pq-enc">${esc(atb(pl))}</span>`};
 
 function pParasha(p,lv,r,ctx,sid){
  const st=ctx.st, qs=sid?quizOrder(st,sid,ctx.grade):order(st), q=qs[(ctx.note&&ctx.note.bankOff)||0]||qs[0];
  const head=sid?`${(TH.data.he.QUIZ[sid]||{}).emoji||''} ${esc((TH.data.he.QUIZ[sid]||{}).name||'')}`:`📜 פרשת ${esc(parOf(st))}`;
  const places=shuffle(r,[p.text].concat(distPlaces(p,r,2)));
+ const ms=METHODS[Math.min(4,lv)];const meth=ms?ms[((ctx.note&&ctx.note.bankOff)||0)%ms.length]:null;
  const opts=shuffle(r,[q[1],q[2],q[3]]).map(a=>({a,ok:a===q[1]}));
  const right=places.indexOf(p.text);
  // the right answer gets the real place, the wrong answers get decoys
  const deco=places.filter((x,i)=>i!==right);let di=0;
  const rows=opts.map((o,j)=>{const pl=o.ok?p.text:deco[di++];
-  const shown=lv>=3?`<span class="pq-enc">${esc(shift1(pl))}</span>`:lv>=2?`<span class="pq-mir">${esc(pl)}</span>`:`<b>${esc(pl)}</b>`;
+  const shown=meth?SHOW[meth](pl):`<b>${esc(pl)}</b>`;
   return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${shown}</li>`}).join('');
- const how=lv>=3?'<p class="pq-how">המחבואים כתובים באותיות זזות: כל אות זזה צעד אחד קדימה באלף-בית. כתבו במקומה את האות שלפניה.</p>'
-  :lv>=2?'<p class="pq-how">המחבואים כתובים בכתב ראי. החזיקו את הפתק מול מראה, או קראו מהסוף להתחלה.</p>':'';
+ const how=meth?`<p class="pq-how">${HOW[meth]}</p>`:'';
  return {html:`<p class="pq-par">${head}</p><p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};
 }
 

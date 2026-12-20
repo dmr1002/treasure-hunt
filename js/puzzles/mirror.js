@@ -3,9 +3,10 @@
 const {esc}=TH.util;
 
 function pMirror(text,lv){
- const lines=[text,'שם מחכה הפתק הבא'];
+ // long messages wrap into lines of about 4 words; a short place gets the classic second line
+ const w=text.split(/\s+/);const lines=[];if(w.length<=5)lines.push(text,'שם מחכה הפתק הבא');else{let cur=[];w.forEach(x=>{cur.push(x);if(cur.join(' ').length>=20){lines.push(cur.join(' '));cur=[]}});if(cur.length)lines.push(cur.join(' '))}
  const ins = lv===1?'ההודעה כתובה הפוך! קחו מראה, שימו אותה ליד הדף וקראו.':'ההודעה הזאת כתובה הפוך. איך קוראים אותה?';
- return {html:`<p>${ins}</p><canvas class="mirror" data-mirror="${esc(JSON.stringify(lines))}" width="1200" height="300"></canvas>`,mirror:true};
+ return {html:`<p>${ins}</p><canvas class="mirror" data-mirror="${esc(JSON.stringify(lines))}" data-even="${lines.length>2?1:''}" width="1200" height="300"></canvas>`,mirror:true,extra:lines.length>2?text:undefined};
 }
 
 TH.puzzles.register({
