@@ -1088,9 +1088,9 @@ async function nikud(root){
  const batches=[];let cur=[],len=0;
  todo.forEach(x=>{if(len+x.length>2500&&cur.length){batches.push(cur);cur=[];len=0}cur.push(x);len+=x.length+1});if(cur.length)batches.push(cur);
  await Promise.all(batches.map(async b=>{
-  const r=await fetch('https://nakdan-2-0.loadbalancer.dicta.org.il/api',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({task:'nakdan',data:b.map(x=>x.replace(/\n/g,' ')).join('\n'),genre:'modern',addmorph:false,keepqq:false,nodageshdefmem:false,patachma:false,keepmetagim:true})});
+  const r=await fetch('https://nakdan-2-0.loadbalancer.dicta.org.il/api',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({task:'nakdan',data:b.map(x=>x.replace(/\n/g,' ')).join('\n'),genre:'modern',addmorph:false,keepqq:false,nodageshdefmem:false,patachma:false,keepmetagim:false})});
   if(!r.ok)throw new Error('nakdan '+r.status);
-  const out=(await r.json()).map(t=>t.sep?t.word:((t.options&&t.options[0])||t.word).replace(/\|/g,'')).join('').split('\n');
+  const out=(await r.json()).map(t=>t.sep?t.word:((t.options&&t.options[0])||t.word).replace(/\|/g,'')).join('').replace(/\u05BD/g,'').split('\n');
   if(out.length!==b.length)throw new Error('nakdan mismatch');
   b.forEach((x,i)=>NK.set(x,(x.match(/^\s*/)[0])+out[i].trim()+(x.match(/\s*$/)[0])));
  }));
