@@ -782,7 +782,7 @@ $('pdf').addEventListener('click',async()=>{
    try{await downloads.save({filename:name,data:blob});say('ה-PDF נשמר.')}
    catch(e){if(e?.code!=='declined')say('לא הצלחתי לשמור את הקובץ כאן.',true)}
   }else if(window.top!==window.self){
-   say('בתצוגה הזו אי אפשר להוריד קבצים. פתחו את המחולל מהקישור הציבורי שלו כדי להוריד PDF.',true);
+   say('בתצוגה הזו אי אפשר להוריד קבצים. כדי להוריד PDF פתחו את: dmr1002.github.io/treasure-hunt',true);
   }else{
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),30000);say('ה-PDF ירד למחשב.');
