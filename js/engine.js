@@ -1,0 +1,147 @@
+/* Engine: levels, plan (which puzzle goes on which place) and hunt() which builds the data model.
+   The model is renderer-agnostic: renderers (js/render/*.js) turn it into pages.
+
+   hunt(st, seed) -> {
+     version, lang, st, seed, theme, story, names, kids, places, warnings[],
+     meta: {L, own} | null,  password,
+     notes: [{index, place, kid, kidLabel, age, level, type, typeName, swap, title,
+              puzzle, puzzleHtml, story:{chapter, scene, intro, tease}|null, intro:{names,text}|null,
+              piece:[{n, letter}]|null, adult}],
+     final: {kind:'place'|'meta'|'puzzle', title, age, kidLabel, level, endText, to, pw, typeName,
+             words (meta), puzzle (puzzle), adult}
+   } */
+(function(TH){
+const {hs,rngFrom}=TH.util, t=TH.t;
+
+/* ---------- levels: 0 (pre-reader) .. 4 ---------- */
+const base=a=>a<6?0:a<7?1:a<9?2:a<10?3:4;
+function forAge(age,st){if(age<6)return 0;const b=base(age),dn=+st.diffN||5,s=dn<=3?-1:dn>=8?1:0;return Math.max(0,Math.min(4,b+s))}
+TH.levels={base,forAge,MAX:4};
+
+// the place parser of the current language
+TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
+TH.place.list=st=>st.places.split('\n').map(s=>s.trim()).filter(Boolean);
+
+/* ---------- plan ---------- */
+function plan(st){
+ const P=TH.puzzles;
+ const places=TH.place.list(st).map(TH.place.parse);
+ const kids=st.mode==='family'?st.kids.filter(k=>k.age):[];
+ const notes=[];const count={};let prev=null,prevF=null;
+ const allowed=P.available().filter(d=>st.types[d.id]!==false&&!d.special&&(!d.needsClaude||st.claudeOn)&&!(st.easy&&d.hardRead)).map(d=>d.id);
+ const ctx={claude:st.claudeOn,st};
+ const N=places.length;
+ const climax=N>=3?N-1:-1;
+ places.forEach((p,i)=>{
+  const kid=kids.length?kids[i%kids.length]:null;
+  const age=kid?+kid.age:+st.age;
+  const b=base(age);let lv=forAge(age,st);
+  const lo=age<6?0:Math.max(0,b-1),hi=age<6?0:Math.min(4,b+1);
+  if(i===0)lv=Math.max(lo,lv-1);else if(i===climax)lv=Math.min(hi,lv+1);
+  let cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
+  if(!cands.length)cands=[lv===0?'maze':'mirror'];
+  const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
+  const sk=(st.swaps||{})[i+'|'+p.text]||0;
+  const fam=id=>P.get(id).family;
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const best=sc[0][0];
+  count[best]=(count[best]||0)+1;prev=best;prevF=fam(best)||null;
+  notes.push({p,kid,age,lv,type:sc[sk%sc.length][0],sk});
+ });
+ if(st.longc&&st.longc!=='none'&&N){
+  let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
+  if(ci>=0)notes[ci].type='longc';
+ }
+ return {places,kids,notes};
+}
+
+/* ---------- rhymed riddles from Claude (only inside claude.ai) ---------- */
+async function claudeRiddles(rh,th,warnings){
+ let ok=false;
+ try{
+  const sample=await window.claude?.use?.('sample');
+  if(sample){
+   const ask=rh.map((n,j)=>({id:j,place:n.p.text,age:Math.round(n.age)}));
+   const res=await sample.json(t('claude.rhymePrompt',{theme:th.name||th.who,items:JSON.stringify(ask)}),{modelTier:'default'});
+   const arr=Array.isArray(res)?res:(res?.items||[]);
+   rh.forEach((n,j)=>{const it=arr.find(x=>x&&x.id===j);if(it&&typeof it.riddle==='string'&&it.riddle.trim()){n.riddle=it.riddle}});
+   ok=true;
+  }
+ }catch(e){}
+ rh.forEach(n=>{if(!n.riddle)n.type=n.lv<=1?'maze':'symbol'});
+ if(!ok)warnings.push(t('warn.claudeFailed'));
+}
+
+function metaPieces(pw,n){
+ const L=TH.data.he.letters(pw);const own=[...Array(n)].map(()=>[]);
+ L.forEach((l,j)=>{const i=L.length<=n?Math.round(j*(n-1)/Math.max(1,L.length-1)):Math.floor(j*n/L.length);own[Math.min(n-1,i)].push(j)});
+ return {L,own};
+}
+
+/* ---------- hunt: state + seed -> model ---------- */
+async function hunt(st,seed){
+ const P=TH.puzzles;
+ const th=TH.themes.forState(st);
+ const story=TH.stories.forState(st);
+ const {places,kids,notes}=plan(st);
+ if(!places.length)throw new Error(t('err.noPlaces'));
+ const names=!st.useNames?'':(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):st.names.trim());
+ const warnings=[];
+
+ const rh=notes.filter(n=>n.type==='rhyme');
+ if(rh.length)await claudeRiddles(rh,th,warnings);
+
+ const meta=st.fin!=='place'&&st.meta!==false;
+ const pw=(st.password.trim()||th.pw);
+ const mp=meta?metaPieces(pw,notes.length):null;
+ const hd=story?(story.hd||[]):[];
+ const headOf=i=>hd.length?hd[i%hd.length]:'';
+ const model={version:TH.version,lang:TH.i18n.lang,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
+
+ notes.forEach((n,i)=>{
+  if(n.kid)n.kidLabel=st.useNames&&n.kid.name?t('note.forKid',{name:n.kid.name,age:n.kid.age}):t('note.forAge',{age:n.kid.age});
+  const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
+  const def=P.get(n.type);
+  const res=def.make(n.p,n.lv,r,{st,theme:th,note:n});
+  const sc=story&&story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
+  model.notes.push({
+   index:i,place:n.p,kid:n.kid,kidLabel:n.kidLabel,age:n.age,level:n.lv,type:n.type,swap:n.sk,
+   typeName:def.name,
+   title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
+   puzzle:res,puzzleHtml:res.html,
+   story:story?{chapter:sc||story.ch[i%story.ch.length],scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   intro:!story&&i===0?{names,text:th.intro}:null,
+   piece:mp&&mp.own[i].length?mp.own[i].map(j=>({n:j+1,letter:mp.L[j]})):null,
+   adult:n.lv===0
+  });
+ });
+
+ // final note
+ const maxAge=kids.length?Math.max(...kids.map(k=>+k.age)):+st.age;const minAge=kids.length?Math.min(...kids.map(k=>+k.age)):+st.age;
+ const flv=forAge(maxAge,st);
+ const fin={title:st.fin==='place'?t('final.titlePlace'):t('final.titlePw'),age:minAge,kidLabel:kids.length?t('final.forAll'):'',level:flv,endText:story?story.end:th.end,adult:flv===0};
+ if(st.fin==='place'){fin.kind='place';fin.typeName=''}
+ else{
+  fin.to=st.toWhom.trim()||t('final.toDefault');fin.pw=pw;
+  if(meta){fin.kind='meta';fin.words=TH.data.he.wordsOf(pw);fin.typeName=t('final.typeMeta')}
+  else{
+   const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
+   const r=rngFrom(hs(st.seed+'fin'+pw+flv));
+   fin.kind='puzzle';
+   fin.puzzle=useMath?P.get('math').text(pw,Math.min(flv,2),r):P.get('symbol').text(pw,Math.max(1,Math.min(flv,2)),r);
+   fin.typeName=useMath?t('final.typeMath'):t('final.typeSymbol');
+  }
+ }
+ model.final=fin;
+ return model;
+}
+
+/* build = hunt + the default renderer (what the app shows and prints) */
+async function build(st,seed,renderer){
+ const model=await hunt(st,seed);
+ const html=TH.renderers.get(renderer||'notes').render(model);
+ return {html,count:model.notes.length+1,kids:model.kids,model,warnings:model.warnings};
+}
+
+TH.engine={plan,hunt,build,metaPieces};
+})(window.TH);

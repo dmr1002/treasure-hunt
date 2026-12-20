@@ -1,0 +1,105 @@
+/* Renderer registry + the "notes" renderer: printable A4 pages (prologue, two notes per page,
+   certificate, solutions) from the model that TH.engine.hunt() returns.
+   TH.renderers.register({id, render(model) -> html, paint?(root, model)}).
+   Future renderers (treasure map, outdoor map area) consume the same model. */
+(function(TH){
+const {esc,tint}=TH.util, t=TH.t;
+TH.renderers=TH.renderers||TH.registry('renderer');
+
+function noteHtml(n,i,st,th,body,title,ptype){
+ const forWho=n.kidLabel?`<div class="for">${esc(n.kidLabel)}</div>`:'';
+ const pal=TH.themes.paletteFor(st);const c=pal?pal[i%pal.length]:null;
+ const sw=n.place&&!n.final?`<button type="button" class="swap" data-swap="${i}" data-html2canvas-ignore title="${t('note.swapTitle')}">${t('note.swap')}</button>`:'';
+ return `<div class="note${c?'':' bw'}"${n.type?` data-t="${n.type}"`:''} data-age="${n.age||''}"${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2 class="hl">${th.deco} ${esc(title)}</h2>${ptype?`<div class="ptype">${esc(ptype)}</div>`:''}${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
+}
+const adult=()=>`<div class="adult">${t('note.adult')}</div>`;
+
+function noteBody(n,th){
+ let body=n.puzzleHtml;
+ if(n.story)body=`<p class="chap${n.story.scene?' scene':''}">${esc(n.story.chapter)} ${esc(n.story.intro)}</p>`+body;
+ else if(n.intro)body=`<p class="intro">${n.intro.names?'<b>'+t('note.toHtml',{names:esc(n.intro.names)})+'</b> ':''}${esc(n.intro.text)}</p>`+body;
+ const foot=[];
+ if(n.piece)foot.push(`<div class="piece">🧩 ${n.piece.map(x=>`<span><small>${x.n}</small>${x.letter}</span>`).join('')}</div>`);
+ if(n.story)foot.push(`<p class="tease">${t('note.nextHtml',{head:esc(n.story.tease)})}</p>`);
+ if(foot.length)body+=`<div class="nfoot">${foot.join('')}</div>`;
+ if(n.adult)body+=adult();
+ return body;
+}
+
+function finalBody(f){
+ if(f.kind==='place')return `<div class="pic"><p class="big" style="font-size:1.5em">${esc(f.endText)}</p><p>${t('final.placeHtml')}</p><div class="emo" style="font-size:110px">🎁</div></div>`;
+ if(f.kind==='meta'){
+  let j=0;const isL=TH.data.he.isL;
+  const slots=f.words.map(w=>`<span class="mslot">${[...w].filter(isL).map(()=>{j++;return `<span class="box"><small>${j}</small></span>`}).join('')}</span>`).join('<span class="gap"></span>');
+  return `<p class="intro">${esc(f.endText)}</p><p style="margin:0">${t('final.metaHtml',{to:esc(f.to)})}</p><div class="boxes meta">${slots}</div>`;
+ }
+ return `<p class="intro">${esc(f.endText)}</p><p style="margin:0">${t('final.pwHtml',{to:esc(f.to)})}</p>${f.puzzle.html}`;
+}
+
+function prologuePage(m){
+ const {st,theme:th,story,names,kids}=m;
+ const who=names?`<p class="to"><b>${t('pro.to')}</b> ${esc(names)}</p>`:`<p class="to"><b>${t('pro.to')}</b> <span class="ln"></span> <span class="ln"></span> <span class="ln"></span></p>`;
+ const goal=st.fin==='place'?t('pro.goalPlace'):t('pro.goalPw');
+ return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">${t('pro.tag')}</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace('{מי}',th.who))}</p><h3>${t('pro.goal')}</h3><p>${goal}</p><h3>${t('pro.rules')}</h3><ul><li>${t('pro.rule1')}</li><li>${t('pro.rule2')}</li><li>${t('pro.rule3')}</li>${m.meta?`<li>${t('pro.ruleMeta')}</li>`:''}</ul>${story.oath?`<div class="oath"><p>${t('pro.oathHtml')}</p><p>"${esc(story.oath)}"</p><div class="sig">${t('pro.signatures')}<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>${t('pro.go')}</b></p></div></div>`;
+}
+
+function certPage(m){
+ const {st,theme:th,story,names}=m;
+ const badge=`<svg class="cbadge" viewBox="0 0 200 200" width="190" height="190"><path d="M100 8l24 50 55 7-40 38 10 54-49-26-49 26 10-54-40-38 55-7z" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="108" r="34" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="5 4"/><text x="100" y="118" font-size="30" text-anchor="middle">${th.deco}</text></svg>`;
+ return `<div class="page cert" data-theme="${esc(st.theme)}"><div class="cin"><h1>${t('cert.title')}</h1><p class="csub">${esc(story?story.end:th.end.replace(/!.*/,'!'))}</p><p>${t('cert.awardedTo')}</p><div class="cnames">${names?`<b>${esc(names)}</b>`:'<span class="ln"></span><span class="ln"></span>'}</div><p>${t('cert.for')}</p>${badge}<p class="small">${t('cert.color')}</p><div class="csig"><div><span class="ln"></span><small>${t('cert.date')}</small></div><div class="seal">${t('cert.sealHtml')}</div><div><span class="ln"></span><small>${t('cert.signature')}</small></div></div></div></div>`;
+}
+
+function qrBlock(){
+ try{const msg=t('share.qrMessage',{url:TH.config.site});
+  const q=qrcode(0,'M');q.addData('https://wa.me/?text='+encodeURIComponent(msg));q.make();
+  return `<div class="share"><div class="qr">${q.createSvgTag({cellSize:3,margin:2})}</div><div><b>${t('share.qrTitle')}</b><br>${t('share.qrText')}<br><small dir="ltr">${TH.config.siteLabel}</small></div></div>`}catch(e){return ''}
+}
+
+function solutionPages(m){
+ const {st,story,kids,notes,final:fin}=m;const mp=m.meta;const total=notes.length+1;
+ const P=TH.puzzles;
+ const rows=[];if(story)rows.push(`<tr><td>0</td><td>${t('sol.handStart')}</td>${kids.length?`<td>${t('sol.everyone')}</td>`:''}<td>${t('sol.briefing')}</td><td>${t('sol.storyHtml',{title:esc(story.title)})}</td></tr>`);
+ rows.push(...notes.map((n,i)=>{
+  const where=i===0?(story?t('sol.handWithBriefing'):t('sol.handStart')):esc(notes[i-1].place.text);
+  const def=P.get(n.type);
+  let sol=`<b>${esc(n.place.text)}</b>`;
+  if(def.solution)sol=def.solution(n);
+  else if(n.puzzle.extra)sol=`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`;
+  if(n.piece)sol+=` · 🧩 ${n.piece.map(x=>`${x.n}=${x.letter}`).join(' ')}`;
+  return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(st.useNames&&n.kid.name?n.kid.name:t('sol.age',{age:n.kid.age}))}</td>`:''}<td>${n.typeName}</td><td>${sol}</td></tr>`;
+ }));
+ const lastWhere=esc(notes[notes.length-1].place.text);
+ rows.push(`<tr><td>${total}</td><td>${lastWhere}</td>${kids.length?`<td>${t('sol.everyone')}</td>`:''}<td>${st.fin==='place'?t('sol.end'):fin.typeName}</td><td>${st.fin==='place'?t('sol.hideHere'):t('sol.pwHtml',{pw:esc(fin.pw),to:esc(fin.to)})}</td></tr>`);
+ const tips=[t('tip.noHints')];
+ if(story)tips.push(t('tip.story'));
+ if(mp)tips.push(t('tip.meta'));
+ P.available().forEach(d=>{if(d.tip&&notes.some(n=>n.type===d.id))tips.push(d.tip)});
+ if(kids.length)tips.push(t('tip.family'));
+ if(notes.some(n=>n.level===0))tips.push(t('tip.preReaders'));
+ if(st.cert!==false)tips.push(t('tip.cert'));
+ const per=12;
+ const share=qrBlock();
+ let html='';
+ for(let i=0;i<rows.length;i+=per){
+  const last=i+per>=rows.length;
+  html+=`<div class="page sol" data-theme="${esc(st.theme)}">${i===0?`<h1>${t('sol.title')}</h1><div>${t('sol.intro')}</div>`:`<h1>${t('sol.titleMore')}</h1>`}<table><tr><th>${t('sol.thNote')}</th><th>${t('sol.thWhere')}</th>${kids.length?`<th>${t('sol.thWho')}</th>`:''}<th>${t('sol.thType')}</th><th>${t('sol.thSolution')}</th></tr>${rows.slice(i,i+per).join('')}</table>${last?`<div class="soltail"><div class="tips">${tips.map(x=>`<div>• ${x}</div>`).join('')}</div>${share}</div>`:''}</div>`;
+ }
+ return html;
+}
+
+function render(m){
+ const {st,theme:th,notes}=m;
+ const out=notes.map((n,i)=>noteHtml(n,i,st,th,noteBody(n,th),n.title,n.typeName));
+ const f=m.final;
+ out.push(noteHtml({final:true,age:f.age,kidLabel:f.kidLabel},notes.length,st,th,finalBody(f)+(f.adult?adult():''),f.title,f.typeName||''));
+ let html='';
+ if(m.story)html+=prologuePage(m);
+ for(let i=0;i<out.length;i+=2)html+=`<div class="page" data-theme="${esc(st.theme)}">${out[i]}${out[i+1]?out[i+1]:''}</div>`;
+ if(st.cert!==false)html+=certPage(m);
+ if(st.solutions)html+=solutionPages(m);
+ return html;
+}
+
+TH.renderers.register({id:'notes',render,paint:(root,m)=>TH.render.paint(root,m.seed)});
+TH.render=Object.assign(TH.render||{},{noteHtml,qrBlock});
+})(window.TH);
