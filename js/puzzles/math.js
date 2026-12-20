@@ -2,8 +2,9 @@
 (function(TH){
 const {pick,esc}=TH.util, {AB,norm,isL,letters,wordsOf}=TH.data.he, {abcTable}=TH.pz;
 
-function pMath(text,lv,r){
- const ex=v=>{
+function pMath(text,lv,r,grade){
+ // age check: from grade 3 the exercises come from the school-grade generator, so a 15-year-old never gets 3+1
+ const ex=v=>{if(grade>=3)return TH.data.he.mathEx(v,grade,r);
   if(lv>=3){
    const pairs=[];for(let a=2;a<=10;a++)if(v%a===0&&v/a>=2&&v/a<=10)pairs.push([a,v/a]);
    if(pairs.length&&r()<.75){const [a,b]=pick(r,pairs);return `${a}×${b}`}
@@ -21,7 +22,7 @@ TH.puzzles.register({
  id:"math", name:"קוד המספרים", levels:[2,3,4], family:"number",
  intro:"הרמז נעול במנעול של מספרים. כל תרגיל שתפתרו פותח עוד אות.",
  fits(p,lv,ctx){const {n}=TH.pz.measure(p);return n<=(lv>=3?16:12);},
- make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);if(df!=null&&df>.7&&q<3)q++;else if(df!=null&&df<.3&&q>2)q--;return pMath(p.text,q,r);},
+ make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);if(df!=null&&df>.7&&q<3)q++;else if(df!=null&&df<.3&&q>2)q--;return pMath(p.text,q,r,ctx&&ctx.grade);},
  text:pMath,
  solution:n=>`${letters(n.place.text).map(c=>AB.indexOf(c)+1).join(',')} ← <b>${esc(n.place.text)}</b>`
 });

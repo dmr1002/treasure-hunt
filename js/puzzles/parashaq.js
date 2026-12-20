@@ -6,10 +6,15 @@ const {shuffle,esc,hs,rngFrom}=TH.util, {AB,norm,isL,wordsOf,PQ,PARASHOT}=TH.dat
 const parOf=st=>{const i=+st.parasha;return PARASHOT[i>=0&&i<PARASHOT.length?i:0]};
 // the parasha's questions in a fixed order for this hunt, so notes never repeat a question
 const order=st=>{const name=parOf(st);const q=PQ[name]||[];return shuffle(rngFrom(hs(st.seed+'|parasha|'+name)),q.map((x,i)=>i)).map(i=>q[i])};
+// quiz subjects (science, hebrew…): questions of the player's grade, or one grade below, never easier
+const quizOrder=(st,sid,grade)=>{const b=(TH.data.he.QUIZ||{})[sid];if(!b)return [];const g=Math.max(1,Math.min(8,grade|0));
+ const pool=b.questions.filter(q=>q[0]===g||q[0]===g-1).map(q=>q.slice(1));
+ return shuffle(rngFrom(hs(st.seed+'|quiz|'+sid+'|'+g)),pool)};
 const shift1=t=>wordsOf(t).map(w=>[...w].filter(isL).map(c=>AB[(AB.indexOf(norm(c))+1)%22]).join('')).join(' ');
 
-function pParasha(p,lv,r,ctx){
- const st=ctx.st, qs=order(st), q=qs[(ctx.note&&ctx.note.bankOff)||0]||qs[0];
+function pParasha(p,lv,r,ctx,sid){
+ const st=ctx.st, qs=sid?quizOrder(st,sid,ctx.grade):order(st), q=qs[(ctx.note&&ctx.note.bankOff)||0]||qs[0];
+ const head=sid?`${(TH.data.he.QUIZ[sid]||{}).emoji||''} ${esc((TH.data.he.QUIZ[sid]||{}).name||'')}`:`📜 פרשת ${esc(parOf(st))}`;
  const places=shuffle(r,[p.text].concat(distPlaces(p,r,2)));
  const opts=shuffle(r,[q[1],q[2],q[3]]).map(a=>({a,ok:a===q[1]}));
  const right=places.indexOf(p.text);
@@ -20,7 +25,7 @@ function pParasha(p,lv,r,ctx){
   return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${shown}</li>`}).join('');
  const how=lv>=3?'<p class="pq-how">המחבואים כתובים באותיות זזות: כל אות זזה צעד אחד קדימה באלף-בית. כתבו במקומה את האות שלפניה.</p>'
   :lv>=2?'<p class="pq-how">המחבואים כתובים בכתב ראי. החזיקו את הפתק מול מראה, או קראו מהסוף להתחלה.</p>':'';
- return {html:`<p class="pq-par">📜 פרשת ${esc(parOf(st))}</p><p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};
+ return {html:`<p class="pq-par">${head}</p><p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};
 }
 
 TH.puzzles.register({
@@ -31,4 +36,11 @@ TH.puzzles.register({
  bank:1,
  solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`
 });
+// one quiz type per subject bank (loaded from js/data/he/quiz-*.js)
+for(const sid of Object.keys(TH.data.he.QUIZ||{})){const b=TH.data.he.QUIZ[sid];
+ TH.puzzles.register({id:'quiz_'+sid,name:b.name,levels:[0,1,2,3,4],family:'trivia',subject:sid,special:true,allAges:true,intro:b.intro||'',
+  fits(p,lv,ctx){return (ctx.bankOff||0)<quizOrder(ctx.st,sid,ctx.grade).length},
+  make(p,lv,r,ctx){return pParasha(p,lv,r,ctx,sid)},bank:1,
+  solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`});
+}
 })(window.TH);

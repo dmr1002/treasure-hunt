@@ -30,7 +30,7 @@ function toForm(){
  $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $(st.fin==='place'?'finPlace':'finPw').checked=true;
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
- $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=st.cert!==false;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);fillParasha();
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=!!st.cert;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);fillParasha();
  typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
@@ -134,11 +134,25 @@ async function generate(opt){
   if(st.claudeOn&&!warned)say('');
   built=true;document.body.classList.add('built');updM();
   if(opt.save)saveHunt(opt.save==='new',res);
+  if(opt.done&&!demo)showDone(res);
  }catch(e){say(e.message||t('err.generic'),true)}
 }
-form.addEventListener('submit',e=>{e.preventDefault();if(!checkAge())return;generate({save:'new'})});
+form.addEventListener('submit',e=>{e.preventDefault();if(!checkAge())return;endDemo();generate({save:'new',done:true})});
 $('shuffle').addEventListener('click',()=>{st.seed=Math.floor(Math.random()*1e9);st.swaps={};save();generate({save:'new'})});
 // "replace puzzle" on a note: bump the swap counter of that place; the plan picks the next candidate
+/* note toolbar: per-note level, theme, look and theme-context, stored in st.noteOpts like swaps */
+const LOOKS=[null,'scroll','stamp','comic','ticket'];
+pagesEl.addEventListener('click',async e=>{const b=e.target.closest('[data-nact]');if(!b||b.disabled)return;
+ const i=+b.dataset.i;const pl=TH.place.list(st)[i];if(pl==null)return;const k=i+'|'+TH.place.parse(pl).text;
+ st.noteOpts=st.noteOpts||{};const o=Object.assign({},st.noteOpts[k]||{});const a=b.dataset.nact;
+ if(a==='up')o.lv=Math.min(2,(o.lv||0)+1);
+ if(a==='down')o.lv=Math.max(-2,(o.lv||0)-1);
+ if(a==='look'){o.look=LOOKS[(LOOKS.indexOf(o.look||null)+1)%LOOKS.length]}
+ if(a==='theme'){const ids=TH.themes.ids().filter(x=>x!=='none'&&x!=='other');const cur=o.th||st.theme;o.th=ids[(ids.indexOf(cur)+1)%ids.length];if(o.th===st.theme)delete o.th}
+ if(a==='ctx'){const c=o.ctx!=null?o.ctx:1;o.ctx=(c+1)%3}
+ st.noteOpts[k]=o;save();const y=b.closest('.note').getBoundingClientRect().top;await generate({save:'update'});
+ const nb=pagesEl.querySelector(`[data-nact="${a}"][data-i="${i}"]`)||pagesEl.querySelector(`[data-swap="${i}"]`);if(nb){window.scrollBy(0,nb.closest('.note').getBoundingClientRect().top-y);nb.focus({preventScroll:true})}
+});
 pagesEl.addEventListener('click',async e=>{const b=e.target.closest('[data-swap]');if(!b)return;const i=+b.dataset.swap;const pl=TH.place.list(st)[i];if(pl==null)return;const k=i+'|'+TH.place.parse(pl).text;st.swaps[k]=(st.swaps[k]||0)+1;save();const y=b.closest('.note').getBoundingClientRect().top;await generate({save:'update'});const nb=pagesEl.querySelector(`[data-swap="${i}"]`);if(nb){const ny=nb.closest('.note').getBoundingClientRect().top;window.scrollBy(0,ny-y);nb.focus({preventScroll:true})}});
 
 /* ---------- design layer: demo state, live preview, theme chips, mobile CTA ---------- */
@@ -154,7 +168,7 @@ let regenT;
 form.addEventListener('input',e=>{endDemo();if(live()){clearTimeout(regenT);regenT=setTimeout(()=>generate({save:'update'}),600)}});
 form.addEventListener('change',e=>{endDemo();if(live()&&e.target.type!=='text'&&e.target.tagName!=='TEXTAREA'){clearTimeout(regenT);regenT=setTimeout(()=>generate({save:'update'}),200)}});
 $('clearDemo').addEventListener('click',()=>{endDemo();st.places='';save();drawPlaces(0);built=false;document.body.classList.remove('built');['shuffle','pdf','print'].forEach(i=>$(i).disabled=true);pagesEl.innerHTML=`<div class="empty">${t('ui.emptyMine')}</div>`;updM();$('placeList').scrollIntoView({behavior:'smooth',block:'center'})});
-$('mGo').addEventListener('click',async()=>{if(built&&!demo){$('pdf').click();return}endDemo();await generate({save:'new'});$('viewer').scrollIntoView({behavior:'smooth'})});
+$('mGo').addEventListener('click',async()=>{if(built&&!demo){$('pdf').click();return}if(!checkAge())return;endDemo();await generate({save:'new',done:true})});
 {const go=form.querySelector('.go');form.addEventListener('submit',()=>{go.textContent=t('ui.going');setTimeout(()=>{go.textContent=t('ui.go')},700)})}
 
 function start(data){
@@ -211,6 +225,21 @@ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('inp
 new MutationObserver(fillAll).observe($('f'),{childList:true,subtree:true});fillAll();
 document.getElementById('age').addEventListener('input',e=>{const i=e.target,c=i.value.replace(/\D/g,'');if(c!==i.value)i.value=c;if(ageOK(c))document.getElementById('ageErr').hidden=true});
 document.getElementById('age').addEventListener('blur',()=>{if(TH.app.st.mode!=='family'&&!ageOK(document.getElementById('age').value))document.getElementById('ageErr').hidden=false});
+/* share: QR of the public site, native share, WhatsApp, copy */
+function siteUrl(){return (TH.config&&TH.config.site)||location.href}
+$('shareTop').addEventListener('click',()=>{const u=siteUrl();$('shareUrl').textContent=u.replace(/^https?:\/\//,'');
+ try{const q=qrcode(0,'M');q.addData(u);q.make();$('shareQr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('shareQr').textContent=''}
+ $('shareWa').href='https://wa.me/?text='+encodeURIComponent(t('share.qrMessage',{url:u}));$('shareNative').hidden=!navigator.share;$('shareDlg').showModal()});
+$('shareNative').addEventListener('click',async()=>{try{await navigator.share({title:t('share.title'),text:t('share.text'),url:siteUrl()})}catch(e){}});
+$('shareCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(siteUrl());$('shareCopy').textContent=t('share.copiedShort')}catch(e){}});
+document.querySelectorAll('.dlg').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
+/* "the game was created": a clear confirmation after pressing Create */
+function showDone(res){const pages=pagesEl.querySelectorAll('.page').length;$('doneText').textContent=t('done.text',{count:res.count,pages});$('doneDlg').showModal();setTimeout(()=>$('donePdf').focus(),50)}
+$('donePdf').addEventListener('click',()=>{$('doneDlg').close();$('pdf').click()});
+$('donePrint').addEventListener('click',()=>{$('doneDlg').close();$('print').click()});
+$('doneSee').addEventListener('click',()=>{$('doneDlg').close();$('viewer').scrollIntoView({behavior:'smooth'})});
+$('typesAll')&&$('typesAll').addEventListener('click',()=>{typeBoxes().forEach(c=>c.checked=true);fromForm()});
+$('typesNone')&&$('typesNone').addEventListener('click',()=>{typeBoxes().forEach(c=>c.checked=false);fromForm()});
 Object.assign(app,{say,toast,generate,save,toForm,pagesEl,start,loadHunt,openDrawer});
 })(window.TH);
 

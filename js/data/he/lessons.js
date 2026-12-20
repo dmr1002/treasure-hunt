@@ -10,7 +10,7 @@ const pickA=(r,a)=>a[Math.floor(r()*a.length)];
 function mathEx(v,grade,r){
  const g=Math.max(1,Math.min(6,grade|0)),opts=[];
  if(g===1){
-  if(v<=10){const a=ri(r,0,v);opts.push(`${a} + ${v-a}`)}
+  if(v<=10&&v>=2){const a=ri(r,1,v-1);opts.push(`${a} + ${v-a}`)}
   if(v<=20){const b=ri(r,1,Math.max(1,20-v));opts.push(`${v+b} − ${b}`)}
   if(v>10){const a=ri(r,v-10,10);opts.push(`${a} + ${v-a}`)}
  }

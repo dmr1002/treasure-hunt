@@ -26,7 +26,7 @@ TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
 TH.place.list=st=>st.places.split('\n').map(s=>s.trim()).filter(Boolean);
 
 /* school grade (1..6) for lesson mode: chosen, or from the age */
-const gradeOf=(st,age)=>+st.grade>0?+st.grade:Math.max(1,Math.min(6,Math.round(age)-5));
+const gradeOf=(st,age)=>+st.grade>0?+st.grade:Math.max(1,Math.min(8,Math.round(age)-5));
 /* long game: text ciphers encode a whole sentence instead of the place; every other type gets its "more" setting */
 const LONG_CAP={mathgrade:15,engspell:11,symbol:40,shift:40,atbash:40,mirror:36,math:26,morse:30,pigpen:30,phone:30};
 function longPlace(p,type,lv,r){
@@ -35,6 +35,25 @@ function longPlace(p,type,lv,r){
  const text=S[Math.floor(r()*S.length)].replace('{מקום}',p.text);
  if(TH.data.he.letters(text).length>cap)return p.kw?Object.assign({},p,{kw:null,pre:'',post:''}):null;
  return Object.assign({},p,{text,kw:null,pre:'',post:''});
+}
+
+/* per-note tweaks from the note toolbar: {lv:-2..2, th:themeId, look:styleId, ctx:0..2}, keyed like swaps */
+const noteOpt=(st,i,text)=>((st.noteOpts||{})[i+'|'+text])||{};
+/* theme "world": arrival lines that put each hiding place inside the theme (country/city typed in "other", or the parasha) */
+function worldOf(st){
+ const W=TH.data.he.WORLDS;if(!W)return null;
+ if(st.subject==='parasha'&&TH.data.he.PARASHOT){const n=TH.data.he.PARASHOT[+st.parasha||0];const f=W.parasha&&W.parasha[n];if(f)return {name:n,frames:f,greet:[],words:[]}}
+ if(st.theme==='other'){const v=(st.themeOther||'').trim();if(!v)return null;
+  const k=Object.keys(W.places||{}).find(k=>k===v)||Object.keys(W.places||{}).find(k=>v.includes(k)||k.includes(v));
+  if(k)return Object.assign({name:k},W.places[k])}
+ return null;
+}
+function arrival(world,prev,i,ctx,r){
+ if(!world||!ctx||!prev)return null;
+ const pk=a=>a&&a.length?a[Math.floor(r()*a.length)]:'';
+ const g=pk(world.greet);const line=(g?g+' ':'')+t('note.arrived',{place:prev.replace(/[\[\]]/g,''),frame:pk(world.frames)});
+ const extra=ctx>=2?(world.words&&world.words.length?t('note.word',{w:pk(world.words)}):pk(world.frames)):'';
+ return {line,extra};
 }
 
 /* ---------- plan ---------- */
@@ -57,6 +76,7 @@ function plan(st){
   const dn=dnOf(st,kid);const b=base(age);let lv=forAge(age,st,dn);
   const lo=age<6?0:Math.max(0,b-1),hi=age<6?0:Math.min(4,b+1);
   if(i===0)lv=Math.max(lo,lv-1);else if(i===climax)lv=Math.min(hi,lv+1);
+  const no=noteOpt(st,i,p.text);if(no.lv)lv=Math.max(0,Math.min(4,lv+no.lv));
   const grade=gradeOf(st,age);
   let cands=[];
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
@@ -119,9 +139,14 @@ async function hunt(st,seed){
  const mp=meta?metaPieces(pw,notes.length):null;
  const hd=story?(story.hd||[]):[];
  const headOf=i=>hd.length?hd[i%hd.length]:'';
+ const world=worldOf(st);
  const model={version:TH.version,lang:TH.i18n.lang,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
 
  notes.forEach((n,i)=>{
+  const no=noteOpt(st,i,n.p.text);
+  const nTh=no.th&&no.th!==st.theme&&TH.themes.get(no.th)?TH.themes.forState(Object.assign({},st,{theme:no.th})):null;
+  const nStory=nTh&&story?TH.stories.forState(Object.assign({},st,{theme:no.th})):null;
+  const ctxLv=no.ctx!=null?no.ctx:(world?1:0);
   if(n.kid)n.kidLabel=st.useNames&&n.kid.name?t('note.forKid',{name:n.kid.name,age:n.kid.age}):t('note.forAge',{age:n.kid.age});
   const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
   const def=P.get(n.type);
@@ -135,7 +160,9 @@ async function hunt(st,seed){
    typeName:def.name,
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
-   story:story?{chapter:sc||story.ch[i%story.ch.length],scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   story:story?{chapter:sc||(nStory||story).ch[i%(nStory||story).ch.length],scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,ctx:ctxLv,hasWorld:!!world,
+   arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
    intro:!story&&i===0?{names,text:th.intro}:null,
    piece:mp&&mp.own[i].length?mp.own[i].map(j=>({n:j+1,letter:mp.L[j]})):null,
    adult:n.lv===0
@@ -169,5 +196,5 @@ async function build(st,seed,renderer){
  return {html,count:model.notes.length+1,kids:model.kids,model,warnings:model.warnings};
 }
 
-TH.engine={plan,hunt,build,metaPieces,gradeOf};
+TH.engine={plan,hunt,build,metaPieces,gradeOf,worldOf};
 })(window.TH);

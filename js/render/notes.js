@@ -9,13 +9,20 @@ TH.renderers=TH.renderers||TH.registry('renderer');
 function noteHtml(n,i,st,th,body,title,ptype){
  const forWho=n.kidLabel?`<div class="for">${esc(n.kidLabel)}</div>`:'';
  const pal=TH.themes.paletteFor(st);const c=pal?pal[i%pal.length]:null;
- const sw=n.place&&!n.final?`<button type="button" class="swap" data-swap="${i}" data-html2canvas-ignore title="${t('note.swapTitle')}">${t('note.swap')}</button>`:'';
- return `<div class="note${c?'':' bw'}"${n.type?` data-t="${n.type}"`:''} data-age="${n.age||''}"${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2 class="hl">${th.deco} ${esc(title)}</h2>${ptype?`<div class="ptype">${esc(ptype)}</div>`:''}${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
+ const sw=n.place&&!n.final?`<div class="ntools" data-html2canvas-ignore><button type="button" class="swap" data-swap="${i}" title="${t('note.swapTitle')}">${t('note.swap')}</button>`
+  +`<button type="button" class="nt" data-nact="up" data-i="${i}" title="${t('nt.upT')}"${n.level>=4?' disabled':''}>${t('nt.up')}</button>`
+  +`<button type="button" class="nt" data-nact="down" data-i="${i}" title="${t('nt.downT')}"${n.level<=0?' disabled':''}>${t('nt.down')}</button>`
+  +`<button type="button" class="nt" data-nact="theme" data-i="${i}" title="${t('nt.themeT')}">${t('nt.theme')}</button>`
+  +`<button type="button" class="nt" data-nact="look" data-i="${i}" title="${t('nt.lookT')}">${t('nt.look')}</button>`
+  +(n.hasWorld?`<button type="button" class="nt${n.ctx>=2?' on':''}" data-nact="ctx" data-i="${i}" title="${t('nt.ctxT')}">${t('nt.ctx')}</button>`:'')
+  +(n.lvAdj?`<span class="nlv">${t('nt.level',{n:n.level+1})}</span>`:'')+`</div>`:'';
+ return `<div class="note${c?'':' bw'}${n.look?' look-'+n.look:''}"${n.type?` data-t="${n.type}"`:''} data-age="${n.age||''}"${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2 class="hl">${n.deco||th.deco} ${esc(title)}</h2>${ptype?`<div class="ptype">${esc(ptype)}</div>`:''}${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
 }
 const adult=()=>`<div class="adult">${t('note.adult')}</div>`;
 
 function noteBody(n,th){
  let body=n.puzzleHtml;
+ const arr=n.arrive?`<p class="arrive">📍 ${esc(n.arrive.line)}${n.arrive.extra?`<br><small>${esc(n.arrive.extra)}</small>`:''}</p>`:'';
  if(n.story)body=`<p class="chap${n.story.scene?' scene':''}">${esc(n.story.chapter)} ${esc(n.story.intro)}</p>`+body;
  else if(n.intro)body=`<p class="intro">${n.intro.names?'<b>'+t('note.toHtml',{names:esc(n.intro.names)})+'</b> ':''}${esc(n.intro.text)}</p>`+body;
  const foot=[];
@@ -23,7 +30,7 @@ function noteBody(n,th){
  if(n.story)foot.push(`<p class="tease">${t('note.nextHtml',{head:esc(n.story.tease)})}</p>`);
  if(foot.length)body+=`<div class="nfoot">${foot.join('')}</div>`;
  if(n.adult)body+=adult();
- return body;
+ return arr+body;
 }
 
 function finalBody(f){
