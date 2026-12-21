@@ -187,7 +187,7 @@ async function hunt(st,seed){
   const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert});
   TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
-  const sc=story&&story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
+  const sc=story&&story.sc&&!story.name&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
   model.notes.push({
    index:i,place:n.p,kid:n.kid,kidLabel:n.kidLabel,age:n.age,level:n.lv,type:n.type,swap:n.sk,
    typeName:def.name,
