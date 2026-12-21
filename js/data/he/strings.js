@@ -21,7 +21,7 @@ TH.i18n.add('he',{dir:'rtl',name:'עברית',strings:{
  'nt.theme':'🌍 נושא','nt.themeT':'נושא אחר לפתק הזה בלבד',
  'nt.look':'🎨 עיצוב','nt.lookT':'מסגרת אחרת לפתק הזה',
  'nt.ctx':'✨ חיזוק הקשר','nt.ctxT':'יותר מהעולם של הנושא בפתק הזה',
- 'nt.level':'רמה {n}',
+ 'nt.level':'רמה של גיל {n}','nt.lvAdult':'רמת מבוגרים','nt.lvExpert':'רמת מומחים',
  'note.adult':'מבוגר מקריא ועוזר',
  'note.toHtml':'לכבוד {names}:',
  'note.nextHtml':'בפתק הבא: {head}',

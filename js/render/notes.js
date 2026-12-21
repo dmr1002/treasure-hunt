@@ -10,13 +10,13 @@ function noteHtml(n,i,st,th,body,title,ptype){
  const forWho=n.kidLabel?`<div class="for">${esc(n.kidLabel)}</div>`:'';
  const pal=TH.themes.paletteFor(st);const c=pal?pal[i%pal.length]:null;
  const sw=n.place&&!n.final?`<div class="ntools" data-html2canvas-ignore><button type="button" class="swap" data-swap="${i}" title="${t('note.swapTitle')}">${t('note.swap')}</button>`
-  +`<button type="button" class="nt" data-nact="up" data-i="${i}" title="${t('nt.upT')}"${n.level>=4?' disabled':''}>${t('nt.up')}</button>`
-  +`<button type="button" class="nt" data-nact="down" data-i="${i}" title="${t('nt.downT')}"${n.level<=0?' disabled':''}>${t('nt.down')}</button>`
+  +`<button type="button" class="nt" data-nact="up" data-i="${i}" title="${t('nt.upT')}"${n.tier>=TH.levels.EXPERT?' disabled':''}>${t('nt.up')}</button>`
+  +`<button type="button" class="nt" data-nact="down" data-i="${i}" title="${t('nt.downT')}"${n.tier<=3?' disabled':''}>${t('nt.down')}</button>`
   +(n.typeOpts&&n.typeOpts.length>1?`<select class="nt nt-type" data-ntype="${i}" aria-label="${t('nt.typeT')}" title="${t('nt.typeT')}"><option value="">${t('nt.typeAuto')}</option>${n.typeOpts.map(o=>`<option value="${o.id}"${n.pinned&&o.id===n.type?' selected':''}>${esc(o.name)}</option>`).join('')}</select>`:'')
   +`<button type="button" class="nt" data-nact="theme" data-i="${i}" title="${t('nt.themeT')}">${t('nt.theme')}</button>`
   +`<button type="button" class="nt" data-nact="look" data-i="${i}" title="${t('nt.lookT')}">${t('nt.look')}</button>`
   +(n.hasWorld?`<button type="button" class="nt${n.ctx>=2?' on':''}" data-nact="ctx" data-i="${i}" title="${t('nt.ctxT')}">${t('nt.ctx')}</button>`:'')
-  +(n.lvAdj?`<span class="nlv">${t('nt.level',{n:n.level+1})}</span>`:'')+`</div>`:'';
+  +(n.lvAdj?`<span class="nlv">${(n.tier>=TH.levels.EXPERT?t('nt.lvExpert'):n.tier>=TH.levels.ADULT?t('nt.lvAdult'):t('nt.level',{n:n.tier}))}</span>`:'')+`</div>`:'';
  return `<div class="note${c?'':' bw'}${n.look?' look-'+n.look:''}"${n.type?` data-t="${n.type}"`:''} data-age="${n.age||''}"${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2 class="hl">${n.deco||th.deco} ${esc(title)}</h2>${ptype?`<div class="ptype">${esc(ptype)}</div>`:''}${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
 }
 const adult=()=>`<div class="adult">${t('note.adult')}</div>`;

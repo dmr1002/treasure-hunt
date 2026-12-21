@@ -16,15 +16,16 @@ const {hs,rngFrom}=TH.util, t=TH.t;
 /* ---------- levels: 0 (pre-reader) .. 4 ---------- */
 // one profile per age from 3 to 18, and one adult profile for 19-120: [puzzle level (structure 0..4), fine difficulty 0..1 inside it]
 const AGE={3:[0,.15],4:[0,.45],5:[0,.8],6:[1,.3],7:[1,.75],8:[2,.3],9:[2,.75],10:[3,.2],11:[3,.5],12:[3,.8],13:[4,.1],14:[4,.25],15:[4,.4],16:[4,.55],17:[4,.7],18:[4,.85]};
-const ADULT=19;
+const ADULT=19,EXPERT=20;// EXPERT is reachable only with the note's "harder" button
 const tierOf=a=>+a>=ADULT?ADULT:Math.max(3,Math.min(18,Math.round(+a)||8));
-const base=a=>tierOf(a)===ADULT?4:AGE[tierOf(a)][0];
-const ageDf=a=>tierOf(a)===ADULT?1:AGE[tierOf(a)][1];
+const lvOfTier=t=>t>=ADULT?4:AGE[t][0], dfOfTier=t=>t>=ADULT?1:AGE[t][1];
+const base=a=>lvOfTier(tierOf(a));
+const ageDf=a=>dfOfTier(tierOf(a));
 /* difficulty 1..10 is relative to the age: 1-2 drop a level, 9-10 add one, and df (0..1) fine-tunes each puzzle */
 const dnOf=(st,kid)=>+(kid&&kid.diff)||+st.diffN||5;
 function forAge(age,st,dn){if(age<6)return 0;const b=base(age);dn=dn||+st.diffN||5;const s=dn<=2?-1:dn>=9?1:0;return Math.max(0,Math.min(4,b+s))}
 const dfOf=dn=>(dn-1)/9;
-TH.levels={base,forAge,dnOf,dfOf,tierOf,ageDf,ADULT,MAX:4};
+TH.levels={base,forAge,dnOf,dfOf,tierOf,ageDf,ADULT,EXPERT,MAX:4};
 
 // the place parser of the current language
 TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
@@ -85,7 +86,10 @@ function plan(st){
   const lo=age<6?0:Math.max(0,b-1),hi=age<6?0:Math.min(4,b+1);
   // the first note warms up: a level lower for kids, an easier version of the same level from age 10
   let dAdj=0;if(i===0){if(age<10)lv=Math.max(lo,lv-1);else dAdj=-.25}else if(i===climax){if(lv<hi)lv++;else dAdj=.15}
-  const no=noteOpt(st,i,p.text);if(no.lv)lv=Math.max(0,Math.min(4,lv+no.lv));
+  const no=noteOpt(st,i,p.text);
+  // the note's easier/harder buttons walk the age ladder two years per click: down to the level of a 3-year-old, up past adults to "experts"
+  let tier=tierOf(age),dfB=ageDf(age);
+  if(no.lv){tier=Math.max(3,Math.min(EXPERT,tier+2*no.lv));lv=lvOfTier(tier);dfB=dfOfTier(tier);dAdj=tier===EXPERT?.2:0}
   const grade=gradeOf(st,age);
   let cands=[];
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
@@ -104,7 +108,7 @@ function plan(st){
   const pool=[...new Set(allowed.concat(sPool))];
   const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name}));
   if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
-  notes.push({p,kid,age,lv,type,sk,df:Math.max(0,Math.min(1,ageDf(age)+(dn-5)*.07+dAdj)),tier:tierOf(age),adult:tierOf(age)===ADULT,grade,bankOff,typeOpts,pinned:!!no.type});
+  notes.push({p,kid,age,lv,type,sk,df:Math.max(0,Math.min(1,dfB+(dn-5)*.07+dAdj)),tier,adult:tier>=ADULT,expert:tier===EXPERT,grade,bankOff,typeOpts,pinned:!!no.type});
  });
  if(st.longc&&st.longc!=='none'&&N){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
@@ -171,7 +175,7 @@ async function hunt(st,seed){
   const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?TH.data.he.RECALL[Math.floor(lr()()*TH.data.he.RECALL.length)]:null;
   if(st.longGame||DEEP[n.type]){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
   TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);
-  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult});
+  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert});
   TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
   const sc=story&&story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
@@ -181,7 +185,7 @@ async function hunt(st,seed){
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
    story:story?{chapter:sc||(nStory||story).ch[i%(nStory||story).ch.length],scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
-   typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,ctx:ctxLv,hasWorld:!!world,
+   typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
    intro:!story&&i===0?{names,text:th.intro}:null,
    piece:mp&&mp.own[i].length?mp.own[i].map(j=>({n:j+1,letter:mp.L[j]})):null,

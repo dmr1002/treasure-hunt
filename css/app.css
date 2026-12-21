@@ -718,3 +718,107 @@ input[type=range]:focus-visible{outline:3px solid var(--accent);outline-offset:4
 .note.look-ticket .frame{border-radius:4px;border-width:2px;background:radial-gradient(circle at 0 50%,transparent 14px,#fff 15px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 14px,#fff 15px) right/51% 100% no-repeat}
 .note p.arrive{margin:0 0 6px;padding:5px 10px;border-inline-start:4px solid var(--c,#000);background:var(--t,#f2f2f2);border-radius:6px;font-weight:600;font-size:.92em}
 .note p.arrive small{font-weight:500}
+
+/* ===== note design system v2: hierarchy, spacing, scalable puzzle parts =====
+   headline → one instruction line → the puzzle (centred in the free space) → answer boxes → footer.
+   Everything inside .body is sized in em so TH.render.fit() can scale a note up to fill it. */
+.note .head{margin-bottom:12px}
+.note .ptype{font-size:12.5px;letter-spacing:.6px;color:#555;margin-top:3px}
+.note .ptype::before{content:"◆ ";font-size:.8em;color:var(--c)}
+.bw .ptype::before{color:#000}
+.note .body{line-height:1.45}
+/* instruction lines */
+.note .body>p:not(.chap,.intro,.arrive,.tease){margin:0 0 .35em;font-weight:500;text-wrap:pretty}
+.note .body>p:not(.chap,.intro,.arrive,.tease):first-of-type{font-weight:600}
+.note .body>p b{font-weight:800}
+/* the puzzle sits in the middle of the free space, the footer stays at the bottom */
+.note .body>p:not(.chap,.intro,.arrive,.tease)+:not(p){margin-top:auto}
+.note .body>.boxes:last-of-type,.note .body>.boxes:last-child{margin-bottom:auto}
+.note .body:not(:has(>.nfoot,>.adult))::after{content:"";margin-top:auto}
+.nfoot{padding-top:8px}
+/* answer boxes: one consistent style everywhere */
+.note .box{width:2em;height:2.2em;border-radius:7px;border-bottom-width:4.5px;box-sizing:border-box}
+.note:is([data-age="4"],[data-age="5"],[data-age="6"],[data-age="7"]) .box{width:2em;height:2.15em}
+.note .boxes{gap:.3em;margin-top:.6em;row-gap:.45em}
+.note .boxes>span{font-weight:600;font-size:.9em;margin:0 .15em}
+.note .boxes .gap{width:.9em}
+.note .box.sm{width:1.45em;height:1.55em;border-bottom-width:3.5px;margin-inline-start:.3em}
+.note .tb{width:1.3em;height:1.4em;border-bottom-width:3.5px;box-sizing:border-box}
+.note .tb.hi{border-width:3.5px;border-bottom-width:5px;background:#d6d6d6}
+/* long answers (whole-sentence ciphers): smaller boxes so the text above them keeps a readable size */
+.note .boxes:has(>:nth-child(16)) .box{width:1.6em;height:1.75em;border-bottom-width:3.5px;border-radius:6px}
+.note .boxes:has(>:nth-child(26)) .box{width:1.35em;height:1.5em;border-width:1.8px;border-bottom-width:3px;border-radius:5px}
+.note .boxes:has(>:nth-child(26)){gap:.2em}
+.note .boxes:has(>:nth-child(26)) .gap{width:.6em}
+/* keys, legends, alphabet tables: same thin ink, same cell rhythm */
+.note table.key{margin:.3em auto .2em}
+.note table.key td{width:1.75em;border-width:1.5px;padding:.08em 0}
+.note table.key tr:nth-child(odd) td{background:#f3f3f3}
+.note table.abc{width:100%;table-layout:fixed;margin:.55em auto 0}
+.note table.abc td{width:auto;font-size:.7em;font-weight:600;border-width:1.3px;padding:.05em 0}
+.note table.abc tr.n td{font-size:.6em;font-weight:500;background:#f3f3f3}
+.note .strip{margin:.5em 0 0}
+.note .strip span{flex:1;width:auto;font-size:.72em;font-weight:600;border-width:1.3px}
+/* ciphers / scrambles */
+.note .scramble{font-size:1.6em;margin:.25em 0;letter-spacing:.12em}
+.note .cipher{margin:.25em 0}
+/* math */
+.note .math{gap:.35em;row-gap:.5em;margin-top:.3em}
+.note .ex{width:auto!important;min-width:2.6em;border-radius:8px;padding:.18em .35em 0;border-width:1.8px}
+.note .ex .q{font-size:.72em;font-weight:600}
+.note .ex .a{height:1.55em;border-top-width:1.8px}
+.note .wsep{width:.9em}
+/* count / sound / picture / move (youngest) */
+.note .cntbox{font-size:1.7em;padding:.05em .55em;border-width:2.5px;border-radius:14px;margin:.1em auto .3em}
+.note .pics{gap:.8em;margin:.2em 0 .4em}
+.note .pics .emo{font-size:2.5em}
+.note .pics.opts .opt,.note .pics .opt{padding:.15em .45em;border-radius:16px}
+.note .opt .stars{font-size:.7em}
+.note .moves{gap:.7em!important;margin:.1em 0 .4em}
+.note .mv{padding:.25em .6em;border-radius:14px;font-size:.85em;max-width:12em}
+.note .mv .emo{font-size:2.1em}
+.note .pic.sm .emo{font-size:4.6em}
+.note .pic .emo{font-size:6.5em}
+/* trivia: question and its boxes on one line */
+.note .triv{margin:.1em 0}
+.note .triv li{display:flex;align-items:center;justify-content:space-between;gap:.7em;margin-bottom:.3em;font-size:.88em;padding-bottom:.25em;border-bottom:1px dotted #999}
+.note .triv li>div:first-child{flex:1;line-height:1.3}
+.note .triv .trow{margin:0;flex:none;direction:rtl}
+/* lists of clues */
+.note .clues{margin:.2em 0 .4em}.note .clues li{margin-bottom:.15em}
+.note .riddles li{margin-bottom:.35em}
+/* lock doors / logic seats / impostor */
+.note .doors{gap:.45em;margin-top:.2em}
+.note .door{min-width:5em;padding:.3em .5em;border-width:2px;font-size:.85em;line-height:1.25}
+.note .door b{font-size:1.35em;letter-spacing:.15em}
+.note .seats{gap:.5em;margin:.2em 0 .3em}
+.note .seat{min-width:5.5em;padding:.25em .5em;font-size:.9em}
+/* grids: diff, word search, coords, phone */
+.note .grid5 td{width:1.5em;height:1.4em;border-width:1.3px}
+.note .diffs{gap:1.4em}.note .diffs small{font-weight:700;font-size:.7em;letter-spacing:.5px}
+.note .wsg td{width:1.45em;height:1.45em;border-color:#888}
+.note .wsl{font-size:.9em;font-weight:600}
+.note .pad td{width:2.5em;height:1.95em;font-size:.95em;font-weight:700}
+.note .pad small{font-size:.55em;font-weight:500}
+.note .crd{border-radius:7px;padding:.02em .35em}
+/* maze */
+.note .maze-wrap{margin-top:.2em}
+.note .maze-wrap .st,.note .maze-wrap .en{font-size:.8em;width:6em}
+.note .maze-wrap .emo{font-size:2.6em}
+.note .maze-wrap canvas{border-radius:4px}
+/* shadow / mirror */
+.note .shadow{flex:1;align-items:center}
+.note canvas.mirror{margin:.4em auto .2em;max-height:100%}
+/* jigsaw piece footer */
+.note .piece span{border-width:1.8px;min-width:1.6em}
+/* maze: the board takes whatever height is left (between a readable minimum and a comfortable maximum) */
+.note .maze-wrap{flex:1 1 0;min-height:240px;align-items:stretch}
+.note .maze-wrap~.boxes{margin-top:.35em}
+.note .maze-wrap:has(canvas[data-maze="0"]){min-height:222px}
+.note .maze-wrap canvas{height:100%!important;width:auto!important;aspect-ratio:1/1;max-height:310px;align-self:center}
+/* shadow: the silhouette grows into the free space */
+.note .shadow{flex:1 1 0;min-height:215px;margin-top:.3em}
+.note .shadow canvas{height:100%!important;width:auto!important;aspect-ratio:1/1;max-height:270px;align-self:center}
+/* move: wider cards, one line of text each */
+.note .mv{max-width:none;min-width:7.5em;font-weight:500}
+.note .mv .dots{font-size:.9em}

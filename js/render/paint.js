@@ -20,7 +20,7 @@ function drawMirror(cv){
  cv.style.width='560px';cv.style.height=Math.round(560*cv.height/W)+'px';
 }
 function drawShadow(cv){
- const x=cv.getContext('2d'),W=cv.width;x.clearRect(0,0,W,W);x.font=`${Math.round(W*.78)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';
+ const x=cv.getContext('2d'),W=cv.width;x.clearRect(0,0,W,W);x.font=`${Math.round(W*.86)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';
  x.fillText(cv.dataset.shadow,W/2,W/2+W*.04);const d=x.getImageData(0,0,W,W),a=d.data;
  for(let i=0;i<a.length;i+=4){if(a[i+3]>40){a[i]=a[i+1]=a[i+2]=95;a[i+3]=255}else a[i+3]=0}x.putImageData(d,0,0);
 }
@@ -47,13 +47,14 @@ function drawMaze(cv,seed){
  st.style.alignSelf='flex-start';st.style.marginTop='0';en.style.alignSelf='flex-end';
 }
 function fit(root){
+ // start large (the puzzle should fill the note) and step down until the note fits; boxes, keys and
+ // tables are sized in em, so they scale with the text
  root.querySelectorAll('.note').forEach(note=>{
-  const frame=note.querySelector('.frame'),body=note.querySelector('.body');
-  let fs=(+note.dataset.age&&+note.dataset.age<=7)?23:20;body.style.setProperty('--fs',fs+'px');
-  while(fs>12&&frame.scrollHeight>frame.clientHeight+1){fs-=1;body.style.setProperty('--fs',fs+'px');
-   note.querySelectorAll('.box').forEach(b=>{b.style.width=Math.round(fs*2)+'px';b.style.height=Math.round(fs*2.2)+'px'});
-   note.querySelectorAll('.ex').forEach(b=>{b.style.width=Math.round(fs*2.6)+'px'});
-  }
+  const frame=note.querySelector('.frame'),body=note.querySelector('.body');if(!frame||!body)return;
+  const age=+note.dataset.age||0;
+  let fs=age&&age<=7?27:age&&age<=12?24:23;body.style.setProperty('--fs',fs+'px');
+  note.querySelectorAll('.box,.ex').forEach(b=>{b.style.width='';b.style.height=''});
+  while(fs>12&&frame.scrollHeight>frame.clientHeight+1){fs-=1;body.style.setProperty('--fs',fs+'px')}
  });
 }
 function paint(root,seed){

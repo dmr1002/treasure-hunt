@@ -6,7 +6,7 @@
 const {esc}=TH.util;
 const SIZE=[5,7,9,12,14];
 // grid side per age (3..18) and for adults (19): grows a little every year
-const BY_TIER={6:6,7:7,8:8,9:9,10:10,11:11,12:11,13:12,14:12,15:13,16:13,17:14,18:14,19:15};
+const BY_TIER={6:6,7:7,8:8,9:9,10:10,11:11,12:11,13:12,14:12,15:13,16:13,17:14,18:14,19:15,20:16};
 
 /* recursive-backtracker maze, entrance top-right (cell n-1), exit bottom-left (cell n*(n-1)). walls: [t,r,b,l] */
 function gen(n,r){
