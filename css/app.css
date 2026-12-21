@@ -490,6 +490,11 @@ html[dir=ltr] #adv .chk input:checked{background-position:calc(100% - 2px) 50%}
 #themeChips .chip .e{font-size:26px;line-height:1}
 #themeChips .chip{order:2}#themeChips .chip[data-v=none]{order:0}#themeChips .chip[data-v=other]{order:1}
 .note .recall{margin-top:12px;border:2px dashed currentColor;border-radius:10px;padding:8px 10px}.note .recall p{margin:0}.note .recall .boxes{margin-top:8px}
+.fb-line{text-align:center;margin:10px 0 0}.linkbtn{border:0;background:none;color:var(--accent);font:600 15px Heebo,Rubik,sans-serif;cursor:pointer;min-height:44px;padding:6px 10px;text-decoration:underline;text-underline-offset:3px}
+.fb-rate{display:flex;justify-content:center;gap:6px;margin:6px 0 12px}.fb-rate label{cursor:pointer}.fb-rate input{position:absolute;opacity:0;pointer-events:none}.fb-rate span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-size:28px;filter:grayscale(1);opacity:.6;transition:.15s}.fb-rate input:checked+span,.fb-rate label:hover span{filter:none;opacity:1;background:var(--accent-soft);transform:scale(1.12)}.fb-rate input:focus-visible+span{outline:2px solid var(--accent)}
+#fbForm textarea{height:92px;min-height:0;resize:vertical}
+#fbForm textarea,#fbForm input[type=text]{width:100%;box-sizing:border-box;margin-bottom:8px;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--field);color:var(--ink)}
+#fbDlg .err{color:#c0392b}
 /* ===== printable notes (always black on white) ===== */
 .note .ptype{font-size:12px;font-weight:500;color:#444;margin-top:2px;letter-spacing:.2px}
 .note .hl{margin:0}

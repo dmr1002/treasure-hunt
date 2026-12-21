@@ -258,6 +258,7 @@
    <button type="button" id="installBtn" hidden data-i18n="ui.install">התקנה בטלפון</button>
    <button type="button" id="shareBtn" data-i18n="ui.share">שיתוף עם הורים אחרים</button>
   </div></footer>
+<p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.btn">💬 יש לכם הערה או רעיון? ספרו לנו</button></p>
 <div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו פתקים</button></div>
 
 <dialog id="shareDlg" class="dlg" aria-labelledby="shareH">
@@ -268,11 +269,26 @@
  <p class="url" dir="ltr" id="shareUrl"></p>
  <div class="dlg-acts"><button type="button" class="go" id="shareNative" data-i18n="share.now">📤 שיתוף</button><a class="outl btnlike" id="shareWa" target="_blank" rel="noopener" data-i18n="share.wa">וואטסאפ</a><button type="button" class="outl" id="shareCopy" data-i18n="share.copy">העתקת קישור</button></div>
 </dialog>
+<dialog id="fbDlg" class="dlg" aria-labelledby="fbH">
+ <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
+ <form id="fbForm">
+  <h2 id="fbH" data-i18n="fb.h">מה דעתכם?</h2>
+  <div class="fb-rate" role="radiogroup" aria-label="דירוג" data-i18n-attr="aria-label:fb.rateL">
+   <label><input type="radio" name="fbRate" value="1"><span>😞</span></label><label><input type="radio" name="fbRate" value="2"><span>🙁</span></label><label><input type="radio" name="fbRate" value="3"><span>😐</span></label><label><input type="radio" name="fbRate" value="4"><span>🙂</span></label><label><input type="radio" name="fbRate" value="5"><span>😍</span></label>
+  </div>
+  <textarea id="fbText" rows="3" placeholder="מה אהבתם? מה חסר?" data-i18n-attr="placeholder:fb.textPh" aria-label="הערה"></textarea>
+  <input type="text" id="fbContact" placeholder="איך לחזור אליכם (לא חובה)" data-i18n-attr="placeholder:fb.contactPh" aria-label="איך לחזור אליכם">
+  <p class="err" id="fbErr" hidden data-i18n="fb.empty">בחרו פרצוף או כתבו משהו קטן</p>
+  <div class="dlg-acts"><button type="submit" class="go" id="fbSend" data-i18n="fb.send">שליחה</button></div>
+ </form>
+ <div id="fbThanks" hidden><div class="done-emo" aria-hidden="true">🙏</div><h2 data-i18n="fb.thanks">תודה רבה!</h2><p data-i18n="fb.thanksSub">קראנו כל מילה.</p></div>
+</dialog>
 <dialog id="doneDlg" class="dlg done" aria-labelledby="doneH">
  <div class="done-emo" aria-hidden="true">🎉</div>
  <h2 id="doneH" data-i18n="done.h">המשחק נוצר!</h2>
  <p id="doneText"></p>
  <div class="dlg-acts"><button type="button" class="go" id="donePdf" data-i18n="done.pdf">הורדת PDF</button><button type="button" class="outl" id="donePrint" data-i18n="done.print">הדפסה</button><button type="button" class="outl" id="doneSee" data-i18n="done.see">לראות את הפתקים</button></div>
+ <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.done">💬 איך היה? ספרו לנו</button></p>
 </dialog>
 <div class="scrim" id="huntsScrim"></div>
 <aside class="hdrawer" id="huntsDrawer" role="dialog" aria-modal="true" aria-labelledby="huntsTitle" hidden>
@@ -345,6 +361,8 @@
 <script src="js/store.js"></script>
 <script src="js/nikud.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/feedback/config.js"></script>
+<script src="js/feedback/feedback.js"></script>
 <script src="js/export.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/boot.js"></script>
