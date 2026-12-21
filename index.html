@@ -80,6 +80,7 @@
   <div class="chips" id="themeChips" role="radiogroup" aria-label="נושא" data-i18n-attr="aria-label:form.themeLabel"></div>
   <select id="theme" class="sr" tabindex="-1" aria-hidden="true"></select>
   <input type="text" id="themeOther" placeholder="כתבו את הנושא, למשל: חדי קרן" hidden data-i18n-attr="placeholder:form.themeOtherPh">
+  <div id="thParRow" class="th-par" hidden><label class="help" for="thParasha" data-i18n="lesson.parashaL">איזו פרשה?</label><select id="thParasha"></select></div>
   <div id="storyBox">
   <label class="lbl" for="story" data-i18n="form.story" style="margin:10px 0 0;font-weight:500">עלילה (לא חובה)</label>
   <select id="story"></select>
@@ -88,26 +89,10 @@
  </fieldset>
  <fieldset>
    <legend data-i18n="form.final"><span class="step s5">5</span>מה קורה בסוף המשחק?</legend>
-   <p class="help" data-i18n="form.finHelp">בחרו איך מגיעים לאוצר בסוף.</p>
-   <div class="fincards" role="radiogroup">
-    <label><input type="radio" name="fin" id="finPlace" value="place"><span><b data-i18n="form.finPlace">🎁 הפתק האחרון מוביל לאוצר</b><small data-i18n="form.finPlaceSub">הפתק האחרון מגלה את המקום שבו החבאתם את האוצר עצמו.</small></span></label>
-    <label><input type="radio" name="fin" id="finPw" value="pw"><span><b data-i18n="form.finPw">🔑 סיסמה שאומרים להורים</b><small data-i18n="form.finPwSub">בפתק האחרון מגלים מילה סודית. אומרים אותה להורה ומקבלים את האוצר.</small></span></label>
-   </div>
-   <div id="pwBox" style="display:flex;flex-direction:column;gap:8px">
-    <label class="help" for="password" data-i18n="form.password">הסיסמה (ריק = לפי הנושא)</label>
-    <input type="text" id="password" placeholder="המטמון שלנו">
-   </div>
-   <p class="help" id="placeHelp" hidden data-i18n="form.placeHelp">הפתק האחרון מוביל למקום האחרון ברשימה. שם מחביאים את האוצר, ואין פתק נוסף.</p>
+   <label class="chk fin-chk"><input type="checkbox" id="finPw" checked><span data-i18n="form.finPwChk">בסוף מגלים סיסמה ואומרים אותה לכם</span></label>
+   <p class="help fin-h" id="finHelp"></p>
+   <div id="pwBox" class="fin-pw"><input type="text" id="password" placeholder="הסיסמה (ריק = לפי הנושא)" aria-label="הסיסמה"></div>
   </fieldset>
- <fieldset id="namesBox">
-  <legend data-i18n="form.names"><span class="step s6">6</span>שמות הילדים (לא חובה)</legend>
-  <label class="chk" data-i18n="form.useNames"><input type="checkbox" id="useNames">להוסיף שמות ילדים לפתקים</label>
-  <div id="namesIn" hidden>
-   <input type="text" id="names" placeholder="למשל: נועה ואיתי" data-i18n-attr="placeholder:form.namesPh">
-   <p class="help" data-i18n="form.namesHelp">יופיעו בפתק הראשון.</p>
-  </div>
-  <p class="help" id="namesFam" hidden data-i18n="form.namesFam">כתבו את השמות ליד כל גיל ברשימת הילדים למעלה.</p>
- </fieldset>
 
 
 
@@ -117,6 +102,7 @@
 
 
 
+ <button type="submit" class="go" id="goBtn" data-i18n="ui.go">צרו את המשחק</button>
  <details id="adv">
   <summary class="adv-sum">
    <span class="adv-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
@@ -136,6 +122,16 @@
      <span class="adv-ci" style="--k:var(--c2)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9"/></svg></span>
      <span><h3 id="advGameH" data-i18n="adv.game">חוויית המשחק</h3><small data-i18n="adv.gameSub">כמה זמן זה לוקח ואיך זה נגמר</small></span>
     </header>
+
+    <fieldset id="namesBox" class="adv-row">
+     <legend data-i18n="form.names">שמות הילדים (לא חובה)</legend>
+     <label class="chk" data-i18n="form.useNames"><input type="checkbox" id="useNames">להוסיף שמות ילדים לפתקים</label>
+     <div id="namesIn" hidden>
+      <input type="text" id="names" placeholder="למשל: נועה ואיתי" data-i18n-attr="placeholder:form.namesPh">
+      <p class="help" data-i18n="form.namesHelp">יופיעו בפתק הראשון.</p>
+     </div>
+     <p class="help" id="namesFam" hidden data-i18n="form.namesFam">כתבו את השמות ליד כל גיל ברשימת הילדים למעלה.</p>
+    </fieldset>
 
     <fieldset id="lessonBox" class="adv-row">
      <legend data-i18n="form.lessonTop">מערך שיעור</legend>
@@ -160,6 +156,8 @@
 
     <fieldset class="adv-row">
      <legend data-i18n="form.longL">משחק ארוך</legend>
+     <label class="chk" data-i18n="form.onePer"><input type="checkbox" id="onePer">חידות ארוכות: חידה אחת בכל דף</label>
+     <p class="help" data-i18n="form.onePerHelp">כל פתק מקבל דף A4 שלם עם חידה גדולה וארוכה יותר. יותר דפים להדפסה.</p>
      <label class="chk" data-i18n="form.longGame"><input type="checkbox" id="longGame">כל משימה ארוכה יותר: הודעות שלמות בכתב סתרים, יותר שאלות ויותר שלבים</label>
      <p class="help" data-i18n="form.longHelp">כשרוצים שהציד יימשך הרבה יותר זמן. מגיל 7 בערך ההודעות המוצפנות הופכות למשפטים שלמים.</p>
     </fieldset>
@@ -239,7 +237,6 @@
   </div>
  </details>
 
- <button type="submit" class="go" data-i18n="ui.go">צרו פתקים</button>
 </form>
 
 <section class="out">
@@ -259,7 +256,7 @@
    <button type="button" id="shareBtn" data-i18n="ui.share">שיתוף עם הורים אחרים</button>
   </div></footer>
 <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.btn">💬 יש לכם הערה או רעיון? ספרו לנו</button></p>
-<div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו פתקים</button></div>
+<div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו את המשחק</button></div>
 
 <dialog id="shareDlg" class="dlg" aria-labelledby="shareH">
  <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
@@ -268,6 +265,22 @@
  <div class="qrbig" id="shareQr"></div>
  <p class="url" dir="ltr" id="shareUrl"></p>
  <div class="dlg-acts"><button type="button" class="go" id="shareNative" data-i18n="share.now">📤 שיתוף</button><a class="outl btnlike" id="shareWa" target="_blank" rel="noopener" data-i18n="share.wa">וואטסאפ</a><button type="button" class="outl" id="shareCopy" data-i18n="share.copy">העתקת קישור</button></div>
+</dialog>
+<div id="nbar" class="nbar" hidden data-html2canvas-ignore><div class="nbar-h"><span id="nbarT"></span><button type="button" class="dlg-x nbar-x" data-barx aria-label="סגירה">×</button></div><div id="nbarB" class="nbar-b"></div></div>
+<dialog id="neDlg" class="dlg ne" aria-labelledby="neH">
+ <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
+ <form id="neForm">
+  <h2 id="neH"></h2>
+  <label class="lbl" for="neStory" data-i18n="ne.story">שורת הסיפור (מעל החידה)</label>
+  <textarea id="neStory" rows="2" maxlength="220"></textarea>
+  <div id="neMsgBox"><label class="lbl" for="neMsg" data-i18n="ne.msg">ההודעה הסודית (מה שמפענחים)</label>
+   <textarea id="neMsg" rows="3"></textarea>
+   <p class="ne-need"><span data-i18n="ne.need">חייב להופיע בהודעה:</span> <b id="nePlace"></b> <button type="button" class="linkbtn" id="neAdd" data-i18n="ne.add">+ הוספה</button> <span class="ne-count" id="neCount"></span></p></div>
+  <p class="help" id="neNoMsg" hidden data-i18n="ne.noMsg">בסוג המשימה הזה אין הודעה מוצפנת. אפשר לערוך את שורת הסיפור.</p>
+  <p class="ne-err" id="neErr" role="alert" hidden></p>
+  <div class="dlg-acts"><button type="submit" class="go" id="neSave" data-i18n="ne.save">שמירה</button><button type="button" class="outl" data-close data-i18n="ne.cancel">ביטול</button></div>
+  <p class="fb-line"><button type="button" class="linkbtn" id="neReset" data-i18n="ne.reset">↺ חזרה לטקסט המקורי</button></p>
+ </form>
 </dialog>
 <dialog id="fbDlg" class="dlg" aria-labelledby="fbH">
  <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
@@ -287,7 +300,8 @@
  <div class="done-emo" aria-hidden="true">🎉</div>
  <h2 id="doneH" data-i18n="done.h">המשחק נוצר!</h2>
  <p id="doneText"></p>
- <div class="dlg-acts"><button type="button" class="go" id="donePdf" data-i18n="done.pdf">הורדת PDF</button><button type="button" class="outl" id="donePrint" data-i18n="done.print">הדפסה</button><button type="button" class="outl" id="doneSee" data-i18n="done.see">לראות את הפתקים</button></div>
+ <p class="done-fix" data-i18n="done.fix">רוצים לשנות משימה? בכל פתק יש כפתורים: קל יותר, קשה יותר, חידה אחרת, ו-✏️ לעריכת הטקסט.</p>
+ <div class="dlg-acts"><button type="button" class="go" id="doneSee" data-i18n="done.see">לעבור על הפתקים</button><button type="button" class="outl" id="donePdf" data-i18n="done.pdf">הורדת PDF</button><button type="button" class="outl" id="donePrint" data-i18n="done.print">הדפסה</button></div>
  <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.done">💬 איך היה? ספרו לנו</button></p>
 </dialog>
 <div class="scrim" id="huntsScrim"></div>
@@ -353,6 +367,7 @@
 <script src="js/data/he/quiz-science.js"></script>
 <script src="js/data/he/quiz-hebrew.js"></script>
 <script src="js/data/he/worlds.js"></script>
+<script src="js/data/he/heroes.js"></script>
 <script src="js/puzzles/parashaq.js"></script>
 <!-- engine, renderers, app -->
 <script src="js/engine.js"></script>

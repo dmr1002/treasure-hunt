@@ -16,7 +16,8 @@ function noteHtml(n,i,st,th,body,title,ptype){
   +`<button type="button" class="nt" data-nact="theme" data-i="${i}" title="${t('nt.themeT')}">${t('nt.theme')}</button>`
   +`<button type="button" class="nt" data-nact="look" data-i="${i}" title="${t('nt.lookT')}">${t('nt.look')}</button>`
   +(n.hasWorld?`<button type="button" class="nt${n.ctx>=2?' on':''}" data-nact="ctx" data-i="${i}" title="${t('nt.ctxT')}">${t('nt.ctx')}</button>`:'')
-  +(n.lvAdj?`<span class="nlv">${(n.tier>=TH.levels.EXPERT?t('nt.lvExpert'):n.tier>=TH.levels.ADULT?t('nt.lvAdult'):t('nt.level',{n:n.tier}))}</span>`:'')+`</div>`:'';
+  +`<button type="button" class="nt" data-nact="edit" data-i="${i}" title="${t('nt.editT')}">${t('nt.edit')}</button>`
+  +`<span class="nlv">${(n.tier>=TH.levels.EXPERT?t('nt.lvExpert'):n.tier>=TH.levels.ADULT?t('nt.lvAdult'):t('nt.level',{n:n.tier}))}${n.userMsg||n.userStory!=null?' · ✏️':''}</span>`+`</div><button type="button" class="nchip" data-nsel="${i}" data-html2canvas-ignore>${t('nt.chip')}</button>`:'';
  return `<div class="note${c?'':' bw'}${n.look?' look-'+n.look:''}"${n.type?` data-t="${n.type}"`:''} data-age="${n.age||''}"${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2 class="hl">${n.deco||th.deco} ${esc(title)}</h2>${ptype?`<div class="ptype">${esc(ptype)}</div>`:''}${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
 }
 const adult=()=>`<div class="adult">${t('note.adult')}</div>`;
@@ -24,7 +25,8 @@ const adult=()=>`<div class="adult">${t('note.adult')}</div>`;
 function noteBody(n,th){
  let body=n.puzzleHtml;
  const arr=n.arrive?`<p class="arrive">📍 ${esc(n.arrive.line)}${n.arrive.extra?`<br><small>${esc(n.arrive.extra)}</small>`:''}</p>`:'';
- if(n.story)body=`<p class="chap${n.story.scene?' scene':''}">${esc(n.story.chapter)} ${esc(n.story.intro)}</p>`+body;
+ if(n.userStory!=null){if(n.userStory)body=`<p class="chap">${esc(n.userStory)}</p>`+body}
+ else if(n.story)body=`<p class="chap${n.story.scene?' scene':''}">${esc(n.story.chapter)} ${esc(n.story.intro)}</p>`+body;
  else if(n.intro)body=`<p class="intro">${n.intro.names?'<b>'+t('note.toHtml',{names:esc(n.intro.names)})+'</b> ':''}${esc(n.intro.text)}</p>`+body;
  const foot=[];
  if(n.piece)foot.push(`<div class="piece">🧩 ${n.piece.map(x=>`<span><small>${x.n}</small>${x.letter}</span>`).join('')}</div>`);
@@ -107,7 +109,9 @@ function render(m){
  out.push(noteHtml({final:true,age:f.age,kidLabel:f.kidLabel},notes.length,st,th,finalBody(f)+(f.adult?adult():''),f.title,f.typeName||''));
  let html='';
  if(m.story)html+=prologuePage(m);
- for(let i=0;i<out.length;i+=2)html+=`<div class="page" data-theme="${esc(st.theme)}">${out[i]}${out[i+1]?out[i+1]:''}</div>`;
+ // "one long puzzle per page" (Advanced): one note fills a whole A4 page
+ const per=st.onePer?1:2;
+ for(let i=0;i<out.length;i+=per)html+=`<div class="page${per===1?' one':''}" data-theme="${esc(st.theme)}">${out.slice(i,i+per).join('')}</div>`;
  if(st.cert!==false)html+=certPage(m);
  if(st.solutions)html+=solutionPages(m);
  return html;

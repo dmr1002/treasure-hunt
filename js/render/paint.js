@@ -52,9 +52,12 @@ function fit(root){
  root.querySelectorAll('.note').forEach(note=>{
   const frame=note.querySelector('.frame'),body=note.querySelector('.body');if(!frame||!body)return;
   const age=+note.dataset.age||0;
-  let fs=age&&age<=7?27:age&&age<=12?24:23;body.style.setProperty('--fs',fs+'px');
+  let fs=(age&&age<=7?27:age&&age<=12?24:23)+(note.closest('.page.one')?8:0);body.style.setProperty('--fs',fs+'px');
   note.querySelectorAll('.box,.ex').forEach(b=>{b.style.width='';b.style.height=''});
   while(fs>12&&frame.scrollHeight>frame.clientHeight+1){fs-=1;body.style.setProperty('--fs',fs+'px')}
+  // still too tall (a long story line above a maze or a mirror message): shrink the drawings a little at a time
+  const cvs=[...note.querySelectorAll('canvas')].filter(c=>c.style.width);
+  for(let k=0;k<8&&cvs.length&&frame.scrollHeight>frame.clientHeight+1;k++)cvs.forEach(c=>{['width','height'].forEach(d=>{const v=parseFloat(c.style[d]);if(v)c.style[d]=Math.round(v*.9)+'px'})});
  });
 }
 function paint(root,seed){

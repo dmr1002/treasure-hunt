@@ -495,6 +495,42 @@ html[dir=ltr] #adv .chk input:checked{background-position:calc(100% - 2px) 50%}
 #fbForm textarea{height:92px;min-height:0;resize:vertical}
 #fbForm textarea,#fbForm input[type=text]{width:100%;box-sizing:border-box;margin-bottom:8px;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--field);color:var(--ink)}
 #fbDlg .err{color:#c0392b}
+/* section 5 as one small checkbox line */
+.fin-chk{min-height:44px;font-size:14.5px;gap:10px}.fin-chk input{width:20px;height:20px;accent-color:var(--accent)}
+.fin-h{font-size:12.5px;color:var(--soft);margin:-6px 0 4px;padding-inline-start:30px}
+.fin-pw{padding-inline-start:30px}.fin-pw input{max-width:280px;font-size:16px}
+/* create button: visibly working */
+@keyframes shim{to{background-position:-250% 0}}
+.go.busy{pointer-events:none;background:linear-gradient(90deg,var(--accent) 0 40%,color-mix(in srgb,var(--accent) 65%,#fff) 50%,var(--accent) 60% 100%) 0 0/250% 100%!important;animation:shim 1s linear infinite;color:var(--accent-ink)!important}
+.done-fix{font-weight:700;color:var(--ink)!important;font-size:15px}
+@keyframes nflash{0%{box-shadow:0 0 0 10px var(--accent-soft)}100%{box-shadow:0 0 0 0 transparent}}
+.note.nflash{animation:nflash .8s ease-out}
+/* note controls: instant feedback */
+.note .nt:active,.note .swap:active,.nt.pressed,.swap.pressed,.nbar .nt:active{transform:scale(.94);background:var(--accent-soft)}
+.note.nbusy .frame{opacity:.45;transition:opacity .12s}
+.note.nbusy::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%) 0 0/250% 100%;animation:shim 1s linear infinite}
+.note .nchip{display:none}
+@media (max-width:699px){
+ .note .ntools{display:none}
+ .note .nchip{display:inline-flex;align-items:center;position:absolute;bottom:6px;left:50%;transform:translateX(-50%);z-index:3;zoom:calc(1/var(--z,1));min-height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--panel,#fff);color:var(--accent);font:700 14px Heebo,Rubik,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer}
+ .note.nsel{outline:calc(3px/var(--z,1)) solid var(--accent);outline-offset:calc(4px/var(--z,1))}
+ body.nbar-open .mcta{display:none}
+}
+.nbar{position:fixed;inset:auto 0 0 0;z-index:40;background:var(--panel,#fff);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:8px 12px calc(10px + env(safe-area-inset-bottom));font-family:Heebo,Rubik,sans-serif}
+.nbar-h{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--soft);min-height:40px}
+.nbar-x{position:static}
+.nbar-b{display:flex;flex-wrap:wrap;gap:8px;direction:rtl}
+.nbar-b>*{min-height:44px;font-size:14px;flex:1 1 30%;border-radius:12px;white-space:nowrap;padding:0 8px}
+.nbar-b select{flex-basis:100%}
+.nbar.busy .nbar-b{opacity:.5;pointer-events:none}
+.dlg.ne{text-align:right}.dlg.ne h2{text-align:center}
+.dlg.ne .lbl{display:block;font-weight:700;font-size:14px;margin:8px 0 4px;color:var(--ink)}
+.dlg.ne textarea{width:100%;box-sizing:border-box;font:16px Heebo,Rubik,sans-serif;min-height:64px;border:1.5px solid var(--line,#ccd);border-radius:12px;background:var(--field);color:var(--ink);padding:10px 12px}
+.dlg.ne textarea:focus{border-color:var(--accent);outline:none}
+.ne-need{font-size:13px!important;margin:6px 0!important}.ne-need b{color:var(--accent)}.ne-count{float:left;color:var(--soft)}
+.ne-err{font-size:13px;color:#c0392b!important;font-weight:600}
+.th-par{display:flex;flex-direction:column;gap:6px;margin-top:6px}.th-par select{font-size:16px}
+#themeChips .chip[data-v=parasha]{order:1}
 /* ===== printable notes (always black on white) ===== */
 .note .ptype{font-size:12px;font-weight:500;color:#444;margin-top:2px;letter-spacing:.2px}
 .note .hl{margin:0}
@@ -569,6 +605,7 @@ html[dir=ltr] #adv .chk input:checked{background-position:calc(100% - 2px) 50%}
 
 .page{width:794px;height:1123px;background:#fff;color:#000;display:flex;flex-direction:column;font-family:Rubik,Arial,sans-serif;direction:rtl;overflow:hidden;color-scheme:light}
 .note{--c:#000;--t:#fff;height:561.5px;padding:30px 40px;position:relative;display:flex;flex-direction:column}
+.page.one .note{height:1123px;padding:44px 52px}
 .note+.note{border-top:2px dashed #000}
 .note+.note::before{content:"✂";position:absolute;top:-17px;left:30px;font-size:24px;background:#fff;line-height:1;padding:0 4px}
 .frame{background:var(--t);border:4px double var(--c);border-radius:22px;flex:1;padding:18px 26px;display:flex;flex-direction:column;overflow:hidden}
@@ -812,9 +849,9 @@ input[type=range]:focus-visible{outline:3px solid var(--accent);outline-offset:4
 /* jigsaw piece footer */
 .note .piece span{border-width:1.8px;min-width:1.6em}
 /* maze: the board takes whatever height is left (between a readable minimum and a comfortable maximum) */
-.note .maze-wrap{flex:1 1 0;min-height:240px;align-items:stretch}
+.note .maze-wrap{flex:1 1 0;min-height:170px;align-items:stretch}
 .note .maze-wrap~.boxes{margin-top:.35em}
-.note .maze-wrap:has(canvas[data-maze="0"]){min-height:222px}
+.note .maze-wrap:has(canvas[data-maze="0"]){min-height:170px}
 .note .maze-wrap canvas{height:100%!important;width:auto!important;aspect-ratio:1/1;max-height:310px;align-self:center}
 /* shadow: the silhouette grows into the free space */
 .note .shadow{flex:1 1 0;min-height:215px;margin-top:.3em}

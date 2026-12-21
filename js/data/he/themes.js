@@ -266,6 +266,22 @@ TH.themes.register({
   }
 });
 TH.themes.register({
+  id:"parasha",
+  lang:"he",
+  label:"פרשת השבוע",
+  short:"פרשת השבוע",
+  chip:"📜",
+  deco:"📜",
+  who:"חוקרי הפרשה",
+  pw:"תורה אור",
+  intro:"כל פתק מכניס אתכם עמוק יותר לסיפור של הפרשה.",
+  end:"כל הכבוד! עברתם את כל הפרשה.",
+  palette:["#7a4a12","#1f5f8b"],
+  // texts and the story come from the chosen parasha (this week's by default)
+  resolve(st){const h=TH.data.he.parashaHero(st);return {deco:'📜',who:'חוקרי הפרשה',pw:h?h.pw:'תורה אור',intro:h?`פרשת ${h.name}: כל פתק מכניס אתכם עמוק יותר לסיפור.`:'כל פתק מכניס אתכם עמוק יותר לסיפור של הפרשה.',end:h?h.end:'כל הכבוד! עברתם את כל הפרשה.',name:h?h.name:'',palette:["#7a4a12","#1f5f8b"]}},
+  resolveHero(st){return TH.data.he.parashaHero(st)}
+});
+TH.themes.register({
   id:"other",
   lang:"he",
   label:"אחר (נושא משלכם)",
@@ -281,9 +297,12 @@ TH.themes.register({
     end:"הצלחתם! המשימה הושלמה, ואתם גיבורי היום."
   },
   // free-text theme: texts, emoji, colours and story are built from what the user typed
-  resolve(st){const n=(st.themeOther||'').trim();const c=TH.custom(n);
-   return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:n&&TH.data.he.letters(n).length<=12?n:'המטמון שלנו',intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
-  resolveHero(st){const n=(st.themeOther||'').trim();if(!n)return null;const sub=x=>x.replace(/\{נושא\}/g,n);
+  resolve(st){const n=(st.themeOther||'').trim();const c=TH.custom(n);const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);const ph=pk&&TH.data.he.PLACE_HEROES[pk];
+   return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:ph?ph.pw:(n&&TH.data.he.letters(n).length<=12?n:'המטמון שלנו'),intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
+  resolveHero(st){const n=(st.themeOther||'').trim();if(!n)return null;
+   // a known country/city gets its full expedition story
+   const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);if(pk)return Object.assign({name:pk},TH.data.he.PLACE_HEROES[pk]);
+   const sub=x=>x.replace(/\{נושא\}/g,n);
    const h={title:'מבצע {נושא}',open:'{מי}, הגיע הזמן למבצע {נושא}! מישהו החביא את האוצר הגדול של {נושא}, ופיזר בבית סדרת פתקים מוצפנים. כל פתק מוביל לבא אחריו, ורק צוות חכם ואמיץ יגיע עד הסוף.',
     oath:'אני מבטיח/ה לפתור כל חידה, לעזור לצוות ולהחזיר את האוצר של {נושא}',
     ch:['הרמז הראשון של {נושא} פוענח. המסע התחיל!','אתם בכיוון הנכון. ממשיכים!','משהו מוזר קורה. כדאי למהר.','עוד חתיכה מהאוצר של {נושא} נמצאה.','אתם מתקרבים, ומי שהחביא את האוצר מתחיל לדאוג.','כמעט שם! עוד קצת.','האוצר של {נושא} כבר נראה באופק.'],

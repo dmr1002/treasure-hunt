@@ -37,11 +37,12 @@ const gradeOf=(st,age)=>+st.grade>0?+st.grade:Math.max(1,Math.min(8,Math.round(a
 const LONG_CAP={mathgrade:15,engspell:11,symbol:40,shift:40,atbash:80,mirror:80,math:26,morse:30,pigpen:30,phone:30};
 // depth by default: mirror writing and Atbash always carry a whole message (~15 words) from age 7
 const DEEP={mirror:1,atbash:1};
-function longPlace(p,type,lv,r,big,word){
+function longPlace(p,type,lv,r,big,word,pool){
  const cap=LONG_CAP[type];if(!cap||lv<2)return null;
- const D=TH.data.he;const S=(word&&D.LONGS_M)||(big&&D.LONGS_L)||D.LONGS||[];if(!S.length)return null;
+ const D=TH.data.he;const S=(word&&D.LONGS_M)||(big&&pool&&pool.length&&pool)||(big&&D.LONGS_L)||D.LONGS||[];if(!S.length)return null;
  const text=S[Math.floor(r()*S.length)].replace('{מילה}',word||'').replace('{מקום}',p.text.replace(/[\[\]]/g,''));
- if(word&&D.letters(text).length>cap)return longPlace(p,type,lv,r,big);
+ if(word&&D.letters(text).length>cap)return longPlace(p,type,lv,r,big,null,pool);
+ if(pool&&big&&D.letters(text).length>cap)return longPlace(p,type,lv,r,big);
  if(D.letters(text).length>cap)return big?longPlace(p,type,lv,r,false):(p.kw?Object.assign({},p,{kw:null,pre:'',post:''}):null);
  return Object.assign({},p,{text,kw:null,pre:'',post:''});
 }
@@ -51,17 +52,21 @@ const noteOpt=(st,i,text)=>((st.noteOpts||{})[i+'|'+text])||{};
 /* theme "world": arrival lines that put each hiding place inside the theme (country/city typed in "other", or the parasha) */
 function worldOf(st){
  const W=TH.data.he.WORLDS;if(!W)return null;
- if(st.subject==='parasha'&&TH.data.he.PARASHOT){const n=TH.data.he.PARASHOT[+st.parasha||0];const f=W.parasha&&W.parasha[n];if(f)return {name:n,frames:f,greet:[],words:[]}}
+ if((st.subject==='parasha'||st.theme==='parasha')&&TH.data.he.PARASHOT){const n=TH.data.he.PARASHOT[st.parasha!=null?+st.parasha:TH.data.he.parashaNow()];const f=W.parasha&&W.parasha[n];if(f)return {name:n,frames:f,greet:[],words:[]}}
  if(st.theme==='other'){const v=(st.themeOther||'').trim();if(!v)return null;
   const k=Object.keys(W.places||{}).find(k=>k===v)||Object.keys(W.places||{}).find(k=>v.includes(k)||k.includes(v));
-  if(k)return Object.assign({name:k},W.places[k])}
+  if(k){const H=(TH.data.he.PLACE_HEROES||{})[k]||{};return Object.assign({name:k},W.places[k],{stations:H.stations,secrets:H.secrets})}}
  return null;
 }
 function arrival(world,prev,i,ctx,r){
  if(!world||!ctx||!prev)return null;
  const pk=a=>a&&a.length?a[Math.floor(r()*a.length)]:'';
- const g=pk(world.greet);const line=(g?g+' ':'')+t('note.arrived',{place:prev.replace(/[\[\]]/g,''),frame:pk(world.frames)});
- const extra=ctx>=2?(world.words&&world.words.length?t('note.word',{w:pk(world.words)}):pk(world.frames)):'';
+ const g=pk(world.greet);
+ // a country/city expedition: each note is a station of the journey (the story's chapter line happens there)
+ const stn=world.stations&&world.stations.length?world.stations[i%world.stations.length]:null;
+ const place=prev.replace(/[\[\]]/g,'');
+ const line=(g?g+' ':'')+(stn?t('note.arrivedStn',{place,icon:stn.icon,n:i+1,name:stn.name}):t('note.arrived',{place,frame:pk(world.frames)}));
+ const extra=(stn?stn.detail:'')+(ctx>=2?(stn?' · ':'')+(world.words&&world.words.length?t('note.word',{w:pk(world.words)}):pk(world.frames)):'');
  return {line,extra};
 }
 
@@ -95,6 +100,8 @@ function plan(st){
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
   if(!cands.length)cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
+  // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
+  {const lim=N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim);if(fresh.length)cands=fresh}
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
@@ -173,7 +180,9 @@ async function hunt(st,seed){
   const lr=()=>rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text));
   // the first deep message of the hunt plants a word that the final note asks for
   const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?TH.data.he.RECALL[Math.floor(lr()()*TH.data.he.RECALL.length)]:null;
-  if(st.longGame||DEEP[n.type]){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
+  // the user's own secret message (note editor) replaces the generated text for cipher types
+  if(no.msg&&def.text){pp=Object.assign({},n.p,{text:no.msg,kw:null,pre:'',post:''})}
+  else if(st.longGame||DEEP[n.type]){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want,world&&world.secrets)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
   TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);
   const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert});
   TH.pz.bare=false;
@@ -185,6 +194,7 @@ async function hunt(st,seed){
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
    story:story?{chapter:sc||(nStory||story).ch[i%(nStory||story).ch.length],scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   plain:pp.text,cipher:!!def.text,userMsg:!!(no.msg&&def.text),userStory:no.story!=null?no.story:null,
    typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
    intro:!story&&i===0?{names,text:th.intro}:null,
@@ -221,5 +231,5 @@ async function build(st,seed,renderer){
  return {html,count:model.notes.length+1,kids:model.kids,model,warnings:model.warnings};
 }
 
-TH.engine={plan,hunt,build,metaPieces,gradeOf,worldOf};
+TH.engine={plan,hunt,build,metaPieces,gradeOf,worldOf,capOf:type=>LONG_CAP[type]||24};
 })(window.TH);
