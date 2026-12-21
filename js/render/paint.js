@@ -11,10 +11,12 @@ function drawMirror(cv){
  cv.height=Math.round(lines.length*fs*1.45+30);
  ctx.font=`700 ${fs}px Rubik, Arial, sans-serif`;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);
- ctx.save();ctx.translate(W,0);ctx.scale(-1,1);
- ctx.fillStyle='#000';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
- const even=!!cv.dataset.even;lines.forEach((l,i)=>{ctx.font=`${i&&!even?500:700} ${i&&!even?Math.round(fs*.7):fs}px Rubik, Arial, sans-serif`;ctx.fillText(l,W/2,20+fs*.72+i*fs*1.45)});
- ctx.restore();
+ // modes per line: m = mirrored, u = upside down (mirrored the other way), b = both (turned 180°)
+ const modes=(cv.dataset.modes||'').split('');
+ const even=!!cv.dataset.even;lines.forEach((l,i)=>{const md=modes[i]||'m',y=20+fs*.72+i*fs*1.45;
+  ctx.save();ctx.translate(W/2,y);ctx.scale(md==='u'?1:-1,md==='m'?1:-1);
+  ctx.fillStyle='#000';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  ctx.font=`${i&&!even?500:700} ${i&&!even?Math.round(fs*.7):fs}px Rubik, Arial, sans-serif`;ctx.fillText(l,0,0);ctx.restore()});
  cv.style.width='560px';cv.style.height=Math.round(560*cv.height/W)+'px';
 }
 function drawShadow(cv){

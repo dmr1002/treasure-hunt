@@ -14,7 +14,9 @@ TH.puzzles.register({
  id:"trivia", name:"שאלות ידע", levels:[1,2,3,4], family:"trivia",
  intro:"מישהו בטוח שאתם לא יודעים מספיק. הוכיחו לו שהוא טועה!",
  fits(p,lv,ctx){const {k,kwl}=TH.pz.measure(p);return !!p.kw&&k<=(lv===1?3:6)&&kwl.every(c=>triviaFor(c,Math.min(lv,3)).length);},
- make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);if(df!=null&&df<.3&&q>1&&p.kw&&[...p.kw].every(c=>triviaFor(TH.data.he.norm(c),q-1).length))q--;else if(df!=null&&df>.7&&q<3&&[...p.kw].every(c=>triviaFor(TH.data.he.norm(c),q+1).length))q++;return pTrivia(p,q,r);},
+ make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);
+  // from 15 and for adults: the hard bank (tier 4), when it covers every letter
+  if(ctx&&ctx.tier>=15&&[...p.kw].every(c=>triviaFor(TH.data.he.norm(c),4).some(t=>t[0]===4)))return pTrivia(p,4,r);if(df!=null&&df<.3&&q>1&&p.kw&&[...p.kw].every(c=>triviaFor(TH.data.he.norm(c),q-1).length))q--;else if(df!=null&&df>.7&&q<3&&[...p.kw].every(c=>triviaFor(TH.data.he.norm(c),q+1).length))q++;return pTrivia(p,q,r);},
  solution:TH.pz.solKeyword
 });
 })(window.TH);

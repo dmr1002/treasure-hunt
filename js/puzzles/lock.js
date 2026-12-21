@@ -9,10 +9,37 @@ function pLock(p,r){
  return {html:`<p>מנעול סודי! ענו על השאלות. כל תשובה היא ספרה אחת בקוד.</p><ol class="clues">${qs.map(q=>`<li>${esc(q[0])} <span class="box sm"></span></li>`).join('')}</ol><p>הקוד פותח רק דלת אחת:</p><div class="doors">${doors.map(([c,t])=>`<div class="door"><b dir="ltr">${c}</b><span>${esc(t)}</span></div>`).join('')}</div>`,extra:'קוד '+code};
 }
 
+/* teens from 15 and adults: a "bulls and cows" code lock. The clues leave exactly one code, found by reasoning, not by trivia */
+function score(a,b){let bu=0,co=0;for(let i=0;i<a.length;i++){if(a[i]===b[i])bu++;else if(b.includes(a[i]))co++}return [bu,co]}
+function codes(n){const out=[];const rec=(c)=>{if(c.length===n){out.push(c);return}for(let d=0;d<10;d++){const x=String(d);if(!c.includes(x))rec(c+x)}};rec('');return out}
+const NUM=['אף','אחת','שתי','שלוש','ארבע'];
+function says([bu,co]){
+ if(!bu&&!co)return 'אף ספרה לא נכונה';
+ const part=(k,w)=>k===1?`ספרה אחת נכונה ${w}`:`${NUM[k]} ספרות נכונות ${w}`;
+ const a=[];if(bu)a.push(part(bu,bu===1?'ובמקום הנכון':'ובמקום הנכון'));if(co)a.push(part(co,'אבל במקום הלא נכון'));return a.join(', ו');
+}
+function pMaster(p,r,n){
+ const all=codes(n);
+ for(let tries=0;tries<40;tries++){
+  const code=all[Math.floor(r()*all.length)];let cand=all.slice();const clues=[];
+  for(let k=0;k<60&&cand.length>1&&clues.length<(n===3?6:7);k++){
+   const g=all[Math.floor(r()*all.length)];if(g===code||clues.some(c=>c[0]===g))continue;
+   const sc=score(g,code);const next=cand.filter(c=>{const s2=score(g,c);return s2[0]===sc[0]&&s2[1]===sc[1]});
+   if(next.length<cand.length&&(clues.length>=2||next.length>1)){clues.push([g,sc]);cand=next}
+  }
+  if(cand.length!==1||clues.length<4)continue;
+  const decs=all.filter(c=>c!==code&&clues.filter(([g,sc])=>{const s2=score(g,c);return s2[0]===sc[0]&&s2[1]===sc[1]}).length>=clues.length-1).slice(0,3);
+  while(decs.length<3){const c=all[Math.floor(r()*all.length)];if(c!==code&&!decs.includes(c))decs.push(c)}
+  const dp=distPlaces(p,r,3);const doors=shuffle(r,[[code,p.text],...decs.map((c,j)=>[c,dp[j]])]);
+  return {html:`<p>מנעול קוד של ${n} ספרות, כל ספרה מופיעה פעם אחת בלבד. כמה ניסיונות כבר נעשו, וזה מה שהמנעול ענה:</p><ul class="clues mm">${clues.map(([g,sc])=>`<li><b dir="ltr">${g.split('').join(' ')}</b> · ${says(sc)}</li>`).join('')}</ul><p>הקוד הנכון פותח רק דלת אחת:</p><div class="doors">${doors.map(([c,t])=>`<div class="door"><b dir="ltr">${c}</b><span>${esc(t)}</span></div>`).join('')}</div>`,extra:'קוד '+code};
+ }
+ return null;
+}
+
 TH.puzzles.register({
  id:"lock", name:"מנעול הדלתות", levels:[2,3,4], family:"number",
  intro:"רק הקוד הנכון יפתח את הדלת.",
  fits(p,lv,ctx){return true;},
- make(p,lv,r,ctx){return pLock(p,r);}
+ make(p,lv,r,ctx){const t=ctx&&ctx.tier||0;return (t>=15&&pMaster(p,r,ctx.adult?4:3))||pLock(p,r);}
 });
 })(window.TH);

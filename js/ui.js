@@ -77,8 +77,9 @@ function syncDiff(){
  const fam=st.mode==='family';
  $('diffSingle').hidden=fam;$('diffFam').hidden=!fam;
  const n=+st.diffN||5,a=st.age;
- $('diffFor').textContent=t('diff.for',{a});$('diffOut').value=n;
- $('diffText').textContent=t('diff.text'+diffBand(n)+(+a>=16?'a':''),{n,a});
+ const ad=+a>=TH.levels.ADULT;
+ $('diffFor').textContent=ad?t('diff.forAdult'):t('diff.for',{a});$('diffOut').value=n;
+ $('diffText').textContent=t('diff.text'+diffBand(n)+(+a>=16?'a':''),{n,a})+(ad?' '+t('diff.lvAdult'):'');
  document.querySelectorAll('#kids .kd').forEach(el=>el.hidden=!fam);
 }
 function fromForm(){
