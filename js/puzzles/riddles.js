@@ -10,7 +10,7 @@ function pRiddles(p,lv,r){
 }
 
 TH.puzzles.register({
- id:"riddles", name:"חידות ואות ראשונה", levels:[1,2,3],
+ id:"riddles", name:"חידות ואות ראשונה", levels:[1,2],
  intro:"הפעם מחכות לכם חידות. כל תשובה נותנת אות אחת.",
  fits(p,lv,ctx){const {k}=TH.pz.measure(p);return !!p.kw&&k<=(lv===1?3:5);},
  make(p,lv,r,ctx){return pRiddles(p,lv,r);},

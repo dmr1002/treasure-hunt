@@ -14,7 +14,7 @@
 const {hs,rngFrom}=TH.util, t=TH.t;
 
 /* ---------- levels: 0 (pre-reader) .. 4 ---------- */
-const base=a=>a<6?0:a<7?1:a<9?2:a<10?3:4;
+const base=a=>a<6?0:a<8?1:a<10?2:a<13?3:4;
 /* difficulty 1..10 is relative to the age: 1-2 drop a level, 9-10 add one, and df (0..1) fine-tunes each puzzle */
 const dnOf=(st,kid)=>+(kid&&kid.diff)||+st.diffN||5;
 function forAge(age,st,dn){if(age<6)return 0;const b=base(age);dn=dn||+st.diffN||5;const s=dn<=2?-1:dn>=9?1:0;return Math.max(0,Math.min(4,b+s))}
@@ -31,10 +31,11 @@ const gradeOf=(st,age)=>+st.grade>0?+st.grade:Math.max(1,Math.min(8,Math.round(a
 const LONG_CAP={mathgrade:15,engspell:11,symbol:40,shift:40,atbash:80,mirror:80,math:26,morse:30,pigpen:30,phone:30};
 // depth by default: mirror writing and Atbash always carry a whole message (~15 words) from age 7
 const DEEP={mirror:1,atbash:1};
-function longPlace(p,type,lv,r,big){
+function longPlace(p,type,lv,r,big,word){
  const cap=LONG_CAP[type];if(!cap||lv<2)return null;
- const D=TH.data.he;const S=(big&&D.LONGS_L)||D.LONGS||[];if(!S.length)return null;
- const text=S[Math.floor(r()*S.length)].replace('{מקום}',p.text);
+ const D=TH.data.he;const S=(word&&D.LONGS_M)||(big&&D.LONGS_L)||D.LONGS||[];if(!S.length)return null;
+ const text=S[Math.floor(r()*S.length)].replace('{מילה}',word||'').replace('{מקום}',p.text.replace(/[\[\]]/g,''));
+ if(word&&D.letters(text).length>cap)return longPlace(p,type,lv,r,big);
  if(D.letters(text).length>cap)return big?longPlace(p,type,lv,r,false):(p.kw?Object.assign({},p,{kw:null,pre:'',post:''}):null);
  return Object.assign({},p,{text,kw:null,pre:'',post:''});
 }
@@ -147,7 +148,7 @@ async function hunt(st,seed){
  const mp=meta?metaPieces(pw,notes.length):null;
  const hd=story?(story.hd||[]):[];
  const headOf=i=>hd.length?hd[i%hd.length]:'';
- const world=worldOf(st);
+ const world=worldOf(st);let recall=null;
  const model={version:TH.version,lang:TH.i18n.lang,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
 
  notes.forEach((n,i)=>{
@@ -160,9 +161,12 @@ async function hunt(st,seed){
   const def=P.get(n.type);
   let pp=n.p,df=n.df;
   const lr=()=>rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text));
-  if(st.longGame){df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true)||n.p}
-  else if(DEEP[n.type])pp=longPlace(n.p,n.type,n.lv,lr(),true)||n.p;
+  // the first deep message of the hunt plants a word that the final note asks for
+  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?TH.data.he.RECALL[Math.floor(lr()()*TH.data.he.RECALL.length)]:null;
+  if(st.longGame||DEEP[n.type]){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
+  TH.pz.bare=n.lv>=3;
   const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade});
+  TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
   const sc=story&&story.sc&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
   model.notes.push({
@@ -185,7 +189,7 @@ async function hunt(st,seed){
  const fin={title:st.fin==='place'?t('final.titlePlace'):t('final.titlePw'),age:minAge,kidLabel:kids.length?t('final.forAll'):'',level:flv,endText:story?story.end:th.end,adult:flv===0};
  if(st.fin==='place'){fin.kind='place';fin.typeName=''}
  else{
-  fin.to=st.toWhom.trim()||t('final.toDefault');fin.pw=pw;
+  fin.to=st.toWhom.trim()||t(minAge>=16?'final.toAdult':'final.toDefault');fin.pw=pw;
   if(meta){fin.kind='meta';fin.words=TH.data.he.wordsOf(pw);fin.typeName=t('final.typeMeta')}
   else{
    const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
@@ -195,6 +199,7 @@ async function hunt(st,seed){
    fin.typeName=useMath?t('final.typeMath'):t('final.typeSymbol');
   }
  }
+ if(recall)fin.recall=recall;
  model.final=fin;
  return model;
 }

@@ -14,7 +14,7 @@ function pMath(text,lv,r,grade){
   if(r()<.5&&v>2){const a=1+Math.floor(r()*(v-1));return `${a}+${v-a}`}
   const b=1+Math.floor(r()*(lv>=3?12:Math.max(1,20-v)));return `${v+b}−${b}`;
  };
- const parts=wordsOf(text).map(w=>[...w].filter(isL).map(c=>`<div class="ex"><div class="q">${ex(AB.indexOf(norm(c))+1)}</div><div class="a"></div></div>`).join('')).join('<div class="wsep"></div>');
+ const parts=wordsOf(text).map(w=>[...w].filter(isL).map(c=>`<div class="ex">${(q=>`<bdi class="q" dir="${/[\u05D0-\u05EA]/.test(q)?'rtl':'ltr'}">${esc(q)}</bdi>`)(ex(AB.indexOf(norm(c))+1))}<div class="a"></div></div>`).join('')).join('<div class="wsep"></div>');
  return {html:`<p>פתרו את התרגילים, ובעזרת הטבלה הפכו כל תוצאה לאות:</p><div class="math">${parts}</div>${abcTable()}`};
 }
 

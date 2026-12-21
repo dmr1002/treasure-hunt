@@ -21,7 +21,7 @@
   <div>
    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></div><div class="ttl">
     <h1 data-i18n="app.name">חפש את המטמון <span class="en" lang="en" dir="ltr">Treasure Hunt</span></h1>
-    <p class="sub" data-i18n="hero.sub">תוך כמה שניות מכינים ציד מטמון מותאם אישית: חידות לפי הגיל, הנושא והמחבואים שלכם, מוכנות להדפסה.</p>
+    <p class="sub" data-i18n="hero.sub">חפש את המטמון תוך מספר שניות. בוחרים גיל, נושא ומחבואים, וזה מוכן להדפסה.</p>
    </div></div>
    <ul class="promise"><li data-i18n="hero.free">בחינם</li><li data-i18n="hero.noSignup">בלי הרשמה</li><li data-i18n="hero.twoPerPage">2 פתקים בכל דף A4</li><li data-i18n="hero.solutions">דף פתרונות להורים</li></ul>
    <span class="hero-tag" id="heroTag" hidden></span>
@@ -39,20 +39,6 @@
 
 <main>
 <form id="f" autocomplete="off">
-  <fieldset id="lessonBox" class="lesson-top">
-   <legend data-i18n="form.lessonTop">🎓 מערך שיעור (לא חובה)</legend>
-   <p class="help" data-i18n="form.lessonHelp"></p>
-   <select id="subject"><option value="none" data-i18n="lesson.none">בלי, חידות רגילות</option><option value="math" data-i18n="lesson.math">חשבון</option><option value="english" data-i18n="lesson.english">אנגלית</option><option value="parasha" data-i18n="lesson.parasha">פרשת השבוע</option><option value="science" data-i18n="lesson.science">מדע וטבע</option><option value="hebrew" data-i18n="lesson.hebrew">לשון עברית</option></select>
-   <div id="parashaRow" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
-    <label class="help" for="parasha" data-i18n="lesson.parashaL">איזו פרשה?</label>
-    <select id="parasha"></select>
-    <p class="help" data-i18n="lesson.parashaHelp">בכל פתק שאלה על הפרשה, והתשובה הנכונה מובילה למחבוא הבא. לקטנים ההורים יכולים להקריא.</p>
-   </div>
-   <div id="gradeRow" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
-    <label class="help" for="grade" data-i18n="lesson.gradeL">כיתה</label>
-    <select id="grade"><option value="0">לפי הגיל</option><option value="1" data-i18n="lesson.g1">כיתה א'</option><option value="2" data-i18n="lesson.g2">כיתה ב'</option><option value="3" data-i18n="lesson.g3">כיתה ג'</option><option value="4" data-i18n="lesson.g4">כיתה ד'</option><option value="5" data-i18n="lesson.g5">כיתה ה'</option><option value="6" data-i18n="lesson.g6">כיתה ו'</option><option value="7" data-i18n="lesson.g7">כיתה ז'</option><option value="8" data-i18n="lesson.g8">כיתה ח' ומבוגרים</option></select>
-   </div>
-  </fieldset>
  <fieldset>
   <legend data-i18n="form.places"><span class="step s1">1</span>איפה מחביאים?</legend>
   <p class="help" id="placesHelp" data-i18n="form.placesHelp" style="margin-top:-4px">אפשר כמה מקומות שרוצים, לפי סדר המסלול. כל מקום = פתק אחד. הפתק הראשון ניתן ביד ומוביל למקום 1.</p>
@@ -137,7 +123,7 @@
    <span class="adv-tx">
     <b class="adv-t" data-i18n="form.advanced">אפשרויות מתקדמות</b>
     <small class="adv-s" data-i18n="adv.sub">לא חובה, הכול כבר מוכן מראש</small>
-    <span class="adv-tags" aria-hidden="true"><i data-i18n="adv.tag1">⏳ משחק ארוך</i><i data-i18n="adv.tag2">🧩 סוגי חידות</i><i data-i18n="adv.tag3">🎨 צבעים</i><i data-i18n="adv.tag4">🖨️ הדפסה</i></span>
+    <span class="adv-tags" aria-hidden="true"><i data-i18n="adv.tag0">🎓 מערך שיעור</i><i data-i18n="adv.tag1">⏳ משחק ארוך</i><i data-i18n="adv.tag2">🧩 סוגי חידות</i><i data-i18n="adv.tag3">🎨 צבעים</i><i data-i18n="adv.tag4">🖨️ הדפסה</i></span>
    </span>
    <span class="adv-chev" aria-hidden="true"></span>
   </summary>
@@ -150,6 +136,21 @@
      <span class="adv-ci" style="--k:var(--c2)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 6 10 9s-10 4-10 9M17 3c0 5-10 6-10 9s10 4 10 9"/></svg></span>
      <span><h3 id="advGameH" data-i18n="adv.game">חוויית המשחק</h3><small data-i18n="adv.gameSub">כמה זמן זה לוקח ואיך זה נגמר</small></span>
     </header>
+
+    <fieldset id="lessonBox" class="adv-row">
+     <legend data-i18n="form.lessonTop">מערך שיעור</legend>
+     <p class="help" data-i18n="form.lessonHelp"></p>
+     <select id="subject"><option value="none" data-i18n="lesson.none">בלי, חידות רגילות</option><option value="math" data-i18n="lesson.math">חשבון</option><option value="english" data-i18n="lesson.english">אנגלית</option><option value="parasha" data-i18n="lesson.parasha">פרשת השבוע</option><option value="science" data-i18n="lesson.science">מדע וטבע</option><option value="hebrew" data-i18n="lesson.hebrew">לשון עברית</option></select>
+     <div id="parashaRow" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+      <label class="help" for="parasha" data-i18n="lesson.parashaL">איזו פרשה?</label>
+      <select id="parasha"></select>
+      <p class="help" data-i18n="lesson.parashaHelp">בכל פתק שאלה על הפרשה, והתשובה הנכונה מובילה למחבוא הבא. לקטנים ההורים יכולים להקריא.</p>
+     </div>
+     <div id="gradeRow" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+      <label class="help" for="grade" data-i18n="lesson.gradeL">כיתה</label>
+      <select id="grade"><option value="0">לפי הגיל</option><option value="1" data-i18n="lesson.g1">כיתה א'</option><option value="2" data-i18n="lesson.g2">כיתה ב'</option><option value="3" data-i18n="lesson.g3">כיתה ג'</option><option value="4" data-i18n="lesson.g4">כיתה ד'</option><option value="5" data-i18n="lesson.g5">כיתה ה'</option><option value="6" data-i18n="lesson.g6">כיתה ו'</option><option value="7" data-i18n="lesson.g7">כיתה ז'</option><option value="8" data-i18n="lesson.g8">כיתה ח' ומבוגרים</option></select>
+     </div>
+  </fieldset>
 
     <fieldset id="toWhomBox" class="adv-row">
      <legend data-i18n="form.toWhomL">למי אומרים את הסיסמה</legend>

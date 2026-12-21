@@ -34,7 +34,12 @@ function noteBody(n,th){
  return arr+body;
 }
 
-function finalBody(f){
+function recallBox(f){
+ if(!f.recall)return '';const isL=TH.data.he.isL;
+ return `<div class="recall"><p>${t('final.recallHtml',{n:f.recall.note})}</p><div class="boxes">${[...f.recall.word].filter(isL).map(()=>'<span class="box"></span>').join('')}</div></div>`;
+}
+function finalBody(f){return finalCore(f)+recallBox(f)}
+function finalCore(f){
  if(f.kind==='place')return `<div class="pic"><p class="big" style="font-size:1.5em">${esc(f.endText)}</p><p>${t('final.placeHtml')}</p><div class="emo" style="font-size:110px">🎁</div></div>`;
  if(f.kind==='meta'){
   let j=0;const isL=TH.data.he.isL;
@@ -77,7 +82,7 @@ function solutionPages(m){
   return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(st.useNames&&n.kid.name?n.kid.name:t('sol.age',{age:n.kid.age}))}</td>`:''}<td>${n.typeName}</td><td>${sol}</td></tr>`;
  }));
  const lastWhere=esc(notes[notes.length-1].place.text);
- rows.push(`<tr><td>${total}</td><td>${lastWhere}</td>${kids.length?`<td>${t('sol.everyone')}</td>`:''}<td>${st.fin==='place'?t('sol.end'):fin.typeName}</td><td>${st.fin==='place'?t('sol.hideHere'):t('sol.pwHtml',{pw:esc(fin.pw),to:esc(fin.to)})}</td></tr>`);
+ rows.push(`<tr><td>${total}</td><td>${lastWhere}</td>${kids.length?`<td>${t('sol.everyone')}</td>`:''}<td>${st.fin==='place'?t('sol.end'):fin.typeName}</td><td>${st.fin==='place'?t('sol.hideHere'):t('sol.pwHtml',{pw:esc(fin.pw),to:esc(fin.to)})}${fin.recall?' · '+t('sol.recall',{w:esc(fin.recall.word)}):''}</td></tr>`);
  const tips=[t('tip.noHints')];
  if(story)tips.push(t('tip.story'));
  if(mp)tips.push(t('tip.meta'));

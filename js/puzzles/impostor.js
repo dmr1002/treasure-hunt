@@ -11,7 +11,7 @@ function pImpostor(text,lv,r,df){
 }
 
 TH.puzzles.register({
- id:"impostor", name:"אות מתחזה", levels:[2,3,4], family:"letters",
+ id:"impostor", name:"אות מתחזה", levels:[2,3], family:"letters",
  intro:"אות מתחזה התגנבה להודעה כדי לבלבל אתכם. תפסו אותה!",
  fits(p,lv,ctx){const {n}=TH.pz.measure(p);return n<=18;},
  make(p,lv,r,ctx){return pImpostor(p.text,Math.min(lv,3),r,ctx&&ctx.df);},

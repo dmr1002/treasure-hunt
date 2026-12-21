@@ -30,7 +30,7 @@ function toForm(){
  $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $(st.fin==='place'?'finPlace':'finPw').checked=true;
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
- $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=!!st.cert;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);fillParasha();
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=!!st.cert;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);fillParasha();if(st.subject&&st.subject!=='none')$('adv').open=true;
  typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }

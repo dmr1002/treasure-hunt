@@ -31,8 +31,9 @@ TH.puzzles.selectable=lang=>TH.puzzles.forLang(lang).filter(d=>!d.special&&!d.ne
 function boxesFor(text){
  return [...text].map(c=>isL(c)?'<div class="box"></div>':(c===' '?'<div class="gap"></div>':`<span>${esc(c)}</span>`)).join('');
 }
+// from level 3 the words around the keyword are hidden (engine sets TH.pz.bare per note), so the place can't be guessed from them
 function kwBoxes(p){
- const pre=p.pre.trim(), post=p.post.trim();
+ const bare=TH.pz.bare;const pre=bare?'':p.pre.trim(), post=bare?'':p.post.trim();
  return `<div class="boxes">${pre?`<span>${esc(p.pre)}</span>`:''}${[...p.kw].map(()=>'<div class="box"></div>').join('')}${post?`<span>${esc(p.post)}</span>`:''}</div>`;
 }
 function abcTable(){return `<table class="abc"><tr>${AB.map(l=>`<td>${l}</td>`).join('')}</tr><tr class="n">${AB.map((l,i)=>`<td>${i+1}</td>`).join('')}</tr></table>`}

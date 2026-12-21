@@ -23,27 +23,12 @@ function drawShadow(cv){
  for(let i=0;i<a.length;i+=4){if(a[i+3]>40){a[i]=a[i+1]=a[i+2]=95;a[i+3]=255}else a[i+3]=0}x.putImageData(d,0,0);
 }
 function drawMaze(cv,seed){
- const lv=+cv.dataset.maze;const n=lv===0?5:7;
- const r=rngFrom(seed);
- const W=cv.width,c=W/n,ctx=cv.getContext('2d');
- const wall=[];for(let i=0;i<n*n;i++)wall.push([1,1,1,1]);// t r b l
- const seen=new Array(n*n).fill(false);const stack=[0];seen[0]=true;
- // start at top-right (cell n-1), carve from there
- stack[0]=n-1;seen.fill(false);seen[n-1]=true;
- while(stack.length){
-  const cur=stack[stack.length-1],x=cur%n,y=Math.floor(cur/n);
-  const nb=[];
-  if(y>0&&!seen[cur-n])nb.push([cur-n,0,2]);
-  if(x<n-1&&!seen[cur+1])nb.push([cur+1,1,3]);
-  if(y<n-1&&!seen[cur+n])nb.push([cur+n,2,0]);
-  if(x>0&&!seen[cur-1])nb.push([cur-1,3,1]);
-  if(!nb.length){stack.pop();continue}
-  const [nx,a,b]=pick(r,nb);wall[cur][a]=0;wall[nx][b]=0;seen[nx]=true;stack.push(nx);
- }
- wall[n-1][1]=0; // entrance right side top row
- wall[n*(n-1)][3]=0; // exit left side bottom row
+ const lv=+cv.dataset.maze;const n=+cv.dataset.mn||(lv===0?5:7);
+ const wall=TH.maze.gen(n,rngFrom(seed));
+ const W=cv.width,ctx=cv.getContext('2d');
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);
- ctx.strokeStyle=getComputedStyle(cv).getPropertyValue('--c').trim()||'#000';ctx.lineWidth=lv===0?14:11;ctx.lineCap='round';
+ const col=getComputedStyle(cv).getPropertyValue('--c').trim()||'#000';
+ ctx.strokeStyle=col;ctx.lineWidth=n<=5?14:n<=9?9:7;ctx.lineCap='round';
  const m=ctx.lineWidth/2+2, s=(W-2*m)/n;
  ctx.beginPath();
  for(let i=0;i<n*n;i++){
@@ -54,6 +39,8 @@ function drawMaze(cv,seed){
   if(w[3]){ctx.moveTo(x,y);ctx.lineTo(x,y+s)}
  }
  ctx.stroke();
+ if(cv.dataset.marks){const mk=JSON.parse(cv.dataset.marks);ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`bold ${Math.round(s*0.62)}px Rubik, Arial, sans-serif`;
+  for(const k in mk){const i=+k;ctx.fillText(mk[k],m+(i%n)*s+s/2,m+Math.floor(i/n)*s+s/2+s*0.04)}}
  const st=cv.parentElement.querySelector('.st'), en=cv.parentElement.querySelector('.en');
  st.style.alignSelf='flex-start';st.style.marginTop='0';en.style.alignSelf='flex-end';
 }

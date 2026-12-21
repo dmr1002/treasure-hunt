@@ -6,7 +6,7 @@ function pAtbash(text){
  const m=c=>AB[21-AB.indexOf(norm(c))];
  const enc=wordsOf(text).map(w=>[...w].filter(isL).map(m).join('')).join('  ');
  const half=AB.slice(0,11);
- return {html:`<p>צופן אתב"ש: האות הראשונה מתחלפת באחרונה, השנייה בלפני האחרונה, וכך הלאה. פענחו:</p><div class="scramble">${esc(enc)}</div><table class="key"><tr>${half.map(l=>`<td>${l}</td>`).join('')}</tr><tr>${half.map(l=>`<td>${AB[21-AB.indexOf(l)]}</td>`).join('')}</tr></table><div class="boxes">${boxesFor(text)}</div>`,extra:enc};
+ return {html:`<p>צופן אתב"ש: האות הראשונה מתחלפת באחרונה, השנייה בלפני האחרונה, וכך הלאה. פענחו:</p><div class="scramble">${esc(enc)}</div><table class="key"><tr>${half.map(l=>`<td>${l}</td>`).join('')}</tr><tr>${half.map(l=>`<td>${AB[21-AB.indexOf(l)]}</td>`).join('')}</tr></table><div class="boxes">${boxesFor(text)}</div>`,extra:text};
 }
 
 TH.puzzles.register({

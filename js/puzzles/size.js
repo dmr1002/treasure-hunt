@@ -9,7 +9,7 @@ function pSize(p,r){
 }
 
 TH.puzzles.register({
- id:"size", name:"מהקטן לגדול", levels:[1,2,3],
+ id:"size", name:"מהקטן לגדול", levels:[1,2],
  intro:"החיות מסתדרות בתור.",
  fits(p,lv,ctx){const {k}=TH.pz.measure(p);return !!p.kw&&k>=2&&k<=5;},
  make(p,lv,r,ctx){return pSize(p,r);}
