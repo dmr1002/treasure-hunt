@@ -298,15 +298,15 @@ TH.themes.register({
   },
   // free-text theme: texts, emoji, colours and story are built from what the user typed
   resolve(st){const n=(st.themeOther||'').trim();const c=TH.custom(n);const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);const ph=pk&&TH.data.he.PLACE_HEROES[pk];
-   return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:ph?ph.pw:'המטמון שלנו',intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
+   return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:ph?ph.pw:(n?'אוצר '+n:'המטמון שלנו'),intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
   resolveHero(st){const n=(st.themeOther||'').trim();if(!n)return null;
    // a known country/city gets its full expedition story
    const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);if(pk)return Object.assign({name:pk},TH.data.he.PLACE_HEROES[pk]);
    const sub=x=>x.replace(/\{נושא\}/g,n);
-   const h={title:'מבצע {נושא}',open:'{מי}, הגיע הזמן למבצע {נושא}! מישהו החביא את האוצר הגדול של {נושא}, ופיזר בבית סדרת פתקים מוצפנים. כל פתק מוביל לבא אחריו, ורק צוות חכם ואמיץ יגיע עד הסוף.',
+   const h={title:'מבצע {נושא}',open:'{מי}, הגיע הזמן למבצע {נושא}! מישהו החביא את האוצר הגדול של {נושא}, ופיזר סדרת פתקים מוצפנים. כל פתק מוביל לבא אחריו, ורק צוות חכם ואמיץ יגיע עד הסוף.',
     oath:'אני מבטיח/ה לפתור כל חידה, לעזור לצוות ולהחזיר את האוצר של {נושא}',
     ch:['הרמז הראשון של {נושא} פוענח. המסע התחיל!','אתם בכיוון הנכון. ממשיכים!','משהו מוזר קורה. כדאי למהר.','עוד חתיכה מהאוצר של {נושא} נמצאה.','אתם מתקרבים, ומי שהחביא את האוצר מתחיל לדאוג.','כמעט שם! עוד קצת.','האוצר של {נושא} כבר נראה באופק.'],
-    sc:['ליד הפתק מצאתם סימן מסתורי של {נושא}. נראה שמי שהחביא אותו לא ציפה שתגיעו כל כך מהר.','קול חלש מרחוק קורא: "תמשיכו! רק אתם יכולים להציל את {נושא}!" מי זה היה? אולי תגלו בסוף.'],
+    sc:['ליד הפתק מצאתם סימן מסתורי של {נושא}. נראה שמי שהחביא אותו לא ציפה שתגיעו כל כך מהר.','קול חלש מרחוק קורא: "תמשיכו! רק אתם יכולים להחזיר את האוצר!" מי זה היה? אולי תגלו בסוף.'],
     hd:['הרמז הראשון','בכיוון הנכון','משהו מוזר','חתיכה מהאוצר','מישהו דואג','כמעט שם','האוצר באופק'],
     end:'הצלחתם! האוצר של {נושא} חזר, ואתם גיבורי היום.'};
    return {title:sub(h.title),open:sub(h.open),oath:sub(h.oath),ch:h.ch.map(sub),sc:h.sc.map(sub),hd:h.hd,end:sub(h.end)}}
@@ -317,7 +317,7 @@ const KNOWN=[['צרפת','🗼',225],['פריז','🗼',225],['איטליה','�
 function hsl2hex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
 TH.custom=function(name){
  const n=(name||'').trim();if(!n)return {emoji:'✏️',hue:null,palette:null,known:false};
- const k=KNOWN.find(([w])=>n.includes(w));
+ const k=KNOWN.find(([w])=>new RegExp('(^|[\\s,])[והבלמש]?'+w+'(ים|ות)?($|[\\s,.!?])').test(n));
  const hue=k?k[2]:TH.util.hs(n)%360;
  return {emoji:k?k[1]:'⭐',hue,known:!!k,palette:[hsl2hex(hue,62,36),hsl2hex((hue+40)%360,55,34),hsl2hex((hue+320)%360,50,38)],hsl2hex};
 };

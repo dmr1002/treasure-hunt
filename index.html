@@ -266,15 +266,16 @@
  <p class="url" dir="ltr" id="shareUrl"></p>
  <div class="dlg-acts"><button type="button" class="go" id="shareNative" data-i18n="share.now">📤 שיתוף</button><a class="outl btnlike" id="shareWa" target="_blank" rel="noopener" data-i18n="share.wa">וואטסאפ</a><button type="button" class="outl" id="shareCopy" data-i18n="share.copy">העתקת קישור</button></div>
 </dialog>
-<div id="nbar" class="nbar" hidden data-html2canvas-ignore><div class="nbar-h"><span id="nbarT"></span><button type="button" class="dlg-x nbar-x" data-barx aria-label="סגירה">×</button></div><div id="nbarB" class="nbar-b"></div></div>
+<div id="nbar" class="nbar" hidden data-html2canvas-ignore><div class="nbar-h"><span id="nbarT"></span><button type="button" class="dlg-x nbar-x" data-barx aria-label="סגירה">×</button></div><div id="nbarB" class="nbar-b"></div><button type="button" class="nt nbar-zoom" data-nzoom data-i18n="nt.zoom">🔍 הגדלת הפתק</button></div>
+<dialog id="zoomDlg" class="zdlg" aria-label="הגדלת הפתק"><button type="button" class="dlg-x" data-zx aria-label="סגירה">×</button><div id="zoomBox" class="zbox"></div></dialog>
 <dialog id="neDlg" class="dlg ne" aria-labelledby="neH">
  <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
  <form id="neForm">
   <h2 id="neH"></h2>
   <label class="lbl" for="neStory" data-i18n="ne.story">שורת הסיפור (מעל החידה)</label>
-  <textarea id="neStory" rows="2" maxlength="220"></textarea>
+  <textarea id="neStory" rows="3" maxlength="220"></textarea>
   <div id="neMsgBox"><label class="lbl" for="neMsg" data-i18n="ne.msg">ההודעה הסודית (מה שמפענחים)</label>
-   <textarea id="neMsg" rows="3"></textarea>
+   <textarea id="neMsg" rows="5"></textarea>
    <p class="ne-need"><span data-i18n="ne.need">חייב להופיע בהודעה:</span> <b id="nePlace"></b> <button type="button" class="linkbtn" id="neAdd" data-i18n="ne.add">+ הוספה</button> <span class="ne-count" id="neCount"></span></p></div>
   <p class="help" id="neNoMsg" hidden data-i18n="ne.noMsg">בסוג המשימה הזה אין הודעה מוצפנת. אפשר לערוך את שורת הסיפור.</p>
   <p class="ne-err" id="neErr" role="alert" hidden></p>
@@ -300,6 +301,7 @@
  <div class="done-emo" aria-hidden="true">🎉</div>
  <h2 id="doneH" data-i18n="done.h">המשחק נוצר!</h2>
  <p id="doneText"></p>
+ <p id="donePrep" class="done-prep"></p>
  <p class="done-fix" data-i18n="done.fix">רוצים לשנות משימה? בכל פתק יש כפתורים: קל יותר, קשה יותר, חידה אחרת, ו-✏️ לעריכת הטקסט.</p>
  <div class="dlg-acts"><button type="button" class="go" id="doneSee" data-i18n="done.see">לעבור על הפתקים</button><button type="button" class="outl" id="donePdf" data-i18n="done.pdf">הורדת PDF</button><button type="button" class="outl" id="donePrint" data-i18n="done.print">הדפסה</button></div>
  <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.done">💬 איך היה? ספרו לנו</button></p>

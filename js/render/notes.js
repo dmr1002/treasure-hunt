@@ -102,7 +102,7 @@ function solutionPages(m){
  return html;
 }
 
-function render(m){
+function render(m){if(TH.i18n)TH.i18n.aud=m.aud||'';
  const {st,theme:th,notes}=m;
  const out=notes.map((n,i)=>noteHtml(n,i,st,th,noteBody(n,th),n.title,n.typeName));
  const f=m.final;

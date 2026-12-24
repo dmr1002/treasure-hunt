@@ -103,17 +103,19 @@ function plan(st){
   const grade=gradeOf(st,age);
   let cands=[];
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
+  if(subj&&cands.length&&!cands.some(id=>(count[id]||0)<(N>15?Math.ceil(N/7):2)))cands=[];
   if(!cands.length)cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
   {const lim=N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim);if(fresh.length)cands=fresh}
-  const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
+  const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
-  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'?-20:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'?-20:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
-  count[best]=(count[best]||0)+1;prev=best;prevF=fam(best)||null;
   let type=sc[sk%sc.length][0];
+  if(type===prev&&!sk){const o=sc.find(x=>x[0]!==prev);if(o)type=o[0]}
+  count[type]=(count[type]||0)+1;prev=type;prevF=fam(type)||null;
   // the note toolbar can pin a type: use it at this level, or the nearest level where it fits
   const pinCtx={claude:st.claudeOn,st,grade,bankOff:bank};
   const fitAt=(id,L)=>{const d=P.get(id);return d&&d.levels.includes(L)&&d.fits(p,L,pinCtx)};
@@ -156,7 +158,13 @@ function metaPieces(pw,n){
    no headline, story line or arrival line twice; and a note whose puzzle shows the hiding place in plain
    text (from age 6) is recorded in model.qa, so tests can catch it */
 // story lines for young players (7 and under, read aloud by a parent): the first sentence only, so the note stays short
-function simple(line,age){if(!line||!(+age<=7))return line;const m=line.match(/^.+?[.!?״"](?=\s|$)/);return m&&m[0].length>=12?m[0]:line}
+function simple(line,age){if(!line||!(+age<=7))return line;const m=line.match(/^.+?[.!?״"](?=\s|$)/);if(!m||m[0].length<12)return line;const q=(m[0].match(/["״]/g)||[]).length;return q%2?line:m[0]}
+// story texts for the audience: adults don't play "at home"; the oath is read together, in plural; little ones get a short opening
+function adaptStory(s,aud,age){
+ const fix=x=>typeof x!=='string'?x:(aud==='a'?x.replace(/ בבית(?=[ ,.])/g,'').replace(/לאבא או לאמא/g,'למנחה המשחק'):x).replace(/^אני מבטיח\/ה /,'אנחנו מבטיחים ').replace(/^אני, ([^ ]+)\/ת /,'אנחנו, ');
+ const o=Object.assign({},s);['open','oath','end','title'].forEach(k=>{o[k]=fix(s[k])});['ch','sc'].forEach(k=>{if(Array.isArray(s[k]))o[k]=s[k].map(fix)});
+ if(+age<=6&&o.open){const ss=o.open.match(/[^.!?]+[.!?]+/g);if(ss&&ss.length>2)o.open=ss.slice(0,2).join('').trim()}
+ return o}
 function crossRead(m,hasStory){
  const ON=TH.t('story.onChs').split('|');let on=0;
  const seen={t:new Set(),c:new Set(),a:new Set()};m.qa=[];
@@ -165,6 +173,7 @@ function crossRead(m,hasStory){
   if(n.story&&n.story.chapter){if(seen.c.has(n.story.chapter)){n.story.chapter=ON[on++%ON.length];n.story.scene=false}seen.c.add(n.story.chapter)}
   if(n.arrive){if(seen.a.has(n.arrive.line))n.arrive=null;else seen.a.add(n.arrive.line)}
   const plain=(n.puzzleHtml||'').replace(/<[^>]+>/g,' ');
+  if(n.story&&n.story.intro){const k=n.story.intro.replace(/[.!?…]+$/,'').trim().slice(0,14);if(k.length>=8&&plain.replace(/\s+/g,' ').includes(k))n.story.intro=''}
   if(n.level>=1&&n.place&&n.place.text&&plain.includes(n.place.text))m.qa.push({note:i+1,type:n.type,issue:'place shown in plain text'});
  });
  m.notes.forEach((n,i)=>{if(n.story&&i<m.notes.length-1)n.story.tease=m.notes[i+1].title});
@@ -174,7 +183,7 @@ function crossRead(m,hasStory){
 async function hunt(st,seed){
  const P=TH.puzzles;
  const th=TH.themes.forState(st);
- const story=TH.stories.forState(st);
+ let story=TH.stories.forState(st);
  const {places,kids,notes}=plan(st);
  if(!places.length)throw new Error(t('err.noPlaces'));
  const names=!st.useNames?'':(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):st.names.trim());
@@ -186,7 +195,10 @@ async function hunt(st,seed){
  const meta=st.fin!=='place'&&st.meta!==false;
  // little players (6 and under) get a short password: the shortest word (3+ letters) of the theme's password
  const youngest=Math.min(...(notes.map(n=>+n.age||99)));
- const shortPw=w=>{const ws=w.split(/\s+/).filter(x=>TH.data.he.letters(x).length>=3).sort((a,b)=>a.length-b.length);return ws[0]||'אוצר'};
+ const aud=youngest>=18?'a':'';TH.i18n.aud=aud;
+ if(story)story=adaptStory(story,aud,youngest);
+ const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
+ const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
  const pw=st.password.trim()||(youngest<=6?shortPw(th.pw):th.pw);
  const mp=meta?metaPieces(pw,notes.length):null;
  const hd=story?(story.hd||[]):[];
@@ -196,7 +208,7 @@ async function hunt(st,seed){
  const chIdx=i=>{if(!CL)return -1;if(NN<=CL)return NN<2?0:Math.round(i*(CL-1)/(NN-1));const k=Math.floor(i*CL/NN);return i>0&&Math.floor((i-1)*CL/NN)===k?-1:k};
  const headOf=i=>{const k=chIdx(i);return k>=0&&hd[k]?hd[k]:t('story.onHd')};
  const world=worldOf(st);let recall=null;
- const model={version:TH.version,lang:TH.i18n.lang,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
+ const model={version:TH.version,lang:TH.i18n.lang,aud,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
 
  notes.forEach((n,i)=>{
   const no=noteOpt(st,i,n.p.text);

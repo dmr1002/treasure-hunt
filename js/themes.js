@@ -9,14 +9,24 @@ TH.themes=TH.registry('theme');
 TH.stories=TH.registry('story');
 const FALLBACK_HERO='other';
 
+// a free-text theme that names a built-in theme ("דינוזאורים", "חלל") is that theme
+const stem=w=>w.replace(/^ה(?=.{3})/,'').replace(/(ים|ות)$/,'');
+TH.themes.alias=function(st){
+ if(st.theme!=='other')return st;const n=(st.themeOther||'').trim();if(!n||n.split(/\s+/).length>2)return st;
+ const toks=n.split(/\s+/).map(stem).filter(x=>x.length>=3);
+ const hit=TH.themes.all().find(d=>!d.resolve&&d.id!=='none'&&d.label&&TH.i18n.loc(d.label).split(/[\s,]+/).map(stem).filter(x=>x.length>=3).some(w=>toks.includes(w)));
+ return hit?Object.assign({},st,{theme:hit.id}):st;
+};
 // the effective theme for a state: {deco, who, pw, intro, end, name?}
 TH.themes.forState=function(st){
+ st=TH.themes.alias(st);
  const d=TH.themes.get(st.theme);
  if(d&&d.resolve)return d.resolve(st);
  return (d&&d.deco?d:null)||TH.themes.get('none');
 };
 // the story for a state, or null
 TH.stories.forState=function(st){
+ st=TH.themes.alias(st);
  if(st.story==='auto'){
   if(st.theme==='none')return null;
   const d=TH.themes.get(st.theme);

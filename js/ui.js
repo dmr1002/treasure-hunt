@@ -188,7 +188,11 @@ function onClick(e){
 function onChange(e){const sel=e.target.closest('[data-ntype]');if(!sel)return;const i=+sel.dataset.ntype;
  noteRun(i,sel,k=>{const o=opt(k);if(sel.value)o.type=sel.value;else delete o.type;st.noteOpts[k]=o})}
 pagesEl.addEventListener('click',onClick);pagesEl.addEventListener('change',onChange);
-$('nbar').addEventListener('click',e=>{if(e.target.closest('[data-barx]')){closeBar();return}onClick(e)});$('nbar').addEventListener('change',onChange);
+$('nbar').addEventListener('click',e=>{if(e.target.closest('[data-barx]')){closeBar();return}if(e.target.closest('[data-nzoom]')){zoomNote(barI);return}onClick(e)});
+function zoomNote(i){const src=noteEl(i);if(!src)return;const c=src.cloneNode(true);c.querySelectorAll('.ntools,.nchip').forEach(x=>x.remove());
+ const a=src.querySelectorAll('canvas'),b=c.querySelectorAll('canvas');b.forEach((cv,k)=>{cv.width=a[k].width;cv.height=a[k].height;cv.getContext('2d').drawImage(a[k],0,0)});
+ const box=$('zoomBox');box.innerHTML='';box.appendChild(c);$('zoomDlg').showModal()}
+$('zoomDlg').addEventListener('click',e=>{if(e.target.closest('[data-zx]')||e.target===$('zoomDlg'))$('zoomDlg').close()});$('nbar').addEventListener('change',onChange);
 document.addEventListener('touchstart',()=>{},{passive:true});// lets :active show on iOS
 /* phone: one "✏️ שינוי" chip per note opens a real-size bar at the bottom with that note's controls */
 let barI=-1;
@@ -302,7 +306,11 @@ $('shareNative').addEventListener('click',async()=>{try{await navigator.share({t
 $('shareCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(siteUrl());$('shareCopy').textContent=t('share.copiedShort')}catch(e){}});
 document.querySelectorAll('.dlg').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
 /* "the game was created": a clear confirmation after pressing Create */
-function showDone(res){const pages=pagesEl.querySelectorAll('.page').length;$('doneText').textContent=t('done.text',{count:res.count,pages});$('doneDlg').showModal();setTimeout(()=>$('doneSee').focus(),50)}
+function prepList(m){const ty=new Set((m&&m.notes||[]).map(n=>n.type));const h=(m&&m.notes||[]).map(n=>n.puzzleHtml||'').join(' ');const out=[t('prep.print')];
+ if(ty.has('mirror')||/class="[^"]*mir/.test(h))out.push(t('prep.mirror'));
+ if(['maze','weave','coords','arrows','cross','wordsearch','diff','count','picture','symbol','pigpen'].some(x=>ty.has(x)))out.push(t('prep.pencil'));
+ out.push(m&&m.st&&m.st.fin==='place'?t('prep.treasure'):t('prep.prize'));out.push(t('prep.tape'));return t('prep.h')+' '+out.join(' · ')}
+function showDone(res){const pages=pagesEl.querySelectorAll('.page').length;$('doneText').textContent=t('done.text',{count:res.count,pages});$('donePrep').textContent=prepList(res.model||app.lastModel);$('doneDlg').showModal();setTimeout(()=>$('doneSee').focus(),50)}
 $('donePdf').addEventListener('click',()=>{$('doneDlg').close();$('pdf').click()});
 $('donePrint').addEventListener('click',()=>{$('doneDlg').close();$('print').click()});
 $('doneSee').addEventListener('click',()=>{$('doneDlg').close();const n=pagesEl.querySelector('.note');if(n){n.scrollIntoView({behavior:'smooth',block:'center'});n.classList.add('nflash');setTimeout(()=>n.classList.remove('nflash'),900)}});

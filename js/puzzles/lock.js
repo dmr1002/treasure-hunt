@@ -40,6 +40,6 @@ TH.puzzles.register({
  id:"lock", name:"מנעול הדלתות", levels:[2,3,4], family:"number",
  intro:"רק הקוד הנכון יפתח את הדלת.",
  fits(p,lv,ctx){return true;},
- make(p,lv,r,ctx){const t=ctx&&ctx.tier||0;return (t>=15&&pMaster(p,r,ctx.adult?4:3))||pLock(p,r);}
+ make(p,lv,r,ctx){const t=ctx&&ctx.tier||0;return (t>=12&&pMaster(p,r,ctx.adult?4:3))||pLock(p,r);}
 });
 })(window.TH);

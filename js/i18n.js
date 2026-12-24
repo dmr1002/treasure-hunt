@@ -18,8 +18,11 @@ const i18n=TH.i18n={
  languages(){return Object.values(packs).map(p=>({code:p.code,name:p.name,dir:p.dir}))},
  setLang(code){if(!packs[code])throw new Error('i18n: unknown language '+code);lang=code;return lang},
  has(key){return !!(packs[lang]&&key in packs[lang].strings)},
+ // audience variant: with i18n.aud='a' (adult players) a key 'x@a' replaces 'x' where it exists
+ aud:'',
  t(key,vars){
-  let s=packs[lang]&&packs[lang].strings[key];
+  let s=i18n.aud&&packs[lang]?packs[lang].strings[key+'@'+i18n.aud]:null;
+  if(s==null)s=packs[lang]&&packs[lang].strings[key];
   if(s==null)s=packs[DEFAULT]&&packs[DEFAULT].strings[key];
   if(s==null)return key;
   return vars?s.replace(/\{(\w+)\}/g,(m,k)=>k in vars?vars[k]:m):s;
