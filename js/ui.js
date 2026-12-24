@@ -309,7 +309,7 @@ document.querySelectorAll('.dlg').forEach(d=>{d.addEventListener('click',e=>{if(
 function prepList(m){const ty=new Set((m&&m.notes||[]).map(n=>n.type));const h=(m&&m.notes||[]).map(n=>n.puzzleHtml||'').join(' ');const out=[t('prep.print')];
  if(ty.has('mirror')||/class="[^"]*mir/.test(h))out.push(t('prep.mirror'));
  if(['maze','weave','coords','arrows','cross','wordsearch','diff','count','picture','symbol','pigpen'].some(x=>ty.has(x)))out.push(t('prep.pencil'));
- out.push(m&&m.st&&m.st.fin==='place'?t('prep.treasure'):t('prep.prize'));out.push(t('prep.tape'));return t('prep.h')+' '+out.join(' · ')}
+ out.push(m&&m.st&&m.st.fin==='place'?t('prep.treasure'):t('prep.prize'));if(!(m&&m.st&&m.st.onePer))out.push(t('prep.scissors'));out.push(t('prep.tape'));return t('prep.h')+' '+out.join(' · ')}
 function showDone(res){const pages=pagesEl.querySelectorAll('.page').length;$('doneText').textContent=t('done.text',{count:res.count,pages});$('donePrep').textContent=prepList(res.model||app.lastModel);$('doneDlg').showModal();setTimeout(()=>$('doneSee').focus(),50)}
 $('donePdf').addEventListener('click',()=>{$('doneDlg').close();$('pdf').click()});
 $('donePrint').addEventListener('click',()=>{$('doneDlg').close();$('print').click()});

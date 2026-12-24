@@ -45,6 +45,18 @@ function pParasha(p,lv,r,ctx,sid){
  return {html:`<p class="pq-par">${head}</p><p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};
 }
 
+// three statements from the question bank, some true and some false; the number of true ones picks the hiding place
+function pTF(p,lv,r,ctx,sid){
+ const st=ctx.st,qs=sid?quizOrder(st,sid,ctx.grade):order(st);const used=sid?null:(TH.pz.parUsed||(TH.pz.parUsed=new Set()));
+ const off=(ctx.note&&ctx.note.bankOff)||0;let pool=sid?qs.slice(off,off+3):qs.filter(x=>!used.has(x[0])).slice(0,3);if(pool.length<3)pool=qs.slice(0,3);if(used)pool.forEach(x=>used.add(x[0]));
+ const k=Math.floor(r()*4);const truth=shuffle(r,[0,1,2].map(i=>i<k));
+ const items=pool.map((q,i)=>({s:q[0].replace(/\?$/,'')+'? '+(truth[i]?q[1]:q[2+Math.floor(r()*2)]),ok:truth[i]}));
+ const dp=distPlaces(p,r,3);const places=[0,1,2,3].map(n=>n===k?p.text:dp[n>k?n-1:n]);
+ const head=sid?`${(TH.data.he.QUIZ[sid]||{}).emoji||''} ${esc((TH.data.he.QUIZ[sid]||{}).name||'')}`:`📜 פרשת ${esc(parOf(st))}`;
+ return {html:`<p class="pq-par">${head}</p><p>נכון או לא נכון? סמנו ✔ או ✘ ליד כל משפט, וספרו כמה משפטים <b>נכונים</b>.</p><ol class="pq-tf">${items.map(it=>`<li>${esc(it.s)} <span class="box sm"></span></li>`).join('')}</ol><p>מספר המשפטים הנכונים מוביל למחבוא הבא:</p><ul class="pq-opts">${places.map((pl,n)=>`<li><b>${n}</b><span class="pq-arrow">←</span>${esc(pl)}</li>`).join('')}</ul>`,
+  extra:items.map(it=>(it.ok?'✔ ':'✘ ')+it.s).join(' | ')+` → ${k}`};
+}
+
 TH.puzzles.register({
  id:"parashaq", name:"שאלת הפרשה", levels:[0,1,2,3,4], family:"trivia", subject:"parasha", special:true, allAges:true,
  intro:"מי שמכיר את הפרשה יודע לאן ללכת.",
@@ -53,11 +65,22 @@ TH.puzzles.register({
  bank:1,
  solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`
 });
+TH.puzzles.register({
+ id:"parashatf", name:"נכון או לא נכון", levels:[3,4], family:"tf", subject:"parasha", special:true,
+ intro:"לא כל מה שכתוב כאן נכון. רק מי שמכיר את הפרשה יגלה.",
+ fits(p,lv,ctx){const qs=PQ[parOf(ctx.st)]||[];return (ctx.bankOff||0)+3<=qs.length;},
+ make(p,lv,r,ctx){return pTF(p,lv,r,ctx);},bank:3,
+ solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`
+});
 // one quiz type per subject bank (loaded from js/data/he/quiz-*.js)
 for(const sid of Object.keys(TH.data.he.QUIZ||{})){const b=TH.data.he.QUIZ[sid];
  TH.puzzles.register({id:'quiz_'+sid,name:b.name,levels:[0,1,2,3,4],family:'trivia',subject:sid,special:true,allAges:true,intro:b.intro||'',
   fits(p,lv,ctx){return (ctx.bankOff||0)<quizOrder(ctx.st,sid,ctx.grade).length},
   make(p,lv,r,ctx){return pParasha(p,lv,r,ctx,sid)},bank:1,
+  solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`});
+ TH.puzzles.register({id:'quiztf_'+sid,name:'נכון או לא נכון',levels:[1,2,3,4],family:'tf',subject:sid,special:true,intro:'לא כל מה שכתוב כאן נכון!',
+  fits(p,lv,ctx){return (ctx.bankOff||0)+3<=quizOrder(ctx.st,sid,ctx.grade).length},
+  make(p,lv,r,ctx){return pTF(p,lv,r,ctx,sid)},bank:3,
   solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`});
 }
 })(window.TH);

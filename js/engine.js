@@ -82,7 +82,7 @@ function plan(st){
  const allowed=P.available().filter(d=>st.types[d.id]!==false&&!d.special&&(!d.needsClaude||st.claudeOn)&&!(st.easy&&d.hardRead)).map(d=>d.id);
  const ctx={claude:st.claudeOn,st};
  // the parasha theme asks questions on the portion itself instead of general knowledge
- if(st.theme==='parasha'&&!(st.subject&&st.subject!=='none')){for(const x of ['trivia','cross']){const k=allowed.indexOf(x);if(k>=0)allowed.splice(k,1)}allowed.push('parashaq')}
+ if(st.theme==='parasha'&&!(st.subject&&st.subject!=='none')){for(const x of ['trivia','cross']){const k=allowed.indexOf(x);if(k>=0)allowed.splice(k,1)}allowed.push('parashaq');if(P.get('parashatf'))allowed.push('parashatf')}
  // lesson mode: every note practises one school subject (types that declare subject:'math' / 'english')
  const subj=st.subject&&st.subject!=='none'?st.subject:null;
  const sPool=subj?P.available().filter(d=>d.subject===subj&&!(st.easy&&d.hardRead)).map(d=>d.id):[];
@@ -103,16 +103,16 @@ function plan(st){
   const grade=gradeOf(st,age);
   let cands=[];
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
-  if(subj&&cands.length&&!cands.some(id=>(count[id]||0)<(P.get(id).bank?Math.max(2,Math.ceil(N*2/3)):N>15?Math.ceil(N/7):2)))cands=[];
+  if(subj&&cands.length&&!cands.some(id=>(count[id]||0)<(N>15?Math.ceil(N/7):2)))cands=[];
   if(subj&&cands.length&&cands.every(id=>id===prev&&id===prev2))cands=[];
   if(!cands.length)cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
-  {const lim=id=>subj&&P.get(id).bank?Math.max(2,Math.ceil(N*2/3)):N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
+  {const lim=id=>N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
-  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'?-20:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   let type=sc[sk%sc.length][0];
   if(type===prev&&!sk&&!(subj&&P.get(type).bank&&type!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)type=o[0]}
@@ -198,11 +198,13 @@ async function hunt(st,seed){
  // little players (6 and under) get a short password: the shortest word (3+ letters) of the theme's password
  const youngest=Math.min(...(notes.map(n=>+n.age||99)));
  const work=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|ישיבת צוות|הנהלה|עובדים)(\s|$)/.test(st.themeOther||'');
- const aud=youngest>=18||(work&&youngest>=13)?'a':'';TH.i18n.aud=aud;
+ const aud=youngest>=18||(work&&youngest>=13)?'a':'';
+ // the game's world, for memory words and picture passwords
+ const wkey=work?'office':st.theme==='other'&&TH.data.he.placeKey&&TH.data.he.placeKey((st.themeOther||'').trim())?'travel':TH.themes.alias(st).theme;TH.i18n.aud=aud;
  if(story)story=adaptStory(story,aud,youngest);
  const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
  const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
- const PP=TH.data.he.PICPW||{};const pics=meta&&youngest<=6&&!st.password.trim()?(PP[TH.themes.alias(st).theme]||PP['']):null;
+ const PP=TH.data.he.PICPW||{};const pics=meta&&youngest<=6&&!st.password.trim()?(PP[wkey]||PP['']):null;
  const pw=st.password.trim()||(pics?pics.map(x=>x[1]).join(', '):youngest<=6?shortPw(th.pw):th.pw);
  const mp=meta?(pics?Object.assign(metaPieces('אבג',notes.length),{L:pics.map(x=>x[0])}):metaPieces(pw,notes.length)):null;
  const hd=story?(story.hd||[]):[];
@@ -225,7 +227,7 @@ async function hunt(st,seed){
   let pp=n.p,df=n.df;
   const lr=()=>rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text));
   // the first deep message of the hunt plants a word that the final note asks for
-  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?(a=>a[Math.floor(lr()()*a.length)])((TH.data.he.RECALL_T||{})[TH.themes.alias(st).theme]||TH.data.he.RECALL):null;
+  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?(a=>a[Math.floor(lr()()*a.length)])((TH.data.he.RECALL_T||{})[wkey]||TH.data.he.RECALL):null;
   // the user's own secret message (note editor) replaces the generated text for cipher types
   if(no.msg&&def.text){pp=Object.assign({},n.p,{text:no.msg,kw:null,pre:'',post:''})}
   else if(st.longGame||DEEP[n.type]){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want,world&&world.secrets)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
