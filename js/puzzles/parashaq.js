@@ -48,9 +48,9 @@ function pParasha(p,lv,r,ctx,sid){
 // three statements from the question bank, some true and some false; the number of true ones picks the hiding place
 function pTF(p,lv,r,ctx,sid){
  const st=ctx.st,qs=sid?quizOrder(st,sid,ctx.grade):order(st);const used=sid?null:(TH.pz.parUsed||(TH.pz.parUsed=new Set()));
- const off=(ctx.note&&ctx.note.bankOff)||0;let pool=sid?qs.slice(off,off+3):qs.filter(x=>!used.has(x[0])).slice(0,3);if(pool.length<3)pool=qs.slice(0,3);if(used)pool.forEach(x=>used.add(x[0]));
+ const off=(ctx.note&&ctx.note.bankOff)||0;const inCh=x=>ctx.chapter&&wordsOf(x[1]).some(w=>w.length>=3&&ctx.chapter.includes(w));let pool=sid?qs.slice(off,off+3):qs.filter(x=>!used.has(x[0])&&!inCh(x)).slice(0,3);if(pool.length<3)pool=qs.slice(0,3);if(used)pool.forEach(x=>used.add(x[0]));
  const k=Math.floor(r()*4);const truth=shuffle(r,[0,1,2].map(i=>i<k));
- const items=pool.map((q,i)=>({s:q[0].replace(/\?$/,'')+'? '+(truth[i]?q[1]:q[2+Math.floor(r()*2)]),ok:truth[i]}));
+ const items=pool.map((q,i)=>({s:q[0].replace(/[?？]\s*$/,'')+': '+(truth[i]?q[1]:q[2+Math.floor(r()*2)])+'.',ok:truth[i]}));
  const dp=distPlaces(p,r,3);const places=[0,1,2,3].map(n=>n===k?p.text:dp[n>k?n-1:n]);
  const head=sid?`${(TH.data.he.QUIZ[sid]||{}).emoji||''} ${esc((TH.data.he.QUIZ[sid]||{}).name||'')}`:`📜 פרשת ${esc(parOf(st))}`;
  return {html:`<p class="pq-par">${head}</p><p>נכון או לא נכון? סמנו ✔ או ✘ ליד כל משפט, וספרו כמה משפטים <b>נכונים</b>.</p><ol class="pq-tf">${items.map(it=>`<li>${esc(it.s)} <span class="box sm"></span></li>`).join('')}</ol><p>מספר המשפטים הנכונים מוביל למחבוא הבא:</p><ul class="pq-opts">${places.map((pl,n)=>`<li><b>${n}</b><span class="pq-arrow">←</span>${esc(pl)}</li>`).join('')}</ul>`,

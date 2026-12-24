@@ -108,11 +108,11 @@ function plan(st){
   if(!cands.length)cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
-  {const lim=id=>N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
+  {const lim=id=>id==='maze'&&age<6&&N<=8?1:N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
-  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   let type=sc[sk%sc.length][0];
   if(type===prev&&!sk&&!(subj&&P.get(type).bank&&type!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)type=o[0]}
@@ -198,7 +198,7 @@ async function hunt(st,seed){
  // little players (6 and under) get a short password: the shortest word (3+ letters) of the theme's password
  const youngest=Math.min(...(notes.map(n=>+n.age||99)));
  const work=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|ישיבת צוות|הנהלה|עובדים)(\s|$)/.test(st.themeOther||'');
- const aud=youngest>=18||(work&&youngest>=13)?'a':'';
+ const aud=youngest>=18||(work&&youngest>=13)?'a':(st.subject&&st.subject!=='none'?'t':'');
  // the game's world, for memory words and picture passwords
  const wkey=work?'office':st.theme==='other'&&TH.data.he.placeKey&&TH.data.he.placeKey((st.themeOther||'').trim())?'travel':TH.themes.alias(st).theme;TH.i18n.aud=aud;
  if(story)story=adaptStory(story,aud,youngest);
