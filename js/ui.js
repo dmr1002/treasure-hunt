@@ -191,7 +191,7 @@ pagesEl.addEventListener('click',onClick);pagesEl.addEventListener('change',onCh
 $('nbar').addEventListener('click',e=>{if(e.target.closest('[data-barx]')){closeBar();return}if(e.target.closest('[data-nzoom]')){zoomNote(barI);return}onClick(e)});
 function zoomNote(i){const src=noteEl(i);if(!src)return;const c=src.cloneNode(true);c.querySelectorAll('.ntools,.nchip').forEach(x=>x.remove());
  const a=src.querySelectorAll('canvas'),b=c.querySelectorAll('canvas');b.forEach((cv,k)=>{cv.width=a[k].width;cv.height=a[k].height;cv.getContext('2d').drawImage(a[k],0,0)});
- const box=$('zoomBox');box.innerHTML='';box.appendChild(c);$('zoomDlg').showModal()}
+ c.style.zoom=Math.min(1,1.6*(innerWidth-16)/794);const box=$('zoomBox');box.innerHTML=`<p class="zhint">${t('nt.zoomHint')}</p>`;box.appendChild(c);$('zoomDlg').showModal()}
 $('zoomDlg').addEventListener('click',e=>{if(e.target.closest('[data-zx]')||e.target===$('zoomDlg'))$('zoomDlg').close()});$('nbar').addEventListener('change',onChange);
 document.addEventListener('touchstart',()=>{},{passive:true});// lets :active show on iOS
 /* phone: one "✏️ שינוי" chip per note opens a real-size bar at the bottom with that note's controls */

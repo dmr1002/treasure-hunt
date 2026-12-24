@@ -108,7 +108,7 @@ function plan(st){
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
   {const lim=N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim);if(fresh.length)cands=fresh}
-  const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':'')));
+  const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
   const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'?-20:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
@@ -195,7 +195,8 @@ async function hunt(st,seed){
  const meta=st.fin!=='place'&&st.meta!==false;
  // little players (6 and under) get a short password: the shortest word (3+ letters) of the theme's password
  const youngest=Math.min(...(notes.map(n=>+n.age||99)));
- const aud=youngest>=18?'a':'';TH.i18n.aud=aud;
+ const work=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|ישיבת צוות|הנהלה|עובדים)(\s|$)/.test(st.themeOther||'');
+ const aud=youngest>=18||(work&&youngest>=13)?'a':'';TH.i18n.aud=aud;
  if(story)story=adaptStory(story,aud,youngest);
  const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
  const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
@@ -248,7 +249,7 @@ async function hunt(st,seed){
  // final note
  const maxAge=kids.length?Math.max(...kids.map(k=>+k.age)):+st.age;const minAge=kids.length?Math.min(...kids.map(k=>+k.age)):+st.age;
  const flv=forAge(maxAge,st);
- const fin={title:st.fin==='place'?t('final.titlePlace'):t('final.titlePw'),age:minAge,kidLabel:kids.length?t('final.forAll'):'',level:flv,endText:story?story.end:th.end,adult:flv===0};
+ const fin={title:st.fin==='place'?t('final.titlePlace'):t('final.titlePw'),age:minAge,kidLabel:kids.length?t('final.forAll'):'',level:flv,endText:st.fin!=='place'?t('final.almost'):(story?story.end:th.end),storyEnd:story&&st.fin!=='place'?story.end:'',adult:flv===0};
  if(st.fin==='place'){fin.kind='place';fin.typeName=''}
  else{
   fin.to=st.toWhom.trim()||t(minAge>=16?'final.toAdult':'final.toDefault');fin.pw=pw;

@@ -55,7 +55,7 @@ function prologuePage(m){
  const {st,theme:th,story,names,kids}=m;
  const who=names?`<p class="to"><b>${t('pro.to')}</b> ${esc(names)}</p>`:`<p class="to"><b>${t('pro.to')}</b> <span class="ln"></span> <span class="ln"></span> <span class="ln"></span></p>`;
  const goal=st.fin==='place'?t('pro.goalPlace'):t('pro.goalPw');
- return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">${t('pro.tag')}</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace('{מי}',th.who))}</p><h3>${t('pro.goal')}</h3><p>${goal}</p><h3>${t('pro.rules')}</h3><ul><li>${t('pro.rule1')}</li><li>${t('pro.rule2')}</li><li>${t('pro.rule3')}</li>${m.meta?`<li>${t('pro.ruleMeta')}</li>`:''}</ul>${story.oath?`<div class="oath"><p>${t('pro.oathHtml')}</p><p>"${esc(story.oath)}"</p><div class="sig">${t('pro.signatures')}<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>${t('pro.go')}</b></p></div></div>`;
+ return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">${t('pro.tag')}</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace('{מי}',m.aud==='a'&&th.who==='גיבורים'?t('pro.who@a'):th.who))}</p><h3>${t('pro.goal')}</h3><p>${goal}</p>${(kids.length?Math.min(...kids.map(k=>+k.age)):+st.age)<=6?(m.meta?`<p>${t('pro.ruleMeta')}</p>`:''):`<h3>${t('pro.rules')}</h3><ul><li>${t('pro.rule1')}</li><li>${t('pro.rule2')}</li><li>${t('pro.rule3')}</li>${m.meta?`<li>${t('pro.ruleMeta')}</li>`:''}</ul>`}${story.oath?`<div class="oath"><p>${t('pro.oathHtml')}</p><p>"${esc(story.oath)}"</p><div class="sig">${t('pro.signatures')}<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>${t('pro.go')}</b></p></div></div>`;
 }
 
 function certPage(m){
@@ -88,6 +88,7 @@ function solutionPages(m){
  const tips=[t('tip.noHints')];
  if(story)tips.push(t('tip.story'));
  if(mp)tips.push(t('tip.meta'));
+ if(fin&&fin.storyEnd)tips.push(esc(t('tip.endRead',{end:fin.storyEnd})));
  P.available().forEach(d=>{if(d.tip&&notes.some(n=>n.type===d.id))tips.push(d.tip)});
  if(kids.length)tips.push(t('tip.family'));
  if(notes.some(n=>n.level===0))tips.push(t('tip.preReaders'));

@@ -9,7 +9,7 @@ function pMove(p,r){
 
 TH.puzzles.register({
  id:"move", name:"משימת תנועה", levels:[0],
- intro:"גיבורים צריכים להתאמן!",
+ intro:"",
  fits(p,lv,ctx){const {emoOK}=TH.pz.measure(p);return emoOK;},
  make(p,lv,r,ctx){return pMove(p,r);}
 });

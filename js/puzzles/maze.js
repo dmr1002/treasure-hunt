@@ -60,7 +60,7 @@ function pMaze(p,lv,r,ctx){
 
 TH.puzzles.register({
  id:"maze", name:"מבוך", levels:[0,1,2,3,4],
- intro:"מבוך עומד בדרך. מצאו את השביל!",
+ intro:"",
  fits(p,lv,ctx){return lv===0||TH.data.he.letters(p.kw||p.text).length<=[0,5,7,9,10][lv];},
  make(p,lv,r,ctx){return pMaze(p,lv,r,ctx);},
  solution:n=>n.level===0?`<b>${esc(n.place.text)}</b>`:`אותיות השביל: ${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`

@@ -2,11 +2,14 @@
 (function(TH){
 const {shuffle,esc}=TH.util, {NUMQ}=TH.data.he, {distPlaces}=TH.pz;
 
-function pLock(p,r){
- const qs=shuffle(r,NUMQ).slice(0,3);const code=qs.map(q=>q[1]).join('');
+// from 9: each digit comes from a little calculation, not a kindergarten question
+function calcQ(r,t){const d=1+Math.floor(r()*9),k=(t>=11?6:3)+Math.floor(r()*4),s=d*k,x=1+Math.floor(r()*(s-1));
+ return t>=11&&r()<.5?[`${d*k+(k-1)*0} ÷ ${k} × 2 − ${d}`,String(d),1]:[`(${x} + ${s-x}) ÷ ${k}`,String(d),1]}
+function pLock(p,r,t){
+ const qs=t>=9?[0,1,2].map(()=>calcQ(r,t)):shuffle(r,NUMQ).slice(0,3);const code=qs.map(q=>q[1]).join('');
  const dec=new Set([code]);const decs=[];while(decs.length<3){const i=Math.floor(r()*3),d=String(1+Math.floor(r()*9));const c=code.slice(0,i)+d+code.slice(i+1);if(!dec.has(c)){dec.add(c);decs.push(c)}}
  const dp=distPlaces(p,r,3);const doors=shuffle(r,[[code,p.text],...decs.map((c,j)=>[c,dp[j]])]);
- return {html:`<p>מנעול סודי! ענו על השאלות. כל תשובה היא ספרה אחת בקוד.</p><ol class="clues">${qs.map(q=>`<li>${esc(q[0])} <span class="box sm"></span></li>`).join('')}</ol><p>הקוד פותח רק דלת אחת:</p><div class="doors">${doors.map(([c,t])=>`<div class="door"><b dir="ltr">${c}</b><span>${esc(t)}</span></div>`).join('')}</div>`,extra:'קוד '+code};
+ return {html:`<p>מנעול סודי! ענו על השאלות. כל תשובה היא ספרה אחת בקוד.</p><ol class="clues">${qs.map(q=>`<li>${q[2]?`<bdi dir="ltr">${esc(q[0])} =</bdi>`:esc(q[0])} <span class="box sm"></span></li>`).join('')}</ol><p>הקוד פותח רק דלת אחת:</p><div class="doors">${doors.map(([c,t])=>`<div class="door"><b dir="ltr">${c}</b><span>${esc(t)}</span></div>`).join('')}</div>`,extra:'קוד '+code};
 }
 
 /* teens from 15 and adults: a "bulls and cows" code lock. The clues leave exactly one code, found by reasoning, not by trivia */
@@ -40,6 +43,6 @@ TH.puzzles.register({
  id:"lock", name:"מנעול הדלתות", levels:[2,3,4], family:"number",
  intro:"רק הקוד הנכון יפתח את הדלת.",
  fits(p,lv,ctx){return true;},
- make(p,lv,r,ctx){const t=ctx&&ctx.tier||0;return (t>=12&&pMaster(p,r,ctx.adult?4:3))||pLock(p,r);}
+ make(p,lv,r,ctx){const t=ctx&&ctx.tier||0;return (t>=12&&pMaster(p,r,ctx.adult?4:3))||pLock(p,r,t);}
 });
 })(window.TH);

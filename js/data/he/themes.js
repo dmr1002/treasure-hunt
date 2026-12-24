@@ -123,7 +123,7 @@ TH.themes.register({
   lang:"he",
   label:"דינוזאורים",
   chip:"🦖",
-  deco:"✦",
+  deco:"🦖",
   who:"חוקרי דינוזאורים",
   pw:"רואר גדול",
   intro:"חוקרי דינוזאורים, צאו לדרך! ביצת דינוזאור נעלמה, וכל פתק יקרב אתכם אליה.",
@@ -131,7 +131,7 @@ TH.themes.register({
   palette:["#4a7a1f","#a0522d"],
   hero:{
     title:"הביצה של הטירנוזאורוס",
-    open:"חוקרי דינוזאורים, {מי}! ביצת טירנוזאורוס נדירה נעלמה מהמוזיאון, ואמא טירנוזאורוס כועסת מאוד. אם לא תמצאו את הביצה לפני שהיא בוקעת, דינוזאור קטן יתחיל להתרוצץ בבית! הרמזים מחכים לכם.",
+    open:"{מי}! ביצת טירנוזאורוס נדירה נעלמה מהמוזיאון, ואמא טירנוזאורוס כועסת מאוד. אם לא תמצאו את הביצה לפני שהיא בוקעת, דינוזאור קטן יתחיל להתרוצץ בבית! הרמזים מחכים לכם.",
     oath:"אני מבטיח/ה לחפש בכל פינה, לא לפחד משאגות, ולהחזיר את הביצה לאמא שלה",
     ch:["עקבות ענקיות על הרצפה. היא עברה כאן!","שאגה מרחוק! אמא טירנוזאורוס מחכה.","מצאתם קליפה קטנה. הביצה כבר מתחילה להיסדק!","פטרודקטיל חג מעליכם ומסמן לכיוון הבא.","ברונטוזאור ענק חוסם את הדרך. פתרו מהר!","אתם שומעים \"טוק טוק\" מתוך הביצה...","הביצה ממש קרובה, והיא חמימה!"],
     sc:["מאחורי עלה ענק מצאתם עצם ועליה חריטה: \"מי שמבין חידות, מבין גם דינוזאורים\". נראה שמישהו השאיר לכם עצה.","האדמה רועדת קלות. זה רק סטגוזאורוס שמחפש חטיף. הוא מסתכל עליכם, מהנהן, ונותן לכם לעבור."],
@@ -298,7 +298,7 @@ TH.themes.register({
   },
   // free-text theme: texts, emoji, colours and story are built from what the user typed
   resolve(st){const n=(st.themeOther||'').trim();const c=TH.custom(n);const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);const ph=pk&&TH.data.he.PLACE_HEROES[pk];
-   return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:ph?ph.pw:(n?'אוצר '+n:'המטמון שלנו'),intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
+   return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:ph?ph.pw:(n&&n.replace(/[^א-ת]/g,'').length<=6?'אוצר '+n:'המטמון שלנו'),intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
   resolveHero(st){const n=(st.themeOther||'').trim();if(!n)return null;
    // a known country/city gets its full expedition story
    const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);if(pk)return Object.assign({name:pk},TH.data.he.PLACE_HEROES[pk]);

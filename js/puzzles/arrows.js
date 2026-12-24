@@ -20,7 +20,7 @@ function pArrows(p,lv,r,df){
 }
 
 TH.puzzles.register({
- id:"arrows", name:"מסלול חצים", levels:[1,2,3,4],
+ id:"arrows", name:"מסלול חצים", levels:[2,3,4],
  intro:"החצים יובילו אתכם, צעד אחרי צעד.",
  fits(p,lv,ctx){const {en}=TH.pz.measure(p);return en<=(lv<=1?5:9);},
  make(p,lv,r,ctx){return pArrows(p,lv,r,ctx&&ctx.df)||TH.puzzles.get('atbash').text(p.text);}
