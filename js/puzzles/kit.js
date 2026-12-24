@@ -43,7 +43,7 @@ function encWords(p){return p.kw?[p.kw]:wordsOf(p.text)}
 function encAns(p){return p.kw?kwBoxes(p):`<div class="boxes">${boxesFor(p.text)}</div>`}
 function encGroups(p,fn,cls){return `<div class="egrp${cls?' '+cls:''}">${encWords(p).map(w=>`<span class="eword">${[...w].filter(isL).map(c=>fn(norm(c))).join('')}</span>`).join('')}</div>`}
 // decoy places: the hunt's own other hiding places first (engine sets TH.pz.huntPlaces), so in an office or a synagogue the decoys are just as plausible
-const distPlaces=(p,r,n)=>{const own=shuffle(r,(TH.pz.huntPlaces||[]).filter(d=>d!==p.text));const rest=shuffle(r,DIST.filter(d=>d!==p.text&&!(p.kw&&d.includes(p.kw))&&!own.includes(d)));return own.concat(rest).slice(0,n)};
+const distPlaces=(p,r,n)=>{const own=TH.pz.huntPlaces||[];return shuffle(r,DIST.filter(d=>d!==p.text&&!(p.kw&&d.includes(p.kw))&&!own.includes(d))).slice(0,n)};
 const emoOpts=(p,r,n)=>{const seen=new Set([p.emo]);const o=[];for(const [w,e] of shuffle(r,EMO)){if(seen.has(e)||(p.ew&&norm(w[0])===norm(p.ew[0])))continue;seen.add(e);o.push(e);if(o.length>=n)break}return o};
 const dots=n=>'●'.repeat(n);
 function abcStrip(){return `<div class="strip">${AB.map(l=>`<span>${l}</span>`).join('')}</div>`}

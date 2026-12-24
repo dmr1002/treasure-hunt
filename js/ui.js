@@ -37,7 +37,7 @@ function toForm(){
 function sync(){document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
  $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
  $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
- $('pwBox').hidden=st.fin==='place';$('finHelp').textContent=t(st.fin==='place'?'form.finHelpPlace':'form.finHelpPw');$('gradeRow').hidden=!st.subject||st.subject==='none'||st.subject==='parasha';$('parashaRow').hidden=st.subject!=='parasha';syncGrade();$('toWhomBox').hidden=st.fin==='place';
+ $('pwBox').hidden=st.fin==='place';$('finHelp').textContent=st.fin==='place'?t('form.finHelpPlace'):t('form.finHelpPw')+(st.password.trim()?'':' '+t('form.finPwIs',{pw:TH.themes.forState(st).pw}));$('gradeRow').hidden=!st.subject||st.subject==='none'||st.subject==='parasha';$('parashaRow').hidden=st.subject!=='parasha';syncGrade();$('toWhomBox').hidden=st.fin==='place';
  $('inkThemeL').hidden=st.theme==='none';
  $('password').placeholder=TH.themes.forState(st).pw;
  $('themeOther').hidden=st.theme!=='other';$('thParRow').hidden=st.theme!=='parasha';$('storyBox').hidden=st.theme==='none';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;

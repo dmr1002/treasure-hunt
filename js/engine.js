@@ -68,7 +68,7 @@ function arrival(world,prev,i,ctx,r){
  // a parasha has only a few frames: each one is used once, in order, never repeated
  const fr=world.once?(world.frames[i-1]||null):pk(world.frames);
  if(!stn&&!fr)return null;
- const line=(g?g+' ':'')+(stn?t('note.arrivedStn',{place,icon:stn.icon,n:i+1,name:stn.name}):t('note.arrived',{place,frame:fr}));
+ const line=(g?g+' ':'')+(stn?t('note.arrivedStn',{place,icon:stn.icon,n:i+1,name:stn.name}):world.once?t('note.arrivedPar',{place,frame:fr.replace(/^(ממש )?(כמו|כאילו|שבו|שבה|שממנו|ומכאן) /,'')}):t('note.arrived',{place,frame:fr}));
  const extra=(stn?stn.detail:'')+(ctx>=2?(stn?' · ':'')+(world.words&&world.words.length?t('note.word',{w:pk(world.words)}):pk(world.frames)):'');
  return {line,extra};
 }
@@ -82,7 +82,7 @@ function plan(st){
  const allowed=P.available().filter(d=>st.types[d.id]!==false&&!d.special&&(!d.needsClaude||st.claudeOn)&&!(st.easy&&d.hardRead)).map(d=>d.id);
  const ctx={claude:st.claudeOn,st};
  // the parasha theme asks questions on the portion itself instead of general knowledge
- if(st.theme==='parasha'&&!(st.subject&&st.subject!=='none')){const k=allowed.indexOf('trivia');if(k>=0)allowed.splice(k,1);allowed.push('parashaq')}
+ if(st.theme==='parasha'&&!(st.subject&&st.subject!=='none')){for(const x of ['trivia','cross']){const k=allowed.indexOf(x);if(k>=0)allowed.splice(k,1)}allowed.push('parashaq')}
  // lesson mode: every note practises one school subject (types that declare subject:'math' / 'english')
  const subj=st.subject&&st.subject!=='none'?st.subject:null;
  const sPool=subj?P.available().filter(d=>d.subject===subj&&!(st.easy&&d.hardRead)).map(d=>d.id):[];

@@ -21,7 +21,7 @@ const METHODS={2:ORDER.filter(m=>EASY[m]),3:ORDER,4:ORDER};
 const HOW={mirror:'המחבואים כתובים בכתב ראי. החזיקו את הפתק מול מראה, או קראו מהסוף להתחלה.',rev:'המחבואים כתובים מהסוף להתחלה. קראו כל אחד הפוך.',
  nums:'כל מספר הוא אות: א=1, ב=2, ג=3 וכן הלאה עד ת=22.',shift:'המחבואים כתובים באותיות זזות: כל אות זזה צעד אחד קדימה באלף-בית. כתבו במקומה את האות שלפניה.',
  atbash:'צופן אתב״ש: א↔ת, ב↔ש, ג↔ר וכן הלאה. החליפו כל אות באות שמולה.'};
-const SHOW={mirror:pl=>`<span class="pq-mir">${esc(pl)}</span>`,rev:pl=>`<span class="pq-enc">${esc(rev(pl))}</span>`,nums:pl=>`<span class="pq-enc" dir="ltr">${esc(nums(pl))}</span>`,
+const SHOW={mirror:pl=>`<span class="pq-mir">${esc(pl)}</span>`,rev:pl=>`<span class="pq-enc">${esc(rev(pl))}</span>`,nums:pl=>`<span class="pq-enc" dir="rtl">${esc(nums(pl))}</span>`,
  shift:pl=>`<span class="pq-enc">${esc(shift1(pl))}</span>`,atbash:pl=>`<span class="pq-enc">${esc(atb(pl))}</span>`};
 
 function pParasha(p,lv,r,ctx,sid){
