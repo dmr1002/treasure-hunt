@@ -21,8 +21,8 @@ function pMath(text,lv,r,grade){
 TH.puzzles.register({
  id:"math", name:"קוד המספרים", levels:[2,3,4], family:"number",
  intro:"הרמז נעול במנעול של מספרים. כל תרגיל שתפתרו פותח עוד אות.",
- fits(p,lv,ctx){const {n}=TH.pz.measure(p);return n<=(lv>=3?16:12);},
- make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);if(df!=null&&df>.7&&q<3)q++;else if(df!=null&&df<.3&&q>2)q--;return pMath(p.text,q,r,ctx&&ctx.grade);},
+ fits(p,lv,ctx){const {n}=TH.pz.measure(p);return n<=(lv>=4?16:12);},
+ make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);if(df!=null&&df>.7&&q<3)q++;else if(df!=null&&df<.3&&q>2)q--;const g=ctx&&ctx.grade;return pMath(p.text,q,r,g&&!(ctx.st&&ctx.st.subject&&ctx.st.subject!=='none')?g-1:g);},
  text:pMath,
  solution:n=>`${letters(n.place.text).map(c=>AB.indexOf(c)+1).join(',')} ← <b>${esc(n.place.text)}</b>`
 });

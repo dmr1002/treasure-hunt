@@ -43,6 +43,7 @@ function recallBox(f){
 function finalBody(f){return finalCore(f)+recallBox(f)}
 function finalCore(f){
  if(f.kind==='place')return `<div class="pic"><p class="big" style="font-size:1.5em">${esc(f.endText)}</p><p>${t('final.placeHtml')}</p><div class="emo" style="font-size:110px">🎁</div></div>`;
+ if(f.kind==='meta'&&f.pics)return `<p class="intro">${esc(f.endText)}</p><p style="margin:0">${t('final.picHtml',{to:esc(f.to)})}</p><div class="boxes meta pics">${f.pics.map((x,j)=>`<span class="box"><small>${j+1}</small></span>`).join('')}</div>`;
  if(f.kind==='meta'){
   let j=0;const isL=TH.data.he.isL;
   const slots=f.words.map(w=>`<span class="mslot">${[...w].filter(isL).map(()=>{j++;return `<span class="box"><small>${j}</small></span>`}).join('')}</span>`).join('<span class="gap"></span>');

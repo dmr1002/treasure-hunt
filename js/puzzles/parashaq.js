@@ -25,7 +25,12 @@ const SHOW={mirror:pl=>`<span class="pq-mir">${esc(pl)}</span>`,rev:pl=>`<span c
  shift:pl=>`<span class="pq-enc">${esc(shift1(pl))}</span>`,atbash:pl=>`<span class="pq-enc">${esc(atb(pl))}</span>`};
 
 function pParasha(p,lv,r,ctx,sid){
- const st=ctx.st, qs=sid?quizOrder(st,sid,ctx.grade):order(st), q=qs[(ctx.note&&ctx.note.bankOff)||0]||qs[0];
+ const st=ctx.st, qs=sid?quizOrder(st,sid,ctx.grade):order(st);let q=qs[(ctx.note&&ctx.note.bankOff)||0]||qs[0];
+ // the parasha theme: of the questions not asked yet, the one that shares the most words with this note's story line
+ if(!sid&&ctx.chapter){const used=TH.pz.parUsed||(TH.pz.parUsed=new Set());const stem=w=>w.replace(/^[והבלמשכת]+/,'').replace(/[וי]/g,'').slice(0,3);const ws=x=>new Set(wordsOf(x).map(stem).filter(w=>w.length>=3));const cw=ws(ctx.chapter);
+  const df={};qs.forEach(x=>ws(x[0]+' '+x[1]).forEach(w=>{df[w]=(df[w]||0)+1}));
+  const free=qs.filter(x=>!used.has(x[0]));const sc=x=>[...ws(x[0]+' '+x[1])].filter(w=>cw.has(w)).reduce((a,w)=>a+1/df[w],0)+[...ws(x.slice(2).join(' '))].filter(w=>cw.has(w)).length*.3;
+  if(free.length){q=free.reduce((a,b)=>sc(b)>sc(a)?b:a,free[0])}used.add(q[0])}
  const head=sid?`${(TH.data.he.QUIZ[sid]||{}).emoji||''} ${esc((TH.data.he.QUIZ[sid]||{}).name||'')}`:`📜 פרשת ${esc(parOf(st))}`;
  const places=shuffle(r,[p.text].concat(distPlaces(p,r,2)));
  const ms=METHODS[Math.min(4,lv)];const meth=ms?ms[((ctx.note&&ctx.note.bankOff)||0)%ms.length]:null;

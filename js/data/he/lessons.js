@@ -37,7 +37,7 @@ function mathEx(v,grade,r){
   if(v%2===0)opts.push(`⅖ מתוך ${v/2*5}`);
   if(v%5===0)opts.push(`2.5 × ${v/2.5}`);
   opts.push(`0.5 × ${2*v}`);
-  const d=ri(r,13,30);opts.push(`${v*d} ÷ ${d}`);
+  const d=ri(r,3,12);opts.push(`${v*d} ÷ ${d}`);
  }
  if(g===6){
   opts.push(`25% מתוך ${4*v}`);opts.push(`10% מתוך ${10*v}`);opts.push(`20% מתוך ${5*v}`);

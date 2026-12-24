@@ -78,7 +78,7 @@ function plan(st){
  const P=TH.puzzles;
  const places=TH.place.list(st).map(TH.place.parse);
  const kids=st.mode==='family'?st.kids.filter(k=>k.age):[];
- const notes=[];const count={};let prev=null,prevF=null;
+ const notes=[];const count={};let prev=null,prev2=null,prevF=null;
  const allowed=P.available().filter(d=>st.types[d.id]!==false&&!d.special&&(!d.needsClaude||st.claudeOn)&&!(st.easy&&d.hardRead)).map(d=>d.id);
  const ctx={claude:st.claudeOn,st};
  // the parasha theme asks questions on the portion itself instead of general knowledge
@@ -103,19 +103,20 @@ function plan(st){
   const grade=gradeOf(st,age);
   let cands=[];
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
-  if(subj&&cands.length&&!cands.some(id=>(count[id]||0)<(N>15?Math.ceil(N/7):2)))cands=[];
+  if(subj&&cands.length&&!cands.some(id=>(count[id]||0)<(P.get(id).bank?Math.max(2,Math.ceil(N*2/3)):N>15?Math.ceil(N/7):2)))cands=[];
+  if(subj&&cands.length&&cands.every(id=>id===prev&&id===prev2))cands=[];
   if(!cands.length)cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
-  {const lim=N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim);if(fresh.length)cands=fresh}
+  {const lim=id=>subj&&P.get(id).bank?Math.max(2,Math.ceil(N*2/3)):N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
   const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'?-20:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   let type=sc[sk%sc.length][0];
-  if(type===prev&&!sk){const o=sc.find(x=>x[0]!==prev);if(o)type=o[0]}
-  count[type]=(count[type]||0)+1;prev=type;prevF=fam(type)||null;
+  if(type===prev&&!sk&&!(subj&&P.get(type).bank&&type!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)type=o[0]}
+  count[type]=(count[type]||0)+1;prev2=prev;prev=type;prevF=fam(type)||null;
   // the note toolbar can pin a type: use it at this level, or the nearest level where it fits
   const pinCtx={claude:st.claudeOn,st,grade,bankOff:bank};
   const fitAt=(id,L)=>{const d=P.get(id);return d&&d.levels.includes(L)&&d.fits(p,L,pinCtx)};
@@ -200,8 +201,9 @@ async function hunt(st,seed){
  if(story)story=adaptStory(story,aud,youngest);
  const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
  const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
- const pw=st.password.trim()||(youngest<=6?shortPw(th.pw):th.pw);
- const mp=meta?metaPieces(pw,notes.length):null;
+ const PP=TH.data.he.PICPW||{};const pics=meta&&youngest<=6&&!st.password.trim()?(PP[TH.themes.alias(st).theme]||PP['']):null;
+ const pw=st.password.trim()||(pics?pics.map(x=>x[1]).join(', '):youngest<=6?shortPw(th.pw):th.pw);
+ const mp=meta?(pics?Object.assign(metaPieces('אבג',notes.length),{L:pics.map(x=>x[0])}):metaPieces(pw,notes.length)):null;
  const hd=story?(story.hd||[]):[];
  // the story's chapters are spread over the notes in order (headline and chapter always share an index);
  // with more notes than chapters, the extra notes get a neutral "keep going" line instead of repeating one
@@ -222,12 +224,13 @@ async function hunt(st,seed){
   let pp=n.p,df=n.df;
   const lr=()=>rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text));
   // the first deep message of the hunt plants a word that the final note asks for
-  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?TH.data.he.RECALL[Math.floor(lr()()*TH.data.he.RECALL.length)]:null;
+  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?(a=>a[Math.floor(lr()()*a.length)])((TH.data.he.RECALL_T||{})[TH.themes.alias(st).theme]||TH.data.he.RECALL):null;
   // the user's own secret message (note editor) replaces the generated text for cipher types
   if(no.msg&&def.text){pp=Object.assign({},n.p,{text:no.msg,kw:null,pre:'',post:''})}
   else if(st.longGame||DEEP[n.type]){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want,world&&world.secrets)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
-  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);
-  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert});
+  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0)TH.pz.parUsed=new Set();TH.pz.crossTier=n.tier;
+  const chapter=story&&!nStory&&chIdx(i)>=0?story.ch[chIdx(i)]:'';
+  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert,chapter});
   TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
   const sc=story&&story.sc&&!story.name&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
@@ -253,7 +256,7 @@ async function hunt(st,seed){
  if(st.fin==='place'){fin.kind='place';fin.typeName=''}
  else{
   fin.to=st.toWhom.trim()||t(minAge>=16?'final.toAdult':'final.toDefault');fin.pw=pw;
-  if(meta){fin.kind='meta';fin.words=TH.data.he.wordsOf(pw);fin.typeName=t('final.typeMeta')}
+  if(meta){fin.kind='meta';fin.words=TH.data.he.wordsOf(pw);fin.typeName=t('final.typeMeta');if(pics)fin.pics=pics.map(x=>x[0])}
   else{
    const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
    const r=rngFrom(hs(st.seed+'fin'+pw+flv));
