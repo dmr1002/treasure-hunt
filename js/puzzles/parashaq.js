@@ -13,7 +13,7 @@ const quizOrder=(st,sid,grade)=>{const b=(TH.data.he.QUIZ||{})[sid];if(!b)return
 const shift1=t=>wordsOf(t).map(w=>[...w].filter(isL).map(c=>AB[(AB.indexOf(norm(c))+1)%22]).join('')).join(' ');
 const atb=t=>wordsOf(t).map(w=>[...w].filter(isL).map(c=>AB[21-AB.indexOf(norm(c))]).join('')).join(' ');
 const rev=t=>wordsOf(t).map(w=>[...w].filter(isL).map(norm).reverse().join('')).reverse().join(' ');
-const nums=t=>wordsOf(t).map(w=>[...w].filter(isL).map(c=>AB.indexOf(norm(c))+1).join('-')).join(' / ');
+const nums=t=>wordsOf(t).map(w=>[...w].filter(isL).map(c=>AB.indexOf(norm(c))+1).join(' · ')).join('  /  ');
 // how the hiding places are hidden: a different way on each note, so a lesson hunt never looks the same twice in a row
 // one order for all levels, so neighbouring notes never share a method even when their levels differ
 const ORDER=['shift','nums','rev','atbash','mirror'],EASY={nums:1,rev:1,mirror:1};

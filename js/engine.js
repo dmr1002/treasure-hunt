@@ -173,6 +173,7 @@ function crossRead(m,hasStory){
   if(hasStory&&seen.t.has(n.title))n.title=TH.t('note.nth',{n:i+1});seen.t.add(n.title);
   if(n.story&&n.story.chapter){if(seen.c.has(n.story.chapter)){n.story.chapter=ON[on++%ON.length];n.story.scene=false}seen.c.add(n.story.chapter)}
   if(n.arrive){if(seen.a.has(n.arrive.line))n.arrive=null;else seen.a.add(n.arrive.line)}
+  if(n.arrive&&n.type==='parashaq'&&n.puzzle&&n.puzzle.extra){const q=n.puzzle.extra;const ans=q.slice(q.indexOf('?')+1).split(/\s+/).map(w=>w.replace(/^[ובלמה]/,'')).filter(w=>w.length>=3&&w!=='את');if(ans.some(w=>n.arrive.line.includes(w)))n.arrive=null}
   const plain=(n.puzzleHtml||'').replace(/<[^>]+>/g,' ');
   if(n.story&&n.story.intro){const k=n.story.intro.replace(/[.!?…]+$/,'').trim().slice(0,14);if(k.length>=8&&plain.replace(/\s+/g,' ').includes(k))n.story.intro=''}
   if(n.level>=1&&n.place&&n.place.text&&plain.includes(n.place.text))m.qa.push({note:i+1,type:n.type,issue:'place shown in plain text'});
@@ -255,7 +256,7 @@ async function hunt(st,seed){
  const fin={title:st.fin==='place'?t('final.titlePlace'):t('final.titlePw'),age:minAge,kidLabel:kids.length?t('final.forAll'):'',level:flv,endText:st.fin!=='place'?t('final.almost'):(story?story.end:th.end),storyEnd:story&&st.fin!=='place'?story.end:'',adult:flv===0};
  if(st.fin==='place'){fin.kind='place';fin.typeName=''}
  else{
-  fin.to=st.toWhom.trim()||t(minAge>=16?'final.toAdult':'final.toDefault');fin.pw=pw;
+  fin.to=st.toWhom.trim()||t(minAge>=13?'final.toAdult':'final.toDefault');fin.pw=pw;
   if(meta){fin.kind='meta';fin.words=TH.data.he.wordsOf(pw);fin.typeName=t('final.typeMeta');if(pics)fin.pics=pics.map(x=>x[0])}
   else{
    const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
