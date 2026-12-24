@@ -298,7 +298,7 @@ TH.themes.register({
   },
   // free-text theme: texts, emoji, colours and story are built from what the user typed
   resolve(st){const n=(st.themeOther||'').trim();const c=TH.custom(n);const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);const ph=pk&&TH.data.he.PLACE_HEROES[pk];
-   return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:ph?ph.pw:(n&&TH.data.he.letters(n).length<=12?n:'המטמון שלנו'),intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
+   return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:ph?ph.pw:'המטמון שלנו',intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
   resolveHero(st){const n=(st.themeOther||'').trim();if(!n)return null;
    // a known country/city gets its full expedition story
    const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);if(pk)return Object.assign({name:pk},TH.data.he.PLACE_HEROES[pk]);

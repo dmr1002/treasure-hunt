@@ -3,7 +3,7 @@
    in mirror writing (level 2) or shifted letters (level 3+), so they still decode the right one. */
 (function(TH){
 const {shuffle,esc,hs,rngFrom}=TH.util, {AB,norm,isL,wordsOf,PQ,PARASHOT}=TH.data.he, {distPlaces}=TH.pz;
-const parOf=st=>{const i=+st.parasha;return PARASHOT[i>=0&&i<PARASHOT.length?i:0]};
+const parOf=st=>{const i=st.parasha!=null&&st.parasha!==''?+st.parasha:(TH.data.he.parashaNow?TH.data.he.parashaNow():0);return PARASHOT[i>=0&&i<PARASHOT.length?i:0]};
 // the parasha's questions in a fixed order for this hunt, so notes never repeat a question
 const order=st=>{const name=parOf(st);const q=PQ[name]||[];return shuffle(rngFrom(hs(st.seed+'|parasha|'+name)),q.map((x,i)=>i)).map(i=>q[i])};
 // quiz subjects (science, hebrew…): questions of the player's grade, or one grade below, never easier

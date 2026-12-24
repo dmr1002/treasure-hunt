@@ -530,7 +530,7 @@ html[dir=ltr] #adv .chk input:checked{background-position:calc(100% - 2px) 50%}
 .ne-need{font-size:13px!important;margin:6px 0!important}.ne-need b{color:var(--accent)}.ne-count{float:left;color:var(--soft)}
 .ne-err{font-size:13px;color:#c0392b!important;font-weight:600}
 .th-par{display:flex;flex-direction:column;gap:6px;margin-top:6px}.th-par select{font-size:16px}
-#themeChips .chip[data-v=parasha]{order:1}
+#themeChips .chip[data-v=parasha]{order:3}
 /* ===== printable notes (always black on white) ===== */
 .note .ptype{font-size:12px;font-weight:500;color:#444;margin-top:2px;letter-spacing:.2px}
 .note .hl{margin:0}

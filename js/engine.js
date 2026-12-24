@@ -52,7 +52,7 @@ const noteOpt=(st,i,text)=>((st.noteOpts||{})[i+'|'+text])||{};
 /* theme "world": arrival lines that put each hiding place inside the theme (country/city typed in "other", or the parasha) */
 function worldOf(st){
  const W=TH.data.he.WORLDS;if(!W)return null;
- if((st.subject==='parasha'||st.theme==='parasha')&&TH.data.he.PARASHOT){const n=TH.data.he.PARASHOT[st.parasha!=null?+st.parasha:TH.data.he.parashaNow()];const f=W.parasha&&W.parasha[n];if(f)return {name:n,frames:f,greet:[],words:[]}}
+ if((st.subject==='parasha'||st.theme==='parasha')&&TH.data.he.PARASHOT){const n=TH.data.he.PARASHOT[st.parasha!=null?+st.parasha:TH.data.he.parashaNow()];const f=W.parasha&&W.parasha[n];if(f)return {name:n,frames:f,greet:[],words:[],once:true}}
  if(st.theme==='other'){const v=(st.themeOther||'').trim();if(!v)return null;
   const k=Object.keys(W.places||{}).find(k=>k===v)||Object.keys(W.places||{}).find(k=>v.includes(k)||k.includes(v));
   if(k){const H=(TH.data.he.PLACE_HEROES||{})[k]||{};return Object.assign({name:k},W.places[k],{stations:H.stations,secrets:H.secrets})}}
@@ -65,7 +65,10 @@ function arrival(world,prev,i,ctx,r){
  // a country/city expedition: each note is a station of the journey (the story's chapter line happens there)
  const stn=world.stations&&world.stations.length?world.stations[i%world.stations.length]:null;
  const place=prev.replace(/[\[\]]/g,'');
- const line=(g?g+' ':'')+(stn?t('note.arrivedStn',{place,icon:stn.icon,n:i+1,name:stn.name}):t('note.arrived',{place,frame:pk(world.frames)}));
+ // a parasha has only a few frames: each one is used once, in order, never repeated
+ const fr=world.once?(world.frames[i-1]||null):pk(world.frames);
+ if(!stn&&!fr)return null;
+ const line=(g?g+' ':'')+(stn?t('note.arrivedStn',{place,icon:stn.icon,n:i+1,name:stn.name}):t('note.arrived',{place,frame:fr}));
  const extra=(stn?stn.detail:'')+(ctx>=2?(stn?' · ':'')+(world.words&&world.words.length?t('note.word',{w:pk(world.words)}):pk(world.frames)):'');
  return {line,extra};
 }
@@ -78,6 +81,8 @@ function plan(st){
  const notes=[];const count={};let prev=null,prevF=null;
  const allowed=P.available().filter(d=>st.types[d.id]!==false&&!d.special&&(!d.needsClaude||st.claudeOn)&&!(st.easy&&d.hardRead)).map(d=>d.id);
  const ctx={claude:st.claudeOn,st};
+ // the parasha theme asks questions on the portion itself instead of general knowledge
+ if(st.theme==='parasha'&&!(st.subject&&st.subject!=='none')){const k=allowed.indexOf('trivia');if(k>=0)allowed.splice(k,1);allowed.push('parashaq')}
  // lesson mode: every note practises one school subject (types that declare subject:'math' / 'english')
  const subj=st.subject&&st.subject!=='none'?st.subject:null;
  const sPool=subj?P.available().filter(d=>d.subject===subj&&!(st.easy&&d.hardRead)).map(d=>d.id):[];
@@ -105,7 +110,7 @@ function plan(st){
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
-  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'?-20:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   count[best]=(count[best]||0)+1;prev=best;prevF=fam(best)||null;
   let type=sc[sk%sc.length][0];
@@ -147,6 +152,24 @@ function metaPieces(pw,n){
  return {L,own};
 }
 
+/* ---------- cross-read: the whole game is read once before it is shown ----------
+   no headline, story line or arrival line twice; and a note whose puzzle shows the hiding place in plain
+   text (from age 6) is recorded in model.qa, so tests can catch it */
+// story lines for young players (7 and under, read aloud by a parent): the first sentence only, so the note stays short
+function simple(line,age){if(!line||!(+age<=7))return line;const m=line.match(/^.+?[.!?״"](?=\s|$)/);return m&&m[0].length>=12?m[0]:line}
+function crossRead(m,hasStory){
+ const ON=TH.t('story.onChs').split('|');let on=0;
+ const seen={t:new Set(),c:new Set(),a:new Set()};m.qa=[];
+ m.notes.forEach((n,i)=>{
+  if(hasStory&&seen.t.has(n.title))n.title=TH.t('note.nth',{n:i+1});seen.t.add(n.title);
+  if(n.story&&n.story.chapter){if(seen.c.has(n.story.chapter)){n.story.chapter=ON[on++%ON.length];n.story.scene=false}seen.c.add(n.story.chapter)}
+  if(n.arrive){if(seen.a.has(n.arrive.line))n.arrive=null;else seen.a.add(n.arrive.line)}
+  const plain=(n.puzzleHtml||'').replace(/<[^>]+>/g,' ');
+  if(n.level>=1&&n.place&&n.place.text&&plain.includes(n.place.text))m.qa.push({note:i+1,type:n.type,issue:'place shown in plain text'});
+ });
+ m.notes.forEach((n,i)=>{if(n.story&&i<m.notes.length-1)n.story.tease=m.notes[i+1].title});
+}
+
 /* ---------- hunt: state + seed -> model ---------- */
 async function hunt(st,seed){
  const P=TH.puzzles;
@@ -161,10 +184,17 @@ async function hunt(st,seed){
  if(rh.length)await claudeRiddles(rh,th,warnings);
 
  const meta=st.fin!=='place'&&st.meta!==false;
- const pw=(st.password.trim()||th.pw);
+ // little players (6 and under) get a short password: the shortest word (3+ letters) of the theme's password
+ const youngest=Math.min(...(notes.map(n=>+n.age||99)));
+ const shortPw=w=>{const ws=w.split(/\s+/).filter(x=>TH.data.he.letters(x).length>=3).sort((a,b)=>a.length-b.length);return ws[0]||'אוצר'};
+ const pw=st.password.trim()||(youngest<=6?shortPw(th.pw):th.pw);
  const mp=meta?metaPieces(pw,notes.length):null;
  const hd=story?(story.hd||[]):[];
- const headOf=i=>hd.length?hd[i%hd.length]:'';
+ // the story's chapters are spread over the notes in order (headline and chapter always share an index);
+ // with more notes than chapters, the extra notes get a neutral "keep going" line instead of repeating one
+ const NN=notes.length,CL=story?(story.ch||[]).length:0;
+ const chIdx=i=>{if(!CL)return -1;if(NN<=CL)return NN<2?0:Math.round(i*(CL-1)/(NN-1));const k=Math.floor(i*CL/NN);return i>0&&Math.floor((i-1)*CL/NN)===k?-1:k};
+ const headOf=i=>{const k=chIdx(i);return k>=0&&hd[k]?hd[k]:t('story.onHd')};
  const world=worldOf(st);let recall=null;
  const model={version:TH.version,lang:TH.i18n.lang,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
 
@@ -193,7 +223,7 @@ async function hunt(st,seed){
    typeName:def.name,
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
-   story:story?{chapter:sc||(nStory||story).ch[i%(nStory||story).ch.length],scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   story:story?{chapter:simple(sc||(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),n.age),scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
    plain:pp.text,cipher:!!def.text,userMsg:!!(no.msg&&def.text),userStory:no.story!=null?no.story:null,
    typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
@@ -221,6 +251,7 @@ async function hunt(st,seed){
  }
  if(recall)fin.recall=recall;
  model.final=fin;
+ crossRead(model,!!story);
  return model;
 }
 
