@@ -1,7 +1,7 @@
 // Service worker. Bump CACHE whenever the file list changes.
 // - the page and the app's own css/js: network first (a deploy updates them together), cache when offline
 // - CDN libraries, icons, manifest: cache first
-const CACHE='treasure-hunt-v18';
+const CACHE='treasure-hunt-v19';
 const APP=[
  './css/app.css',
  './js/vendor/qrcode.js',

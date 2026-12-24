@@ -87,7 +87,7 @@ function fromForm(){
  const un=$('useNames').checked;if(un!==!!st.useNames){st.useNames=un;drawKids()}
  st.mode=$('modeFamily').checked?'family':'single';
  st.diffN=+$('diffN').value||5;st.diff=String(((st.diffN-5)*0.6).toFixed(1));
- st.themeOther=$('themeOther').value;st.story=$('story').value;st.longc=$('longc').value;st.longText=$('longText').value;
+ st.themeOther=$('themeOther').value;if(st.theme==='other'&&TH.place.WORK_RE.test(st.themeOther)&&st.places===TH.store.DEFAULTS.places){st.places=TH.place.OFFICE;setTimeout(()=>drawPlaces(),0)}st.story=$('story').value;st.longc=$('longc').value;st.longText=$('longText').value;
  st.fin=$('finPw').checked?'pw':'place';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}

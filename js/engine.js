@@ -29,7 +29,10 @@ TH.levels={base,forAge,dnOf,dfOf,tierOf,ageDf,ADULT,EXPERT,MAX:4};
 
 // the place parser of the current language
 TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
-TH.place.list=st=>st.places.split('\n').map(s=>s.trim()).filter(Boolean);
+const WORK_RE=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|הנהלה|עובדים)(\s|$)/;
+const OFFICE_PLACES='ליד ה[מדפסת]\nבמטבחון ליד מכונת ה[קפה]\nמתחת ל[מקלדת]\nבתוך ה[מגירה] העליונה\nליד ה[לוח] בחדר הישיבות\nמאחורי ה[עציץ] בכניסה';
+TH.place.OFFICE=OFFICE_PLACES;TH.place.WORK_RE=WORK_RE;
+TH.place.list=st=>{let s=st.places;if(st.theme==='other'&&WORK_RE.test(st.themeOther||'')&&TH.store&&s===TH.store.DEFAULTS.places)s=OFFICE_PLACES;return s.split('\n').map(s=>s.trim()).filter(Boolean)};
 
 /* school grade (1..6) for lesson mode: chosen, or from the age */
 const gradeOf=(st,age)=>+st.grade>0?+st.grade:Math.max(1,Math.min(8,Math.round(age)-5));
