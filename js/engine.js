@@ -142,8 +142,8 @@ function plan(st){
   const fitAt=(id,L)=>{const d=P.get(id);return d&&d.levels.includes(L)&&d.fits(p,L,pinCtx)};
   const pool=[...new Set(allowed.concat(sPool))];
   const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name}));
-  if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
-  notes.push({p,kid,age,lv,type,sk,alts,df:Math.max(0,Math.min(1,dfB+(dn-5)*.07+dAdj)),tier,adult:tier>=ADULT,expert:tier===EXPERT,grade,bankOff,typeOpts,pinned:!!no.type});
+  if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}if(no.q&&no.q.q&&no.q.a&&!/^(personal|parashaq|quiz_)/.test(type)){type='personal';if(lv>2)lv=2}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
+  notes.push({p,kid,age,lv,type,sk,alts,q:no.q&&no.q.q&&no.q.a?no.q:null,df:Math.max(0,Math.min(1,dfB+(dn-5)*.07+dAdj)),tier,adult:tier>=ADULT,expert:tier===EXPERT,grade,bankOff,typeOpts,pinned:!!no.type});
  });
  // a swapped note takes a type no other note in this game uses, so the swap is visible and the game keeps one note per style
  notes.forEach((n,i)=>{if(!n.sk||n.pinned||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type));const fr=n.alts.filter(x=>!used.has(x));const L=fr.length?fr:n.alts;n.type=L[(n.sk-1)%L.length]});
@@ -289,7 +289,7 @@ async function hunt(st,seed){
    typeName:def.name,
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
-   story:story?{chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   story:story?{chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
    plain:pp.text,cipher:!!def.text,userMsg:!!(no.msg&&def.text),userStory:no.story!=null?no.story:null,
    typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),

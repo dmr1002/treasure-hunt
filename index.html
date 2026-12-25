@@ -290,6 +290,13 @@
   <h2 id="neH"></h2>
   <label class="lbl" for="neStory" data-i18n="ne.story">שורת הסיפור (מעל החידה)</label>
   <textarea id="neStory" rows="3" maxlength="220"></textarea>
+  <button type="button" class="linkbtn ne-qopen" id="neQOpen">❓ להחליף את החידה בשאלה שלי</button>
+  <fieldset id="neQBox" class="ne-q" hidden><legend>השאלה בפתק</legend>
+   <label class="lbl" for="neQ">השאלה</label><input id="neQ" maxlength="120" autocomplete="off">
+   <label class="lbl" for="neA">התשובה הנכונה <small>(היא מובילה למחבוא)</small></label><input id="neA" maxlength="40" autocomplete="off">
+   <label class="lbl" for="neW1">תשובות לא נכונות</label><input id="neW1" maxlength="40" autocomplete="off"><input id="neW2" maxlength="40" autocomplete="off" placeholder="(לא חובה)">
+   <p class="help">כדאי שכל התשובות יהיו באורך דומה, כדי שלא יהיה ברור מראש מה נכון.</p>
+  </fieldset>
   <div id="neMsgBox"><label class="lbl" for="neMsg" data-i18n="ne.msg">ההודעה הסודית (מה שמפענחים)</label>
    <textarea id="neMsg" rows="5"></textarea>
    <p class="ne-need"><span data-i18n="ne.need">חייב להופיע בהודעה:</span> <b id="nePlace"></b> <button type="button" class="linkbtn" id="neAdd" data-i18n="ne.add">+ הוספה</button> <span class="ne-count" id="neCount"></span></p></div>

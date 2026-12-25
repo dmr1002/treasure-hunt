@@ -211,19 +211,26 @@ function openEdit(i){const n=edModel(i);if(!n)return;edI=i;
  $('neStory').value=o.story!=null?o.story:(n.story?n.story.chapter:(n.intro?n.intro.text:''));
  $('neMsgBox').hidden=!n.cipher;$('neNoMsg').hidden=!!n.cipher;
  $('neMsg').value=o.msg||n.plain||n.place.text;$('nePlace').textContent=n.place.text;
+ const pq=n.puzzle&&n.puzzle.q,cq=o.q||pq;$('neQBox').hidden=!cq;$('neQOpen').hidden=!!cq;if(cq)$('neNoMsg').hidden=true;
+ $('neQ').value=cq?cq.q:'';$('neA').value=cq?cq.a:'';$('neW1').value=cq&&cq.w[0]||'';$('neW2').value=cq&&cq.w[1]||'';
  neCheck();$('neDlg').showModal()}
-function neCheck(){const n=edModel(edI);if(!n||!n.cipher){$('neErr').hidden=true;$('neSave').disabled=false;return true}
+$('neQOpen').addEventListener('click',()=>{$('neQBox').hidden=false;$('neQOpen').hidden=true;$('neNoMsg').hidden=true;$('neQ').focus()});
+['neQ','neA','neW1','neW2'].forEach(id=>$(id).addEventListener('input',()=>neCheck()));
+function qErr(){const q=$('neQ').value.trim(),a=$('neA').value.trim(),w=$('neW1').value.trim()||$('neW2').value.trim();if(!q&&!a)return '';if(!q)return 'חסרה השאלה.';if(!a)return 'חסרה התשובה הנכונה.';if(!w)return 'צריך לפחות תשובה לא נכונה אחת.';return ''}
+function neCheck(){const n=edModel(edI);const qe=qErr();if(!n||!n.cipher){$('neErr').textContent=qe;$('neErr').hidden=!qe;$('neSave').disabled=!!qe;return !qe}
  const v=$('neMsg').value,max=Math.max(TH.engine.capOf(n.type),lettersOf(n.place.text).length);const len=lettersOf(v).length;
  $('neCount').textContent=t('ne.count',{n:len,max});
- let err='';if(!lettersOf(v).includes(lettersOf(n.place.text)))err=t('ne.errPlace',{p:n.place.text});else if(len>max)err=t('ne.errLong',{max});
+ let err=qErr();if(err);else if(!lettersOf(v).includes(lettersOf(n.place.text)))err=t('ne.errPlace',{p:n.place.text});else if(len>max)err=t('ne.errLong',{max});
  $('neErr').textContent=err;$('neErr').hidden=!err;$('neSave').disabled=!!err;return !err}
 $('neMsg').addEventListener('input',neCheck);
 $('neAdd').addEventListener('click',()=>{const n=edModel(edI);if(n){$('neMsg').value=($('neMsg').value.trim()+' '+n.place.text).trim();neCheck()}});
-$('neReset').addEventListener('click',()=>{const i=edI;$('neDlg').close();noteRun(i,null,k=>{const o=opt(k);delete o.msg;delete o.story;st.noteOpts[k]=o})});
+$('neReset').addEventListener('click',()=>{const i=edI;$('neDlg').close();noteRun(i,null,k=>{const o=opt(k);delete o.msg;delete o.story;delete o.q;if(o.type==='personal')delete o.type;st.noteOpts[k]=o})});
 $('neForm').addEventListener('submit',e=>{e.preventDefault();if(!neCheck())return;const i=edI,n=edModel(i);$('neDlg').close();
  noteRun(i,null,k=>{const o=opt(k);const sv=$('neStory').value.trim();const orig=n.story?n.story.chapter:(n.intro?n.intro.text:'');
   if(sv!==orig)o.story=sv;else delete o.story;
   if(n.cipher){const mv=$('neMsg').value.trim();if(mv&&mv!==n.plain)o.msg=mv}
+  {const q=$('neQ').value.trim(),a=$('neA').value.trim(),w=[$('neW1').value.trim(),$('neW2').value.trim()].filter(Boolean);const pq=n.puzzle&&n.puzzle.q;
+   if(q&&a&&!(pq&&!o.q&&pq.q===q&&pq.a===a&&pq.w.join('|')===w.join('|')))o.q={q,a,w};else if(!q&&!a)delete o.q}
   st.noteOpts[k]=o})});
 
 /* ---------- design layer: demo state, live preview, theme chips, mobile CTA ---------- */

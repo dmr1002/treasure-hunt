@@ -29,16 +29,17 @@ const SHOW={mirror:pl=>`<span class="pq-mir">${esc(pl)}</span>`,rev:pl=>`<span c
  shift:pl=>`<span class="pq-enc">${esc(shift1(pl))}</span>`,atbash:pl=>`<span class="pq-enc">${esc(atb(pl))}</span>`};
 
 function pParasha(p,lv,r,ctx,sid){
- const st=ctx.st, qs=sid?quizOrder(st,sid,ctx.grade):order(st);let q=qs[(ctx.note&&ctx.note.bankOff)||0]||qs[0];
+ const st=ctx.st, qs=sid?quizOrder(st,sid,ctx.grade):order(st);let q=qs[(ctx.note&&ctx.note.bankOff)||0]||qs[0];const cq=ctx.note&&ctx.note.q;
  // the parasha theme: of the questions not asked yet, the one that shares the most words with this note's story line
  if(!sid&&ctx.chapter){const used=TH.pz.parUsed||(TH.pz.parUsed=new Set());const stem=w=>w.replace(/^[והבלמשכת]+/,'').replace(/[וי]/g,'').slice(0,3);const ws=x=>new Set(wordsOf(x).map(stem).filter(w=>w.length>=3));const cw=ws(ctx.chapter);
   const df={};qs.forEach(x=>ws(x[0]+' '+x[1]).forEach(w=>{df[w]=(df[w]||0)+1}));
   const free=qs.filter(x=>!used.has(x[0]));const sc=x=>[...ws(x[0]+' '+x[1])].filter(w=>cw.has(w)).reduce((a,w)=>a+1/df[w],0)+[...ws(x.slice(2).join(' '))].filter(w=>cw.has(w)).length*.3;
   if(free.length){q=free.reduce((a,b)=>sc(b)>sc(a)?b:a,free[0])}used.add(q[0])}
+ if(cq)q=[cq.q,cq.a,...cq.w];
  const head=sid?`${(TH.data.he.QUIZ[sid]||{}).emoji||''} ${esc((TH.data.he.QUIZ[sid]||{}).name||'')}`:`📜 פרשת ${esc(parOf(st))}`;
  const places=shuffle(r,[p.text].concat(distPlaces(p,r,2)));
  const meth=pickMeth(lv,r);
- const opts=shuffle(r,[q[1],q[2],q[3]]).map(a=>({a,ok:a===q[1]}));
+ const opts=shuffle(r,q.slice(1).filter(Boolean)).map(a=>({a,ok:a===q[1]}));
  const right=places.indexOf(p.text);
  // the right answer gets the real place, the wrong answers get decoys
  const deco=places.filter((x,i)=>i!==right);let di=0;
@@ -46,28 +47,29 @@ function pParasha(p,lv,r,ctx,sid){
   const shown=meth?SHOW[meth](pl):`<b>${esc(pl)}</b>`;
   return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${shown}</li>`}).join('');
  const how=meth?`<p class="pq-how">${HOW[meth]}</p>`:'';
- return {html:`<p class="pq-par">${head}</p><p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};
+ return {html:`<p class="pq-par">${head}</p><p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`,q:{q:q[0],a:q[1],w:q.slice(2,4)}};
 }
 
 // personal details (name, what they love) become questions; a wrong answer is a funny decoy
 const NOTLIKE=['לשטוף כלים','לחכות בתור','ללכת לישון מוקדם','גשם בטיול','לסדר את החדר','ברוקולי מבושל','שיעורי בית','פקק תנועה','תור לרופא','מקלחת קרה','לקום מוקדם','לחכות לאוטובוס'];
 const OTHERN=['שמשון','גבריאלה','זאב','אורנה','בנימין','צביה','עמנואל','רחלי'];
-const likesOf=st=>(st.pLikes||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(x=>x.length>=2).slice(0,4);
+const shortLike=x=>{const w=x.replace(/[.!]+$/,'').split(/\s+/);const cut=w.findIndex((y,i)=>i>0&&/^(עם|של|כש|כי|אצל|בגלל|כמו|יחד)$/.test(y));return (cut>0?w.slice(0,cut):w).slice(0,3).join(' ')};
+const likesOf=st=>(st.pLikes||'').split(/[,،;\n]+/).map(x=>shortLike(x.trim())).filter(x=>x.length>=2).slice(0,4);
 function personalQs(st){const n=(st.pName||'').trim(),L=likesOf(st),qs=[];
  if(n&&st.theme==='birthday')qs.push(['למי יש היום יום הולדת?',n,...OTHERN.filter(x=>x!==n).slice(0,2)]);
  L.forEach((l,i)=>{const d=NOTLIKE.filter((x,j)=>(j+i*3)%NOTLIKE.length<NOTLIKE.length);qs.push([n?`מה מהדברים האלה הכי משמח את ${n}?`:'מה מהדברים האלה הכי משמח אותנו?',l,d[(i*2)%d.length],d[(i*2+5)%d.length]])});
  return qs}
 TH.pz.personalQs=personalQs;
 function pPersonal(p,lv,r,ctx){
- const used=TH.pz.perUsed||(TH.pz.perUsed=new Set());const qs=personalQs(ctx.st);let q=qs.find(x=>!used.has(x[0]+x[1]))||qs[0];used.add(q[0]+q[1]);
+ const used=TH.pz.perUsed||(TH.pz.perUsed=new Set());const qs=personalQs(ctx.st);const cq=ctx.note&&ctx.note.q;let q=cq?[cq.q,cq.a,...cq.w]:(qs.find(x=>!used.has(x[0]+x[1]))||qs[0]);if(!cq)used.add(q[0]+q[1]);
  const places=shuffle(r,[p.text].concat(distPlaces(p,r,2)));const right=places.indexOf(p.text);const deco=places.filter((x,i)=>i!==right);let di=0;
  const meth=pickMeth(lv,r);
  const L=likesOf(ctx.st);let wrong=[q[2],q[3]];
- if(q[0].startsWith('מה מהדברים')){wrong=shuffle(r,NOTLIKE).slice(0,2);
-  }
+ if(cq)wrong=cq.w.filter(Boolean);
+ else if(q[0].startsWith('מה מהדברים')){const n=q[1].split(/\s+/).length;const near=NOTLIKE.filter(x=>Math.abs(x.split(/\s+/).length-n)<=1);wrong=shuffle(r,near.length>=2?near:NOTLIKE).slice(0,2)}
  const opts=shuffle(r,[q[1],...wrong]).map(a=>({a,ok:a===q[1]}));
  const rows=opts.map(o=>{const pl=o.ok?p.text:deco[di++];return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${meth?SHOW[meth](pl):`<b>${esc(pl)}</b>`}</li>`}).join('');
- return {html:`<p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${meth?`<p class="pq-how">${HOW[meth]}</p>`:''}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};
+ return {html:`<p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${meth?`<p class="pq-how">${HOW[meth]}</p>`:''}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`,q:{q:q[0],a:q[1],w:wrong.slice(0,2)}};
 }
 // three statements from the question bank, some true and some false; the number of true ones picks the hiding place
 function pTF(p,lv,r,ctx,sid){
