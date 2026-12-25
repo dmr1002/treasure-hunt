@@ -240,14 +240,15 @@ let demo=!store.hasState();
 document.body.classList.toggle('demo',demo);
 // the phone's bottom button is "צרו את המשחק" until the user created the game once, then it downloads the PDF
 
-function updM(){if(creating)return;$('mGo').innerHTML=built&&!demo&&made?$('pdf').innerHTML:t('ui.go')}
+function updM(){if(creating)return;const m=$('mGo');m.classList.toggle('pend',pend());m.innerHTML=pend()?t('pd.apply'):built&&!demo&&made?$('pdf').innerHTML:t('ui.go')}
+function pend(){return !$('thApplyBox').hidden}
 function endDemo(){if(!demo)return;demo=false;document.body.classList.remove('demo');updM()}
 function toast(title,body){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=`<button type="button" aria-label="${t('ui.close')}">×</button><b>${esc(title)}</b>${esc(body)}`;d.querySelector('button').addEventListener('click',()=>d.remove());document.body.appendChild(d);setTimeout(()=>d.remove(),12000)}
 const live=()=>built&&!$('useClaude').checked;
 let regenT;
 const TH_TEXT=new Set(['themeOther','pName','pLikes','pFact']);
 function thSig(s){return [s.theme,s.themeOther||'',s.pName||'',s.pLikes||'',s.pFact||''].join('|')}
-function thDirty(){$('thApplyBox').hidden=!(built&&!demo&&app.thSig!=null&&thSig(st)!==app.thSig)}
+function thDirty(){$('thApplyBox').hidden=!(built&&!demo&&app.thSig!=null&&thSig(st)!==app.thSig);updM()}
 function thMoreLabel(){const b=$('thMore'),has=st.pName||st.pLikes||st.pFact,bd=st.theme==='birthday';$('thMoreH').textContent=t(bd?'pd.hBday':'pd.h');
  const fl=$('pFact').previousElementSibling;fl.textContent=t(bd?'pd.factBday':'pd.fact');$('pFact').placeholder=t(bd?'pd.factBdayPh':'pd.factPh');$('thMoreBtn').textContent=!b.hidden?t('pd.hide'):has?(st.pName?t('pd.saved',{name:st.pName}):t('pd.savedNo')):t(st.theme==='birthday'?'pd.addBday':'pd.add')}
 let bdayOpened=false;function bdayOpen(){if(st.theme==='birthday'&&!bdayOpened&&!(st.pName||st.pLikes||st.pFact)){bdayOpened=true;$('thMore').hidden=false;$('thMoreBtn').setAttribute('aria-expanded','true')}thMoreLabel()}
@@ -257,7 +258,7 @@ form.addEventListener('input',e=>{if(TH_TEXT.has(e.target.id)){endDemo();thDirty
 form.addEventListener('input',e=>{if(TH_TEXT.has(e.target.id))return;endDemo();if(live()){clearTimeout(regenT);regenT=setTimeout(()=>generate({save:'update'}),600)}});
 form.addEventListener('change',e=>{endDemo();if(live()&&e.target.type!=='text'&&e.target.tagName!=='TEXTAREA'){clearTimeout(regenT);regenT=setTimeout(()=>generate({save:'update'}),200)}});
 $('clearDemo').addEventListener('click',()=>{endDemo();st.places='';save();drawPlaces(0);built=false;document.body.classList.remove('built');['shuffle','pdf','print'].forEach(i=>$(i).disabled=true);pagesEl.innerHTML=`<div class="empty">${t('ui.emptyMine')}</div>`;updM();$('placeList').scrollIntoView({behavior:'smooth',block:'center'})});
-$('mGo').addEventListener('click',()=>{if(built&&!demo&&made&&!creating){$('pdf').click();return}create()});
+$('mGo').addEventListener('click',()=>{if(pend()&&!creating){$('thApply').click();return}if(built&&!demo&&made&&!creating){$('pdf').click();return}create()});
 
 function start(data){
  if(data&&data.places!==undefined)st=Object.assign({},DEF,data);
