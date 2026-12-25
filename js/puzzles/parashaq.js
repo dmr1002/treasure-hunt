@@ -51,13 +51,15 @@ function pParasha(p,lv,r,ctx,sid){
 }
 
 // personal details (name, what they love) become questions; a wrong answer is a funny decoy
+const KIDLIKE=['גלידה','פיצה','טרמפולינה','בריכה','לגו','שוקולד','אופניים','סרטים','בובות','כדורגל','קרטיבים','פאזלים','ציפורים','ארטיק','צביעה','מגלשות','חול בים','בלונים','כלבים','סוכריות'];
+const LIKEQ={pirates:'איזה אוצר הכי משמח את {n}?',birthday:'איזו הפתעה הכי תשמח את {n}?',space:'מה כדאי לקחת לחלל כדי לשמח את {n}?',football:'מה משמח את {n} כמעט כמו גול?',detectives:'הבלשים גילו מה משמח את {n}. מה זה?',fairy:'מה מבקשים מהפיה כדי לשמח את {n}?',magic:'איזה לחש יביא ל{n} את מה שהכי משמח?',dinos:'מה הדינוזאורים הביאו כדי לשמח את {n}?',ocean:'מה הדולפין הביא כדי לשמח את {n}?',jungle:'מה הקוף הביא כדי לשמח את {n}?',heroes:'מה נותן ל{n} כוחות על?',hanukkah:'איזו מתנת חנוכה הכי תשמח את {n}?'};
 const NOTLIKE=['לשטוף כלים','לחכות בתור','ללכת לישון מוקדם','גשם בטיול','לסדר את החדר','ברוקולי מבושל','שיעורי בית','פקק תנועה','תור לרופא','מקלחת קרה','לקום מוקדם','לחכות לאוטובוס'];
 const OTHERN=['שמשון','גבריאלה','זאב','אורנה','בנימין','צביה','עמנואל','רחלי'];
 const shortLike=x=>{const w=x.replace(/[.!]+$/,'').split(/\s+/);const cut=w.findIndex((y,i)=>i>0&&/^(עם|של|כש|כי|אצל|בגלל|כמו|יחד)$/.test(y));return (cut>0?w.slice(0,cut):w).slice(0,3).join(' ')};
 const likesOf=st=>(st.pLikes||'').split(/[,،;\n]+/).map(x=>shortLike(x.trim())).filter(x=>x.length>=2).slice(0,4);
 function personalQs(st){const n=(st.pName||'').trim(),L=likesOf(st),qs=[];
  if(n&&st.theme==='birthday')qs.push(['למי יש היום יום הולדת?',n,...OTHERN.filter(x=>x!==n).slice(0,2)]);
- L.forEach((l,i)=>{const d=NOTLIKE.filter((x,j)=>(j+i*3)%NOTLIKE.length<NOTLIKE.length);qs.push([n?`מה מהדברים האלה משמח את ${n}?`:'מה מהדברים האלה משמח אותנו?',l,d[(i*2)%d.length],d[(i*2+5)%d.length]])});
+ L.forEach((l,i)=>{const d=NOTLIKE.filter((x,j)=>(j+i*3)%NOTLIKE.length<NOTLIKE.length);const wk=TH.themes.alias(st).theme;qs.push([n?(LIKEQ[wk]||'מה מהדברים האלה משמח את {n}?').replace('{n}',n):'מה מהדברים האלה משמח אותנו?',l,d[(i*2)%d.length],d[(i*2+5)%d.length]])});
  return qs}
 TH.pz.personalQs=personalQs;
 function pPersonal(p,lv,r,ctx){
@@ -66,7 +68,7 @@ function pPersonal(p,lv,r,ctx){
  const meth=pickMeth(lv,r);
  const L=likesOf(ctx.st);let wrong=[q[2],q[3]];
  if(cq)wrong=cq.w.filter(Boolean);
- else if(q[0].startsWith('מה מהדברים')){const n=q[1].split(/\s+/).length;const near=NOTLIKE.filter(x=>Math.abs(x.split(/\s+/).length-n)<=1);wrong=shuffle(r,near.length>=2?near:NOTLIKE).slice(0,2)}
+ else if(L.includes(q[1])){const n=q[1].split(/\s+/).length;const pool=KIDLIKE.filter(x=>!L.some(y=>y.includes(x)||x.includes(y))&&Math.abs(x.split(/\s+/).length-n)<=1);wrong=shuffle(r,pool.length>=2?pool:KIDLIKE.filter(x=>!L.includes(x))).slice(0,2)}
  const opts=shuffle(r,[q[1],...wrong]).map(a=>({a,ok:a===q[1]}));
  const rows=opts.map(o=>{const pl=o.ok?p.text:deco[di++];return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${meth?SHOW[meth](pl):`<b>${esc(pl)}</b>`}</li>`}).join('');
  return {html:`<p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${meth?`<p class="pq-how">${HOW[meth]}</p>`:''}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`,q:{q:q[0],a:q[1],w:wrong.slice(0,2)}};

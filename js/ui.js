@@ -87,7 +87,7 @@ function fromForm(){
  const un=$('useNames').checked;if(un!==!!st.useNames){st.useNames=un;drawKids()}
  st.mode=$('modeFamily').checked?'family':'single';
  st.diffN=+$('diffN').value||5;st.diff=String(((st.diffN-5)*0.6).toFixed(1));
- st.gender=document.querySelector('input[name=gender]:checked')?.value||'x';st.themeOther=$('themeOther').value;st.pName=$('pName').value.trim();st.pLikes=$('pLikes').value;st.pFact=$('pFact').value.trim();if(st.theme==='other'&&TH.place.WORK_RE.test(st.themeOther)&&st.places===TH.store.DEFAULTS.places){st.places=TH.place.OFFICE;setTimeout(()=>drawPlaces(),0)}st.story=$('story').value;st.longc=$('longc').value;st.longText=$('longText').value;
+ st.gender=document.querySelector('input[name=gender]:checked')?.value||'x';st.themeOther=$('themeOther').value;{const pn=$('pName').value.trim(),pl=$('pLikes').value,pf=$('pFact').value.trim();if(pn!==st.pName||pl!==st.pLikes||pf!==st.pFact)st.pTheme=$('theme').value;st.pName=pn;st.pLikes=pl;st.pFact=pf}if(st.theme==='other'&&TH.place.WORK_RE.test(st.themeOther)&&st.places===TH.store.DEFAULTS.places){st.places=TH.place.OFFICE;setTimeout(()=>drawPlaces(),0)}st.story=$('story').value;st.longc=$('longc').value;st.longText=$('longText').value;
  st.fin=$('finPw').checked?'pw':'place';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
@@ -235,7 +235,12 @@ $('neForm').addEventListener('submit',e=>{e.preventDefault();if(!neCheck())retur
 
 /* ---------- design layer: demo state, live preview, theme chips, mobile CTA ---------- */
 $('themeChips').innerHTML=TH.themes.all().map(d=>`<button type="button" class="chip" role="radio" data-v="${esc(d.id)}"><span class="e" aria-hidden="true">${d.chip||'⭐'}</span>${esc(d.short||d.label)}</button>`).join('');
-$('themeChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;setTimeout(bdayOpen,0);$('theme').value=c.dataset.v;$('theme').dispatchEvent(new Event('change',{bubbles:true}));if(c.dataset.v==='other')setTimeout(()=>$('themeOther').focus(),0)});
+// after a game exists, switching the theme can be undone from a small notice
+function undoToast(prev){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
+ d.innerHTML=`<b>${esc(t('ui.themeChanged'))}</b><button type="button" class="undo">${esc(t('ui.undo'))}</button>`;
+ d.querySelector('.undo').addEventListener('click',()=>{d.remove();clearTimeout(regenT);Object.assign(st,prev);save();toForm();sync();generate({save:'update'})});
+ document.body.appendChild(d);setTimeout(()=>d.remove(),10000)}
+$('themeChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(built&&!demo&&c.dataset.v!==st.theme){const prev=JSON.parse(JSON.stringify(st));setTimeout(()=>undoToast(prev),250)}setTimeout(bdayOpen,0);$('theme').value=c.dataset.v;$('theme').dispatchEvent(new Event('change',{bubbles:true}));if(c.dataset.v==='other')setTimeout(()=>$('themeOther').focus(),0)});
 let demo=!store.hasState();
 document.body.classList.toggle('demo',demo);
 // the phone's bottom button is "צרו את המשחק" until the user created the game once, then it downloads the PDF

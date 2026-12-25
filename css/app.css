@@ -908,3 +908,5 @@ input[type=range]:focus-visible{outline:3px solid var(--accent);outline-offset:4
 .ne-q legend+.lbl{margin-top:2px!important}
 
 .build{text-align:center;font-size:12px;color:var(--muted,#888);margin:4px 0 0}@media print{.build{display:none}}
+
+.toast .undo{position:static;display:inline-block;margin-top:8px;min-height:40px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink);font:inherit;font-weight:700}

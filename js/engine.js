@@ -224,6 +224,8 @@ function crossRead(m,hasStory){
 
 /* ---------- hunt: state + seed -> model ---------- */
 async function hunt(st,seed){
+ // parasha: personal details only when they were written for a parasha game (not left over from a birthday)
+ if(st.theme==='parasha'&&st.pTheme&&st.pTheme!=='parasha')st=Object.assign({},st,{pName:'',pLikes:'',pFact:''});
  {const T=TH.cleanFree(st.themeOther),N=TH.cleanFree(st.pName),L=TH.cleanFree(st.pLikes),F=TH.cleanFree(st.pFact);
   const h=Object.assign({},T.hints,L.hints,F.hints,N.hints);
   st=Object.assign({},st,{themeOther:T.text,pName:N.text||(T.hints.name||''),pLikes:L.text,pFact:F.text,pHints:h});
@@ -255,7 +257,7 @@ async function hunt(st,seed){
   else th=Object.assign({},th,{intro:lead+th.intro+tail})}
  // what the child loves goes into the story itself: two short scenes, and a birthday ending with the name (only what the user wrote)
  {const LK=(st.pLikes||'').split(/[,،;\n]+/).map(x=>{const w=x.trim().replace(/[.!]+$/,'').split(/\s+/);const c=w.findIndex((y,i)=>i>0&&/^(עם|של|כש|כי|אצל|בגלל|כמו|יחד)$/.test(y));return (c>0?w.slice(0,c):w).slice(0,3).join(' ')}).filter(x=>x.length>=2);
-  if(story&&pN&&LK.length){const T=LK.length>=2?[t('pd.sc1'),t('pd.sc2')]:[t('pd.sc2')];const l=LK[LK.length-1];story=Object.assign({},story,{sc:T.map(x=>x.split('{name}').join(pN).replace('{like}',l)),psc:true})}
+  if(false&&story&&pN&&LK.length){const T=[];const l=LK[LK.length-1];story=Object.assign({},story,{sc:T.map(x=>x.split('{name}').join(pN).replace('{like}',l)),psc:true})}
   if(story&&pN&&st.theme==='birthday')story=Object.assign({},story,{end:story.end+' '+t('pd.endBday',{name:pN})})}
  const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
  const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
