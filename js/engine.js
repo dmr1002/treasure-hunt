@@ -136,15 +136,17 @@ function plan(st){
   let best=sc[0][0];
   if(best===prev&&!(subj&&P.get(best).bank&&best!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)best=o[0]}
   count[best]=(count[best]||0)+1;prev2=prev;prev=best;prevF=fam(best)||null;
-  let type=best;if(sk){const alt=sc.map(x=>x[0]).filter(x=>x!==best);if(alt.length)type=alt[(sk-1)%alt.length]}
+  let type=best;const alts=sc.map(x=>x[0]).filter(x=>x!==best&&!P.get(x).bank);if(sk&&alts.length)type=alts[(sk-1)%alts.length];
   // the note toolbar can pin a type: use it at this level, or the nearest level where it fits
   const pinCtx={claude:st.claudeOn,st,grade,bankOff:bank};
   const fitAt=(id,L)=>{const d=P.get(id);return d&&d.levels.includes(L)&&d.fits(p,L,pinCtx)};
   const pool=[...new Set(allowed.concat(sPool))];
   const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name}));
   if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
-  notes.push({p,kid,age,lv,type,sk,df:Math.max(0,Math.min(1,dfB+(dn-5)*.07+dAdj)),tier,adult:tier>=ADULT,expert:tier===EXPERT,grade,bankOff,typeOpts,pinned:!!no.type});
+  notes.push({p,kid,age,lv,type,sk,alts,df:Math.max(0,Math.min(1,dfB+(dn-5)*.07+dAdj)),tier,adult:tier>=ADULT,expert:tier===EXPERT,grade,bankOff,typeOpts,pinned:!!no.type});
  });
+ // a swapped note takes a type no other note in this game uses, so the swap is visible and the game keeps one note per style
+ notes.forEach((n,i)=>{if(!n.sk||n.pinned||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type));const fr=n.alts.filter(x=>!used.has(x));const L=fr.length?fr:n.alts;n.type=L[(n.sk-1)%L.length]});
  if(st.longc&&st.longc!=='none'&&N){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
   if(ci>=0)notes[ci].type='longc';

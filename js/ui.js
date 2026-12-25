@@ -181,7 +181,7 @@ async function onAct(b){
   st.noteOpts[k]=o});
 }
 function onClick(e){
- const s=e.target.closest('[data-swap]');if(s){const i=+s.dataset.swap;noteRun(i,s,k=>{st.swaps[k]=(st.swaps[k]||0)+1});return}
+ const s=e.target.closest('[data-swap]');if(s){const i=+s.dataset.swap;noteRun(i,s,k=>{st.swaps[k]=(st.swaps[k]||0)+1;const o=st.noteOpts[k];if(o&&o.type){delete o.type}});return}
  const b=e.target.closest('[data-nact]');if(b&&!b.disabled){onAct(b);return}
  const c=e.target.closest('[data-nsel]');if(c)openBar(+c.dataset.nsel);
 }
