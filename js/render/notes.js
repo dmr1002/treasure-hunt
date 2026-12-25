@@ -12,13 +12,14 @@ function noteHtml(n,i,st,th,body,title,ptype){
  const sw=n.place&&!n.final?`<div class="ntools" data-html2canvas-ignore><button type="button" class="swap" data-swap="${i}" title="${t('note.swapTitle')}">${t('note.swap')}</button>`
   +`<button type="button" class="nt" data-nact="up" data-i="${i}" title="${t('nt.upT')}"${n.lvAdj>=2?' disabled':''}>${t('nt.up')}</button>`
   +`<button type="button" class="nt" data-nact="down" data-i="${i}" title="${t('nt.downT')}"${n.lvAdj<=-2?' disabled':''}>${t('nt.down')}</button>`
-  +(n.typeOpts&&n.typeOpts.length>1?`<select class="nt nt-type" data-ntype="${i}" aria-label="${t('nt.typeT')}" title="${t('nt.typeT')}"><option value="">${t('nt.typeAuto')}</option>${n.typeOpts.map(o=>`<option value="${o.id}"${n.pinned&&o.id===n.type?' selected':''}>${esc(o.name)}</option>`).join('')}</select>`:'')
+  +(n.typeOpts&&n.typeOpts.length>1?`<select class="nt nt-type" data-ntype="${i}" aria-label="${t('nt.typeT')}" title="${t('nt.typeT')}"><option value="">${t('nt.typeAuto')}</option>${(o=>{const op=x=>`<option value="${x.id}"${n.pinned&&x.id===n.type?' selected':''}>${esc(x.name)}</option>`;const a=o.filter(x=>x.fit),b=o.filter(x=>!x.fit);return a.length&&b.length?`<optgroup label="${t('nt.typeFit')}">${a.map(op).join('')}</optgroup><optgroup label="${t('nt.typeMore')}">${b.map(op).join('')}</optgroup>`:o.map(op).join('')})(n.typeOpts)}</select>`:'')
   +`<button type="button" class="nt" data-nact="theme" data-i="${i}" title="${t('nt.themeT')}">${t('nt.theme')}</button>`
   +`<button type="button" class="nt" data-nact="look" data-i="${i}" title="${t('nt.lookT')}">${t('nt.look')}</button>`
   +(n.hasWorld?`<button type="button" class="nt${n.ctx>=2?' on':''}" data-nact="ctx" data-i="${i}" title="${t('nt.ctxT')}">${t('nt.ctx')}</button>`:'')
   +`<button type="button" class="nt" data-nact="edit" data-i="${i}" title="${t('nt.editT')}">${t('nt.edit')}</button>`
   +`<span class="nlv">${t(n.tier>=TH.levels.ADULT?'nt.levelA':'nt.level',{k:3+(n.lvAdj||0),a:n.age})}${n.userMsg||n.userStory!=null?' · ✏️':''}</span>`+`</div><button type="button" class="nchip" data-nsel="${i}" data-html2canvas-ignore>${t('nt.chip')}</button>`:'';
- return `<div class="note${c?'':' bw'}${n.look?' look-'+n.look:''}"${n.type?` data-t="${n.type}"`:''} data-age="${n.age||''}"${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2 class="hl">${n.deco||th.deco} ${esc(title)}</h2>${ptype?`<div class="ptype">${esc(ptype)}</div>`:''}${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
+
+ return `<div class="note${n.twist?' twist':''}${c?'':' bw'}${n.look?' look-'+n.look:''}"${n.type?` data-t="${n.type}"`:''} data-age="${n.age||''}"${c?` style="--c:${c};--t:${tint(c)}"`:''}>${sw}<div class="frame"><div class="head"><div><h2 class="hl">${n.deco||th.deco} ${esc(title)}</h2>${ptype?`<div class="ptype">${esc(ptype)}</div>`:''}${forWho}</div><div class="num">${i+1}</div></div><div class="body">${body}</div></div></div>`;
 }
 const adult=()=>`<div class="adult">${t('note.adult')}</div>`;
 
@@ -26,7 +27,7 @@ function noteBody(n,th){
  let body=n.puzzleHtml;
  const arr=n.arrive?`<p class="arrive">📍 ${esc(n.arrive.line)}${n.arrive.extra?`<br><small>${esc(n.arrive.extra)}</small>`:''}</p>`:'';
  if(n.userStory!=null){if(n.userStory)body=`<p class="chap">${esc(n.userStory)}</p>`+body}
- else if(n.story)body=`<p class="chap${n.story.scene?' scene':''}">${esc(n.story.chapter)} ${esc(n.story.intro)}</p>`+body;
+ else if(n.story)body=`<p class="chap${n.story.scene?' scene':''}">${esc(n.story.chapter)} ${n.story.twist?`<span class="twist-tag">⚡ ${t('story.twistTag')}</span>${esc(n.story.twist)} `:''}${esc(n.story.intro)}</p>`+body;
  else if(n.intro)body=`<p class="intro">${n.intro.names?'<b>'+t('note.toHtml',{names:esc(n.intro.names)})+'</b> ':''}${esc(n.intro.text)}</p>`+body;
  const foot=[];
  if(n.piece)foot.push(`<div class="piece">🧩 ${n.piece.map(x=>`<span><small>${x.n}</small>${x.letter}</span>`).join('')}</div>`);
@@ -47,7 +48,7 @@ function finalCore(f){
  if(f.kind==='meta'){
   let j=0;const isL=TH.data.he.isL;
   const slots=f.words.map(w=>`<span class="mslot">${[...w].filter(isL).map(()=>{j++;return `<span class="box"><small>${j}</small></span>`}).join('')}</span>`).join('<span class="gap"></span>');
-  return `<p class="intro">${esc(f.endText)}</p><p style="margin:0">${t('final.metaHtml',{to:esc(f.to)})}</p><div class="boxes meta">${slots}</div>`;
+  return `<p class="intro">${esc(f.endText)}</p><p style="margin:0">${t(f.box?'final.metaBoxHtml':'final.metaHtml',{to:esc(f.to)})}</p><div class="boxes meta">${slots}</div>`;
  }
  return `<p class="intro">${esc(f.endText)}</p><p style="margin:0">${t('final.pwHtml',{to:esc(f.to)})}</p>${f.puzzle.html}`;
 }
@@ -59,6 +60,14 @@ function prologuePage(m){
  return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">${t('pro.tag')}</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace(/(^|[.!?] )([^,{.!?]+), \{מי\}/,(x,p,v)=>th.who.split(' ')[0]===v.trim().split(' ')[0]?p+'{מי}':x).replace('{מי}',m.aud==='a'&&th.who==='גיבורים'?t('pro.who@a'):st.gender==='x'&&TH.gender?TH.gender.both(th.who):th.who))}</p><h3>${t('pro.goal')}</h3><p>${goal}</p>${(kids.length?Math.min(...kids.map(k=>+k.age)):+st.age)<=6?(m.meta?`<p>${t('pro.ruleMeta')}</p>`:''):`<h3>${t('pro.rules')}</h3><ul><li>${t('pro.rule1')}</li><li>${t('pro.rule2')}</li><li>${t('pro.rule3')}</li>${m.meta?`<li>${t('pro.ruleMeta')}</li>`:''}</ul>`}${story.oath?`<div class="oath"><p>${t(st.theme==='parasha'&&m.aud!=='a'?'pro.oathParHtml':'pro.oathHtml')}</p><p>"${esc(story.oath)}"</p><div class="sig">${t('pro.signatures')}<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>${t('pro.go')}</b></p></div></div>`;
 }
 
+function boxOn(m){const st=m.st,f=m.final;return st.fin!=='place'&&st.box!==false&&f&&f.kind==='meta'&&!f.pics&&+f.age>=7}
+function boxPage(m){const {st,theme:th,story,final:f}=m;const L=TH.data.he.letters(f.pw||'');
+ const boxes=TH.data.he.wordsOf(f.pw||'').map(w=>`<span class="bxw">${TH.data.he.letters(w).map(()=>'<span class="box"></span>').join('')}</span>`).join('');
+ const end=story?story.end:th.end;
+ return `<div class="page boxpg" data-theme="${esc(st.theme)}"><div class="bxin"><p class="bxhint">${t('box.hint')}</p><h1>🔒 ${t('box.title')} ${th.deco}</h1>
+ <p class="bxsub">${t('box.lock',{n:L.length})}</p><div class="bxlock">${boxes}</div><div class="bxart" aria-hidden="true">🎁</div>
+ <div class="bxcut">✂ - - - - - - - - - - - - - - - - - - - - - - - - - -</div>
+ <div class="bxend"><p class="bxread">${t('box.read')}</p><p class="bxtext">${esc(end)}</p></div></div></div>`}
 function certPage(m){
  const {st,theme:th,story,names}=m;
  const badge=`<svg class="cbadge" viewBox="0 0 200 200" width="190" height="190"><path d="M100 8l24 50 55 7-40 38 10 54-49-26-49 26 10-54-40-38 55-7z" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="108" r="34" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="5 4"/><text x="100" y="118" font-size="30" text-anchor="middle">${th.deco}</text></svg>`;
@@ -89,7 +98,7 @@ function solutionPages(m){
  const tips=[t('tip.noHints')];
  if(story)tips.push(t('tip.story'));
  if(mp)tips.push(t('tip.meta'));
- if(fin&&fin.storyEnd)tips.push(esc(t('tip.endRead',{end:fin.storyEnd})));
+ if(fin&&fin.box)tips.push(esc(t('tip.box')));else if(fin&&fin.storyEnd)tips.push(esc(t('tip.endRead',{end:fin.storyEnd})));
  P.available().forEach(d=>{if(d.tip&&notes.some(n=>n.type===d.id))tips.push(d.tip)});
  if(kids.length)tips.push(t('tip.family'));
  if(notes.some(n=>n.level===0))tips.push(t('tip.preReaders'));
@@ -119,13 +128,14 @@ TH.lint={check:lint,last:[]};
 function render0(m){if(TH.i18n)TH.i18n.aud=m.aud||'';
  const {st,theme:th,notes}=m;
  const out=notes.map((n,i)=>noteHtml(n,i,st,th,noteBody(n,th),n.title,n.typeName));
- const f=m.final;
+ const f=m.final;f.box=boxOn(m);
  out.push(noteHtml({final:true,age:f.age,kidLabel:f.kidLabel},notes.length,st,th,finalBody(f)+(f.adult?adult():''),f.title,f.typeName||''));
  let html='';
  if(m.story)html+=prologuePage(m);
  // "one long puzzle per page" (Advanced): one note fills a whole A4 page
  const per=st.onePer?1:2;
  for(let i=0;i<out.length;i+=per)html+=`<div class="page${per===1?' one':''}" data-theme="${esc(st.theme)}">${out.slice(i,i+per).join('')}</div>`;
+ if(boxOn(m))html+=boxPage(m);
  if(st.cert!==false)html+=certPage(m);
  if(st.solutions)html+=solutionPages(m);
  return html;

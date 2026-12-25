@@ -240,6 +240,7 @@
     <fieldset class="adv-row">
      <legend data-i18n="form.print">הדפסה</legend>
      <label class="chk" data-i18n="form.solutions"><input type="checkbox" id="solutions" checked>דף פתרונות להורים</label>
+     <label class="chk" data-i18n="form.box"><input type="checkbox" id="box">דף "תיבת האוצר" להדבקה על הפרס</label>
      <label class="chk" data-i18n="form.cert"><input type="checkbox" id="cert">תעודת "צייד מטמון רשמי" לסיום</label>
     </fieldset>
 
@@ -271,7 +272,7 @@
    <button type="button" id="installBtn" hidden data-i18n="ui.install">התקנה בטלפון</button>
    <button type="button" id="shareBtn" data-i18n="ui.share">שיתוף עם הורים אחרים</button>
   </div></footer>
-<p class="build" id="build">גרסה 30</p>
+<p class="build" id="build">גרסה 31</p>
 <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.btn">💬 יש לכם הערה או רעיון? ספרו לנו</button></p>
 <div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו את המשחק</button></div>
 
@@ -285,6 +286,12 @@
 </dialog>
 <div id="nbar" class="nbar" hidden data-html2canvas-ignore><div class="nbar-h"><span id="nbarT"></span><button type="button" class="dlg-x nbar-x" data-barx aria-label="סגירה">×</button></div><div id="nbarB" class="nbar-b"></div><button type="button" class="nt nbar-zoom" data-nzoom data-i18n="nt.zoom">🔍 הגדלת הפתק</button></div>
 <dialog id="zoomDlg" class="zdlg" aria-label="הגדלת הפתק"><button type="button" class="dlg-x" data-zx aria-label="סגירה">×</button><div id="zoomBox" class="zbox"></div></dialog>
+<dialog id="swDlg" class="dlg sw" aria-labelledby="swH">
+ <button type="button" class="dlg-x" data-close aria-label="סגירה">×</button>
+ <h2 id="swH">בחרו חידה</h2>
+ <div id="swList" class="sw-list"></div>
+ <div class="dlg-acts"><button type="button" class="outl" id="swMore">↻ עוד 3 אפשרויות</button><button type="button" class="outl" data-close>ביטול</button></div>
+</dialog>
 <dialog id="neDlg" class="dlg ne" aria-labelledby="neH">
  <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
  <form id="neForm">

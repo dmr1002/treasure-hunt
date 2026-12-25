@@ -39,7 +39,7 @@ const FEM={'מצליחים':'מצליחות','לכבודכם':'לכבודכן','
  'יכולים':'יכולות','צריכים':'צריכות','מתקרבים':'מתקרבות','נמצאים':'נמצאות','היחידים':'היחידות','שומרי':'שומרות','ממשיכים':'ממשיכות','קוראים':'קוראות','עומדים':'עומדות','אומרים':'אומרות','מתחילים':'מתחילות',
  'יודעים':'יודעות','מגיעים':'מגיעות','מחפשים':'מחפשות','רואים':'רואות','שודדי':'שודדות','אבירים':'אבירות','אסטרונאוטים':'אסטרונאוטיות','קוסמים':'קוסמות','שחקנים':'שחקניות','חברים':'חברות','ילדים':'ילדות',
  'עוזרים':'עוזרות','זזים':'זזות','כותבים':'כותבות','מזלכם':'מזלכן','מרכיבים':'מרכיבות','ברוכים':'ברוכות','הבאים':'הבאות','נשבעים':'נשבעות','מנחשים':'מנחשות','פותחים':'פותחות','סופרים':'סופרות','מסתכלים':'מסתכלות','הולכים':'הולכות','חושבים':'חושבות','מבינים':'מבינות','שומעים':'שומעות','צועדים':'צועדות','צוללים':'צוללות','סיירים':'סיירות','צעירים':'צעירות','גדולים':'גדולות','קטנים':'קטנות','עובדים':'עובדות','מנצחים':'מנצחות','אלופים':'אלופות','מצוינים':'מצוינות','גאים':'גאות','זוכרים':'זוכרות','פותרים':'פותרות','רצים':'רצות','משחקים':'משחקות','מוזמנים':'מוזמנות','בטוחים':'בטוחות','חוששים':'חוששות'};
-const PAST=new Set('הקלדתם הוכתרתם עצרתם התחלתם הצלחתן פענחתם פיענחתם הצלחתם מצאתם פתרתם הגעתם אספתם גיליתם ניסיתם סיימתם עשיתם שמרתם עזרתם החזרתם הבאתם ראיתם שמעתם עברתם הוכחתם זכרתם קיבלתם הצלתם השלמתם חשבתם הצלחתם אתם'.split(' '));
+const PAST=new Set('פתחתם הקלדתם הוכתרתם עצרתם התחלתם הצלחתן פענחתם פיענחתם הצלחתם מצאתם פתרתם הגעתם אספתם גיליתם ניסיתם סיימתם עשיתם שמרתם עזרתם החזרתם הבאתם ראיתם שמעתם עברתם הוכחתם זכרתם קיבלתם הצלתם השלמתם חשבתם הצלחתם אתם'.split(' '));
 function genWord(w,g){if(g!=='f')return w;if(FEM[w])return FEM[w];for(const k of [1,2]){const a=w.slice(0,k),b=w.slice(k);if(/^[ובלשהכ]+$/.test(a)&&b.length>=3){if(FEM[b])return a+FEM[b];if(PAST.has(b))return a+b.slice(0,-1)+'ן'}}
  if(PAST.has(w))return w.slice(0,-1)+'ן';return w}
 // girls: every Hebrew word in the text (never inside tags); both: the team's name in both forms
@@ -135,7 +135,7 @@ function plan(st){
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
-  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(id==='personal'?((count[id]||0)<(N>=8&&TH.pz.personalQs(st).length>=2?2:1)?(i<=1?-30:-5):200):0)+(sL&&!(P.get(id).text||SCALES.has(id))?30:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+(['trivia','cross'].includes(id)&&st.story!=='none'&&st.theme!=='none'?25:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(id==='personal'?((count[id]||0)<(N>=8&&TH.pz.personalQs(st).length>=2?2:1)?(i<=1?-30:-5):200):0)+(sL&&!(P.get(id).text||SCALES.has(id))?30:0)+(st.recent&&st.recent.includes(id)?14:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+(['trivia','cross'].includes(id)&&st.story!=='none'&&st.theme!=='none'?25:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   // the game is planned without the per-note swaps, so swapping one note never changes the others
   let best=sc[0][0];
   if(best===prev&&!(subj&&P.get(best).bank&&best!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)best=o[0]}
@@ -146,7 +146,7 @@ function plan(st){
   const fitAt=(id,L)=>{const d=P.get(id);return d&&d.levels.includes(L)&&d.fits(p,L,pinCtx)};
   const pool=[...new Set(allowed.concat(sPool))];
   const altL=alts.map(id=>[id,lv]).concat(pool.filter(id=>id!==best&&!alts.includes(id)&&!P.get(id).bank&&!P.get(id).special).map(id=>[id,[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&(L>=1||+age<=6)&&(lv>0||L===0)&&fitAt(id,L))]).filter(x=>x[1]!=null));
-  const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name}));
+  const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name,fit:fitAt(id,lv)}));
   if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}if(no.q&&no.q.q&&no.q.a&&!/^(personal|parashaq|quiz_)/.test(type)){type='personal';if(lv>2)lv=2}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
   notes.push({p,kid,age,lv,lv0:lv,best,type,sk,alts:altL,q:no.q&&no.q.q&&no.q.a?no.q:null,df:Math.max(0,Math.min(sL>0?1.5:1,dfB+(dn-5)*.07+dAdj)),tier,ptier:Math.max(3,Math.min(EXPERT,tier+sL)),adult:tier>=ADULT,expert:xp||tier===EXPERT,grade,sL,bankOff,typeOpts,pinned:!!no.type});
  });
@@ -278,6 +278,7 @@ async function hunt(st,seed){
  const likeWords=(st.pLikes||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(x=>/^[א-ת]{3,7}$/.test(x));
  const model={version:TH.version,lang:TH.i18n.lang,aud,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
 
+ const twI=story&&st.theme!=='parasha'&&notes.length>=4?Math.round(notes.length*2/3)-1:-1;
  notes.forEach((n,i)=>{
   const no=noteOpt(st,i,n.p.text);
   const nTh=no.th&&no.th!==st.theme&&TH.themes.get(no.th)?TH.themes.forState(Object.assign({},st,{theme:no.th})):null;
@@ -305,7 +306,7 @@ async function hunt(st,seed){
    typeName:def.name,
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
-   story:story?{chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   twist:twI===i,story:story?{twist:twI===i?(TH.data.he.TWIST[wkey]||TH.data.he.TWIST['']):'',chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
    plain:pp.text,cipher:!!def.text,userMsg:!!(no.msg&&def.text),userStory:no.story!=null?no.story:null,
    typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:n.sL||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),

@@ -30,7 +30,7 @@ function toForm(){
  $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$({m:'genM',f:'genF'}[st.gender]||'genX').checked=true;$('pName').value=st.pName||'';$('pLikes').value=st.pLikes||'';$('pFact').value=st.pFact||'';$('thMore').hidden=true;setTimeout(()=>thMoreLabel(),0);$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $('finPw').checked=st.fin!=='place';
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
- $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=!!st.cert;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('onePer').checked=!!st.onePer;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);fillParasha();if(st.subject&&st.subject!=='none')$('adv').open=true;
+ $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('box').checked=st.box!==false;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=!!st.cert;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('onePer').checked=!!st.onePer;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);fillParasha();if(st.subject&&st.subject!=='none')$('adv').open=true;
  typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
@@ -91,7 +91,7 @@ function fromForm(){
  st.fin=$('finPw').checked?'pw':'place';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
- st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.useClaude=$('useClaude').checked;st.onePer=$('onePer').checked;st.longGame=$('longGame').checked||st.onePer;st.subject=$('subject').value;st.grade=+$('grade').value||0;if($('parasha').value!=='')st.parasha=+$('parasha').value;
+ st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.box=$('box').checked;st.useClaude=$('useClaude').checked;st.onePer=$('onePer').checked;st.longGame=$('longGame').checked||st.onePer;st.subject=$('subject').value;st.grade=+$('grade').value||0;if($('parasha').value!=='')st.parasha=+$('parasha').value;
  typeBoxes().forEach(c=>st.types[c.dataset.t]=c.checked);
  document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(!k)return;const f=inp.dataset.f;k[f]=f==='age'||f==='diff'?(inp.value?+inp.value:''):inp.value;if(f==='diff'){const o=inp.parentElement.querySelector('.kdo');if(o)o.textContent=inp.value+'/10'}});
  save();sync();
@@ -142,12 +142,16 @@ async function generate(opt){
 }
 /* "צרו את המשחק": the button shows it is working (at least ~0.9s, so the user sees something happen), then the notes and the done message */
 let creating=false,made=false;
+// puzzle types of the last games made on this device: a new game leans away from them
+const RECENT='th.recentTypes';
+function recentTypes(){try{return JSON.parse(localStorage.getItem(RECENT)||'[]')}catch(e){return []}}
+function rememberTypes(m){try{const now=[...new Set((m&&m.notes||[]).map(n=>n.type))];const prev=recentTypes();localStorage.setItem(RECENT,JSON.stringify([...new Set(now.concat(prev))].slice(0,14)))}catch(e){}}
 async function create(){
- if(creating||!checkAge())return;creating=true;endDemo();
+ if(creating||!checkAge())return;creating=true;endDemo();st.recent=recentTypes();
  const bs=[$('goBtn'),$('mGo')].filter(Boolean);bs.forEach(b=>{b.classList.add('busy');b.setAttribute('aria-busy','true');b.textContent=t('ui.going')});
  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
  const [res]=await Promise.all([generate({save:'new'}),new Promise(r=>setTimeout(r,900))]);
- made=true;bs.forEach(b=>{b.classList.remove('busy');b.removeAttribute('aria-busy')});$('goBtn').textContent=t('ui.go');creating=false;updM();
+ if(res)rememberTypes(res.model);made=true;bs.forEach(b=>{b.classList.remove('busy');b.removeAttribute('aria-busy')});$('goBtn').textContent=t('ui.go');creating=false;updM();
  if(res&&!demo){$('viewer').scrollIntoView({behavior:'smooth'});setTimeout(()=>showDone(res),150)}
 }
 form.addEventListener('submit',e=>{e.preventDefault();create()});
@@ -180,8 +184,24 @@ async function onAct(b){
   if(a==='ctx'){const c=o.ctx!=null?o.ctx:1;o.ctx=(c+1)%3}
   st.noteOpts[k]=o});
 }
+/* "החלף חידה": three previews of other puzzles for this note; "עוד 3" shows the next three (up to 10 rounds) */
+let swI=-1,swNext=1,swBusy=false;
+async function openSwap(i){const k=keyOf(i);if(!k)return;swI=i;swNext=(st.swaps[k]||0)+1;closeBar();$('swH').textContent=t('sw.h',{n:i+1});$('swDlg').showModal();await fillSwap()}
+async function fillSwap(){if(swBusy)return;swBusy=true;const k=keyOf(swI),box=$('swList');box.innerHTML=`<p class="help">${esc(t('sw.loading'))}</p>`;
+ const tmp=document.createElement('div');tmp.className='sw-tmp';document.body.appendChild(tmp);const cards=[];
+ try{for(let j=0;j<3;j++){const v=swNext+j;const s2=JSON.parse(JSON.stringify(st));s2.swaps=Object.assign({},s2.swaps,{[k]:v});if(s2.noteOpts&&s2.noteOpts[k])delete s2.noteOpts[k].type;
+   const res=await TH.engine.build(s2,st.seed);tmp.innerHTML=res.html;TH.renderers.get('notes').paint(tmp,res.model);
+   const b=tmp.querySelector(`[data-swap="${swI}"]`),src=b&&b.closest('.note');if(!src)continue;const c=src.cloneNode(true);c.querySelectorAll('.ntools,.nchip').forEach(x=>x.remove());
+   const a=src.querySelectorAll('canvas'),cc=c.querySelectorAll('canvas');cc.forEach((cv,q)=>{cv.width=a[q].width;cv.height=a[q].height;cv.getContext('2d').drawImage(a[q],0,0)});
+   cards.push({v,c,name:(res.model.notes[swI]||{}).typeName||''})}}
+ finally{tmp.remove();swBusy=false}
+ box.innerHTML='';cards.forEach(({v,c,name})=>{const d=document.createElement('div');d.className='sw-card';d.innerHTML=`<div class="sw-prev"></div><button type="button" class="go sw-pick">${esc(t('sw.pick',{name}))}</button>`;
+  const pv=d.querySelector('.sw-prev');c.style.zoom=Math.min(.5,(Math.min(innerWidth,560)-60)/794);pv.appendChild(c);
+  d.querySelector('.sw-pick').addEventListener('click',()=>{$('swDlg').close();noteRun(swI,null,kk=>{st.swaps[kk]=v;const o=st.noteOpts[kk];if(o&&o.type)delete o.type})});box.appendChild(d)});
+ $('swMore').disabled=swNext+3>30}
+$('swMore').addEventListener('click',()=>{swNext+=3;fillSwap();$('swList').scrollTop=0});
 function onClick(e){
- const s=e.target.closest('[data-swap]');if(s){const i=+s.dataset.swap;noteRun(i,s,k=>{st.swaps[k]=(st.swaps[k]||0)+1;const o=st.noteOpts[k];if(o&&o.type){delete o.type}});return}
+ const s=e.target.closest('[data-swap]');if(s){openSwap(+s.dataset.swap);return}
  const b=e.target.closest('[data-nact]');if(b&&!b.disabled){onAct(b);return}
  const c=e.target.closest('[data-nsel]');if(c)openBar(+c.dataset.nsel);
 }
