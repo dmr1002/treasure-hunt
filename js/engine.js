@@ -214,6 +214,9 @@ function crossRead(m,hasStory){
   if(n.story&&n.story.intro){const k=n.story.intro.replace(/[.!?…]+$/,'').trim().slice(0,14);if(k.length>=8&&plain.replace(/\s+/g,' ').includes(k))n.story.intro=''}
   if(n.level>=1&&n.place&&n.place.text&&plain.includes(n.place.text))m.qa.push({note:i+1,type:n.type,issue:'place shown in plain text'});
  });
+ // a story line must never give away the answer of a question on the same or a later note
+ const has=(s,w)=>new RegExp('(^|[^א-ת])[ובלהש]?'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![א-ת])').test(s);
+ m.notes.forEach((n,i)=>{const q=n.puzzle&&n.puzzle.q;if(!q||!q.a||q.a.length<2)return;m.notes.slice(0,i+1).forEach(x=>{if(x.story&&x.story.chapter&&has(x.story.chapter,q.a))x.story.chapter=x.story.chapter.split(/(?<=[.!?])\s+/).filter(y=>!has(y,q.a)).join(' ')})});
  m.notes.forEach((n,i)=>{if(n.story&&i<m.notes.length-1)n.story.tease=m.notes[i+1].title});
 }
 
@@ -248,6 +251,10 @@ async function hunt(st,seed){
  if(pN||st.pFact){const lead=pN?(st.theme==='birthday'?t('pd.leadBday',{name:pN}):t('pd.lead',{name:pN})):'';const tail=st.pFact?' '+pF:'';
   if(story)story=Object.assign({},story,{open:lead+story.open+tail});
   else th=Object.assign({},th,{intro:lead+th.intro+tail})}
+ // what the child loves goes into the story itself: two short scenes, and a birthday ending with the name (only what the user wrote)
+ {const LK=(st.pLikes||'').split(/[,،;\n]+/).map(x=>{const w=x.trim().replace(/[.!]+$/,'').split(/\s+/);const c=w.findIndex((y,i)=>i>0&&/^(עם|של|כש|כי|אצל|בגלל|כמו|יחד)$/.test(y));return (c>0?w.slice(0,c):w).slice(0,3).join(' ')}).filter(x=>x.length>=2);
+  if(story&&pN&&LK.length){const T=[t('pd.sc1'),t('pd.sc2')];const l=LK[LK.length-1];story=Object.assign({},story,{sc:T.map(x=>x.split('{name}').join(pN).replace('{like}',l)),psc:true})}
+  if(story&&pN&&st.theme==='birthday')story=Object.assign({},story,{end:story.end+' '+t('pd.endBday',{name:pN})})}
  const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
  const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
  const PP=TH.data.he.PICPW||{};const pics=meta&&youngest<=6&&!st.password.trim()?(PP[wkey]||PP['']):null;
@@ -283,7 +290,7 @@ async function hunt(st,seed){
   const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert,chapter});
   TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
-  const sc=story&&story.sc&&!story.name&&+n.age>7&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
+  const sc=story&&story.sc&&(story.psc||!story.name&&+n.age>7)&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
   model.notes.push({
    index:i,place:n.p,kid:n.kid,kidLabel:n.kidLabel,age:n.age,level:n.lv,type:n.type,swap:n.sk,
    typeName:def.name,
