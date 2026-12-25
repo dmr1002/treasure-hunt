@@ -10,7 +10,7 @@ function pWeave(p,r){
 
 TH.puzzles.register({
  id:"weave", name:"מילים שזורות", levels:[2,3,4], family:"letters",
- intro:"שתי מילים מסתתרות זו בתוך זו.",
+ intro:"",
  fits(p,lv,ctx){const {k}=TH.pz.measure(p);return !!p.kw&&k>=3&&k<=5;},
  make(p,lv,r,ctx){return pWeave(p,r);},
  noNikud:true

@@ -19,7 +19,7 @@ function pSymbol(text,lv,r,df){
 
 TH.puzzles.register({
  id:"symbol", name:"כתב סתרים", levels:[1,2,3,4], family:"cipher",
- intro:"ההודעה נעולה בשפה סודית של סמלים. למזלכם, הטבלה בידיים שלכם.",
+ intro:"למזלכם, הטבלה בידיים שלכם.",
  fits(p,lv,ctx){const {n}=TH.pz.measure(p);return lv===1?n<=12:n<=20;},
  make(p,lv,r,ctx){return pSymbol(p.text,Math.min(lv,3),r,ctx&&ctx.df);},
  text:pSymbol

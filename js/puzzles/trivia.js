@@ -12,7 +12,7 @@ function pTrivia(p,lv,r){
 
 TH.puzzles.register({
  id:"trivia", name:"שאלות ידע", levels:[1,2,3,4], family:"trivia",
- intro:"מישהו בטוח שאתם לא יודעים מספיק. הוכיחו לו שהוא טועה!",
+ intro:"כל תשובה נכונה חושפת עוד אות מהדרך.",
  fits(p,lv,ctx){const {k,kwl}=TH.pz.measure(p);return !!p.kw&&k<=(lv===1?3:6)&&kwl.every(c=>triviaFor(c,Math.min(lv,3)).length);},
  make(p,lv,r,ctx){const df=ctx&&ctx.df;let q=Math.min(lv,3);
   // from 15 and for adults: the hard bank (tier 4), when it covers every letter

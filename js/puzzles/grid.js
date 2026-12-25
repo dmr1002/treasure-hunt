@@ -12,7 +12,7 @@ function pGrid(p,lv,r){
 TH.puzzles.register({
  id:"grid", name:"צופן הלוח", levels:[3,4], family:"cipher",
  intro:"מרגלים השתמשו בלוח כזה כדי להעביר הודעות בדפיקות על הקיר.",
- fits(p,lv,ctx){const {n,k}=TH.pz.measure(p);return (p.kw?k:n)<=10;},
+ fits(p,lv,ctx){const {n,k}=TH.pz.measure(p);return (p.kw?k:n)<=(lv>=4?7:10);},
  make(p,lv,r,ctx){return pGrid(p,lv,r);},
  solution:TH.pz.solKeyword
 });

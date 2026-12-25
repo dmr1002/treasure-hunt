@@ -14,7 +14,7 @@ function pClock(p,lv){
 
 TH.puzzles.register({
  id:"clock", name:"שעונים סודיים", levels:[2,3,4], family:"cipher",
- intro:"השעונים בבית עצרו בשעות מוזרות. זה לא במקרה!",
+ intro:"השעונים כאן עצרו בשעות מוזרות. זה לא במקרה!",
  fits(p,lv,ctx){const {en}=TH.pz.measure(p);return en<=6;},
  make(p,lv,r,ctx){return pClock(p,lv);}
 });

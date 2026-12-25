@@ -10,7 +10,7 @@ function pSkip(p,lv,r){
 }
 TH.puzzles.register({
  id:"skip", name:"כתב דילוג", levels:[2,3,4], family:"letters",
- intro:"האותיות האמיתיות מסתתרות בין אותיות מזויפות.",
+ intro:"",
  fits(p,lv,ctx){const {n,k}=TH.pz.measure(p);return (p.kw?k:n)<=(lv>=4?9:12);},
  make(p,lv,r,ctx){return pSkip(p,lv,r);},
  solution:TH.pz.solKeyword

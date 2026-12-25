@@ -32,16 +32,16 @@ TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
 const WORK_RE=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|הנהלה|עובדים)(\s|$)/;
 const OFFICE_PLACES='ליד ה[מדפסת]\nבמטבחון ליד מכונת ה[קפה]\nמתחת ל[מקלדת]\nבתוך ה[מגירה] העליונה\nליד ה[לוח] בחדר הישיבות\nמאחורי ה[עציץ] בכניסה';
 /* ---------- addressing the players: girls (f), boys (m), both (x) ---------- */
-const FEM={'אתם':'אתן','לכם':'לכן','אתכם':'אתכן','שלכם':'שלכן','בכם':'בכן','מכם':'מכן','עליכם':'עליכן','אליכם':'אליכן','לפניכם':'לפניכן','כולכם':'כולכן','בשבילכם':'בשבילכן','אצלכם':'אצלכן','ידיכם':'ידיכן',
+const FEM={'חוגגים':'חוגגות','קרובים':'קרובות','הגדולים':'הגדולות','לקטנים':'לקטנות','נתקעים':'נתקעות','כולם':'כולן','בזכותכם':'בזכותכן','אתם':'אתן','לכם':'לכן','אתכם':'אתכן','שלכם':'שלכן','בכם':'בכן','מכם':'מכן','עליכם':'עליכן','אליכם':'אליכן','לפניכם':'לפניכן','כולכם':'כולכן','בשבילכם':'בשבילכן','אצלכם':'אצלכן','ידיכם':'ידיכן',
  'גיבורים':'גיבורות','הגיבורים':'הגיבורות','גיבורי':'גיבורות','אמיצים':'אמיצות','חכמים':'חכמות','מוכנים':'מוכנות','מבטיחים':'מבטיחות','חוקרים':'חוקרות','חוקרי':'חוקרות','בלשים':'בלשיות','בלשי':'בלשיות',
  'יכולים':'יכולות','צריכים':'צריכות','מתקרבים':'מתקרבות','נמצאים':'נמצאות','היחידים':'היחידות','שומרי':'שומרות','ממשיכים':'ממשיכות','קוראים':'קוראות','עומדים':'עומדות','אומרים':'אומרות','מתחילים':'מתחילות',
  'יודעים':'יודעות','מגיעים':'מגיעות','מחפשים':'מחפשות','רואים':'רואות','שודדי':'שודדות','אבירים':'אבירות','אסטרונאוטים':'אסטרונאוטיות','קוסמים':'קוסמות','שחקנים':'שחקניות','חברים':'חברות','ילדים':'ילדות',
  'עוזרים':'עוזרות','זזים':'זזות','כותבים':'כותבות','מזלכם':'מזלכן','מרכיבים':'מרכיבות','ברוכים':'ברוכות','הבאים':'הבאות','נשבעים':'נשבעות','מנחשים':'מנחשות','פותחים':'פותחות','סופרים':'סופרות','מסתכלים':'מסתכלות','הולכים':'הולכות','חושבים':'חושבות','מבינים':'מבינות','שומעים':'שומעות','צועדים':'צועדות','צוללים':'צוללות','סיירים':'סיירות','צעירים':'צעירות','גדולים':'גדולות','קטנים':'קטנות','עובדים':'עובדות','מנצחים':'מנצחות','אלופים':'אלופות','מצוינים':'מצוינות','גאים':'גאות','זוכרים':'זוכרות','פותרים':'פותרות','רצים':'רצות','משחקים':'משחקות','מוזמנים':'מוזמנות','בטוחים':'בטוחות','חוששים':'חוששות'};
 const PAST=new Set('עצרתם התחלתם הצלחתן פענחתם פיענחתם הצלחתם מצאתם פתרתם הגעתם אספתם גיליתם ניסיתם סיימתם עשיתם שמרתם עזרתם החזרתם הבאתם ראיתם שמעתם עברתם הוכחתם זכרתם קיבלתם הצלתם השלמתם חשבתם הצלחתם אתם'.split(' '));
-function genWord(w,g){if(g!=='f')return w;if(FEM[w])return FEM[w];const p=w.match(/^([ובלשהכ]{1,2})(.{3,})$/);if(p&&FEM[p[2]])return p[1]+FEM[p[2]];if(p&&PAST.has(p[2]))return p[1]+p[2].slice(0,-1)+'ן';
+function genWord(w,g){if(g!=='f')return w;if(FEM[w])return FEM[w];for(const k of [1,2]){const a=w.slice(0,k),b=w.slice(k);if(/^[ובלשהכ]+$/.test(a)&&b.length>=3){if(FEM[b])return a+FEM[b];if(PAST.has(b))return a+b.slice(0,-1)+'ן'}}
  if(PAST.has(w))return w.slice(0,-1)+'ן';return w}
 // girls: every Hebrew word in the text (never inside tags); both: the team's name in both forms
-TH.gender={text(s,g){return g==='f'?String(s).replace(/[א-ת]+/g,w=>genWord(w,g)):s},
+TH.gender={text(s,g){if(g!=='f')return s;let prev='';return String(s).replace(/[א-ת]+/g,w=>{const third=/^[ושכ]?ה[א-ת]{2,}ים$/.test(prev)&&!/^ה(גיבורים|בלשים|חוקרים|גדולים|קטנים|ילדים)$/.test(prev);prev=w;return third?w:genWord(w,g)})},
  html(h,g){if(g==='x')return String(h).replace(/שבועת הגיבורים(?! וה)/g,'שבועת הגיבורים והגיבורות').replace(/מוכנים\?/g,'מוכנים ומוכנות?');return g==='f'?String(h).replace(/>([^<]+)</g,(m,x)=>'>'+TH.gender.text(x,g)+'<'):h},
  both(who){const w=String(who).split(' ');const a=w[0];const f=FEM[a]||(/ים$/.test(a)?a.slice(0,-2)+'ות':/י$/.test(a)?a.slice(0,-1)+'ות':null);if(!f||f===a)return who;
   return /י$/.test(a)?a+' ו'+f+(w.length>1?' '+w.slice(1).join(' '):''):a+' ו'+f+(w.length>1?' '+w.slice(1).join(' '):'')}};
@@ -131,7 +131,7 @@ function plan(st){
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
-  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(id==='personal'?((count[id]||0)<(N>=8&&TH.pz.personalQs(st).length>=2?2:1)?(i<=1?-30:-5):200):0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(id==='personal'?((count[id]||0)<(N>=8&&TH.pz.personalQs(st).length>=2?2:1)?(i<=1?-30:-5):200):0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+(['trivia','cross'].includes(id)&&st.story!=='none'&&st.theme!=='none'?25:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   // the game is planned without the per-note swaps, so swapping one note never changes the others
   let best=sc[0][0];
   if(best===prev&&!(subj&&P.get(best).bank&&best!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)best=o[0]}
@@ -203,11 +203,12 @@ function crossRead(m,hasStory){
  const seen={t:new Set(),c:new Set(),a:new Set()};
  m.notes.forEach((n,i)=>{
   if(hasStory&&seen.t.has(n.title))n.title=TH.t('note.nth',{n:i+1});seen.t.add(n.title);
-  if(n.story&&n.story.chapter){if(seen.c.has(n.story.chapter)){n.story.chapter=ON[on++%ON.length];n.story.scene=false}seen.c.add(n.story.chapter)}
+  if(n.story&&n.story.chapter){if(seen.c.has(n.story.chapter)){n.story.chapter=ON[on++%ON.length];n.story.scene=false;n.title=TH.t('story.onHd')+(on>1?' '+on:'')}seen.c.add(n.story.chapter)}
   if(n.arrive){if(seen.a.has(n.arrive.line))n.arrive=null;else seen.a.add(n.arrive.line)}
   if(n.arrive&&n.type==='parashaq'&&n.puzzle&&n.puzzle.extra){const q=n.puzzle.extra;const ans=q.slice(q.indexOf('?')+1).split(/\s+/).map(w=>w.replace(/^[ובלמה]/,'')).filter(w=>w.length>=3&&w!=='את');if(ans.some(w=>n.arrive.line.includes(w)))n.arrive=null}
   const sty=/class="mirror|pq-mir/.test(n.puzzleHtml||'')?'mirror':n.type;if(!/^(parashaq|parashatf|quiz|personal)/.test(n.type)||sty==='mirror'){if(seen.s&&seen.s.has(sty))m.qa.push({note:i+1,type:n.type,issue:'style twice: '+sty});(seen.s||(seen.s=new Set())).add(sty)}
   const plain=(n.puzzleHtml||'').replace(/<[^>]+>/g,' ');
+  if(n.story&&n.story.intro){const head=plain.replace(/\s+/g,' ').slice(0,90);if(n.story.intro.split(/[\s,.!?]+/).filter(w=>w.length>=4&&head.includes(w)).length>=2)n.story.intro=''}
   if(n.story&&n.story.intro){const k=n.story.intro.replace(/[.!?…]+$/,'').trim().slice(0,14);if(k.length>=8&&plain.replace(/\s+/g,' ').includes(k))n.story.intro=''}
   if(n.level>=1&&n.place&&n.place.text&&plain.includes(n.place.text))m.qa.push({note:i+1,type:n.type,issue:'place shown in plain text'});
  });
@@ -280,13 +281,13 @@ async function hunt(st,seed){
   const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert,chapter});
   TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
-  const sc=story&&story.sc&&!story.name&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
+  const sc=story&&story.sc&&!story.name&&+n.age>7&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
   model.notes.push({
    index:i,place:n.p,kid:n.kid,kidLabel:n.kidLabel,age:n.age,level:n.lv,type:n.type,swap:n.sk,
    typeName:def.name,
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
-   story:story?{chapter:simple(sc||(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),n.age),scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   story:story?{chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:def.intro||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
    plain:pp.text,cipher:!!def.text,userMsg:!!(no.msg&&def.text),userStory:no.story!=null?no.story:null,
    typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
@@ -302,7 +303,7 @@ async function hunt(st,seed){
  const fin={title:st.fin==='place'?t('final.titlePlace'):t('final.titlePw'),age:minAge,kidLabel:kids.length?t('final.forAll'):'',level:flv,endText:st.fin!=='place'?t('final.almost'):(story?story.end:th.end),storyEnd:story&&st.fin!=='place'?story.end:'',adult:flv===0};
  if(st.fin==='place'){fin.kind='place';fin.typeName=''}
  else{
-  fin.to=st.toWhom.trim()||t(minAge>=13?'final.toAdult':'final.toDefault');fin.pw=pw;
+  fin.to=st.toWhom.trim()||t(aud==='a'?'final.toAdult':'final.toDefault');fin.pw=pw;
   if(meta){fin.kind='meta';fin.words=TH.data.he.wordsOf(pw);fin.typeName=t('final.typeMeta');if(pics)fin.pics=pics.map(x=>x[0])}
   else{
    const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
