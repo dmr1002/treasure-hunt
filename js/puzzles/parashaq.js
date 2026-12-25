@@ -57,7 +57,7 @@ const shortLike=x=>{const w=x.replace(/[.!]+$/,'').split(/\s+/);const cut=w.find
 const likesOf=st=>(st.pLikes||'').split(/[,،;\n]+/).map(x=>shortLike(x.trim())).filter(x=>x.length>=2).slice(0,4);
 function personalQs(st){const n=(st.pName||'').trim(),L=likesOf(st),qs=[];
  if(n&&st.theme==='birthday')qs.push(['למי יש היום יום הולדת?',n,...OTHERN.filter(x=>x!==n).slice(0,2)]);
- L.forEach((l,i)=>{const d=NOTLIKE.filter((x,j)=>(j+i*3)%NOTLIKE.length<NOTLIKE.length);qs.push([n?`מה מהדברים האלה הכי משמח את ${n}?`:'מה מהדברים האלה הכי משמח אותנו?',l,d[(i*2)%d.length],d[(i*2+5)%d.length]])});
+ L.forEach((l,i)=>{const d=NOTLIKE.filter((x,j)=>(j+i*3)%NOTLIKE.length<NOTLIKE.length);qs.push([n?`מה מהדברים האלה משמח את ${n}?`:'מה מהדברים האלה משמח אותנו?',l,d[(i*2)%d.length],d[(i*2+5)%d.length]])});
  return qs}
 TH.pz.personalQs=personalQs;
 function pPersonal(p,lv,r,ctx){

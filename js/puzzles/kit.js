@@ -58,7 +58,7 @@ function measure(p){
  return {n,k,en,emoOK,kwl};
 }
 // solutions cell for puzzles whose answers spell the keyword (riddles, trivia, cross, rebus)
-const solKeyword=n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.kw)}</b> ← ${esc(n.place.text)}`;
+const solKeyword=n=>`${n.puzzle.extra?esc(n.puzzle.extra)+' ← ':''}<b>${esc(n.place.kw||n.place.text)}</b>${n.place.kw?' ← '+esc(n.place.text):''}`;
 
 TH.pz={boxesFor,kwBoxes,abcTable,abcStrip,kwL,encWords,encAns,encGroups,distPlaces,emoOpts,dots,measure,solKeyword};
 })(window.TH);

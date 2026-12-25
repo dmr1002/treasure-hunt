@@ -56,7 +56,7 @@ function prologuePage(m){
  const {st,theme:th,story,names,kids}=m;
  const who=names?`<p class="to"><b>${t('pro.to')}</b> ${esc(names)}</p>`:`<p class="to"><b>${t('pro.to')}</b> ${esc(m.aud==='a'&&th.who==='גיבורים'?t('pro.who@a'):st.gender==='x'&&TH.gender?TH.gender.both(th.who):th.who)}</p>`;
  const goal=st.fin==='place'?t('pro.goalPlace'):t('pro.goalPw');
- return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">${t('pro.tag')}</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace(/^([^,{]+), \{מי\}/,(x,v)=>th.who.split(' ')[0]===v.trim().split(' ')[0]?'{מי}':x).replace('{מי}',m.aud==='a'&&th.who==='גיבורים'?t('pro.who@a'):st.gender==='x'&&TH.gender?TH.gender.both(th.who):th.who))}</p><h3>${t('pro.goal')}</h3><p>${goal}</p>${(kids.length?Math.min(...kids.map(k=>+k.age)):+st.age)<=6?(m.meta?`<p>${t('pro.ruleMeta')}</p>`:''):`<h3>${t('pro.rules')}</h3><ul><li>${t('pro.rule1')}</li><li>${t('pro.rule2')}</li><li>${t('pro.rule3')}</li>${m.meta?`<li>${t('pro.ruleMeta')}</li>`:''}</ul>`}${story.oath?`<div class="oath"><p>${t(st.theme==='parasha'&&m.aud!=='a'?'pro.oathParHtml':'pro.oathHtml')}</p><p>"${esc(story.oath)}"</p><div class="sig">${t('pro.signatures')}<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>${t('pro.go')}</b></p></div></div>`;
+ return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">${t('pro.tag')}</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace(/(^|[.!?] )([^,{.!?]+), \{מי\}/,(x,p,v)=>th.who.split(' ')[0]===v.trim().split(' ')[0]?p+'{מי}':x).replace('{מי}',m.aud==='a'&&th.who==='גיבורים'?t('pro.who@a'):st.gender==='x'&&TH.gender?TH.gender.both(th.who):th.who))}</p><h3>${t('pro.goal')}</h3><p>${goal}</p>${(kids.length?Math.min(...kids.map(k=>+k.age)):+st.age)<=6?(m.meta?`<p>${t('pro.ruleMeta')}</p>`:''):`<h3>${t('pro.rules')}</h3><ul><li>${t('pro.rule1')}</li><li>${t('pro.rule2')}</li><li>${t('pro.rule3')}</li>${m.meta?`<li>${t('pro.ruleMeta')}</li>`:''}</ul>`}${story.oath?`<div class="oath"><p>${t(st.theme==='parasha'&&m.aud!=='a'?'pro.oathParHtml':'pro.oathHtml')}</p><p>"${esc(story.oath)}"</p><div class="sig">${t('pro.signatures')}<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>${t('pro.go')}</b></p></div></div>`;
 }
 
 function certPage(m){
@@ -104,7 +104,18 @@ function solutionPages(m){
  return html;
 }
 
-function render(m){const g=m.st&&m.st.gender||'x';return TH.gender?TH.gender.html(render0(m),g):render0(m)}
+function render(m){const g=m.st&&m.st.gender||'x';const h=TH.gender?TH.gender.html(render0(m),g):render0(m);return lint(h,g)}
+// language check on the final text, before the game is shown: fixes what is safe to fix, records the rest in TH.lint.last
+const MASC=/(?<![א-ת])[ובלשהכ]{0,2}(אתם|לכם|אתכם|שלכם|לכבודכם|(?!אהבתם|אותם)[א-ת]{2,}תם)(?![א-ת])|אתן [א-ת]+ים(?![א-ת])/g;
+function lint(h,g){const issues=[];
+ const out=h.replace(/>([^<]+)</g,(x,s)=>{let t=s
+  .replace(/(^|[\s!.])([א-ת]{3,}(?: [א-ת]+)?), \2(?=[\s!,ו])/g,'$1$2')       // "סיירות, סיירות!" -> "סיירות!"
+  .replace(/ {2,}/g,' ').replace(/ ([,.!?:])/g,'$1');
+  if(/[{}]|undefined|NaN|\/[הת](?![א-ת])/.test(t))issues.push('leftover: '+t.slice(0,60));
+  if(g==='f'){const mm=t.match(MASC);if(mm)issues.push('masculine: '+mm.join(','))}
+  return '>'+t+'<'});
+ TH.lint.last=issues;if(issues.length&&window.console)console.debug('lint',issues);return out}
+TH.lint={check:lint,last:[]};
 function render0(m){if(TH.i18n)TH.i18n.aud=m.aud||'';
  const {st,theme:th,notes}=m;
  const out=notes.map((n,i)=>noteHtml(n,i,st,th,noteBody(n,th),n.title,n.typeName));

@@ -32,12 +32,12 @@ TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
 const WORK_RE=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|הנהלה|עובדים)(\s|$)/;
 const OFFICE_PLACES='ליד ה[מדפסת]\nבמטבחון ליד מכונת ה[קפה]\nמתחת ל[מקלדת]\nבתוך ה[מגירה] העליונה\nליד ה[לוח] בחדר הישיבות\nמאחורי ה[עציץ] בכניסה';
 /* ---------- addressing the players: girls (f), boys (m), both (x) ---------- */
-const FEM={'חוגגים':'חוגגות','קרובים':'קרובות','הגדולים':'הגדולות','לקטנים':'לקטנות','נתקעים':'נתקעות','כולם':'כולן','בזכותכם':'בזכותכן','אתם':'אתן','לכם':'לכן','אתכם':'אתכן','שלכם':'שלכן','בכם':'בכן','מכם':'מכן','עליכם':'עליכן','אליכם':'אליכן','לפניכם':'לפניכן','כולכם':'כולכן','בשבילכם':'בשבילכן','אצלכם':'אצלכן','ידיכם':'ידיכן',
+const FEM={'מצליחים':'מצליחות','לכבודכם':'לכבודכן','מתאמנים':'מתאמנות','חוגגים':'חוגגות','קרובים':'קרובות','הגדולים':'הגדולות','לקטנים':'לקטנות','נתקעים':'נתקעות','כולם':'כולן','בזכותכם':'בזכותכן','אתם':'אתן','לכם':'לכן','אתכם':'אתכן','שלכם':'שלכן','בכם':'בכן','מכם':'מכן','עליכם':'עליכן','אליכם':'אליכן','לפניכם':'לפניכן','כולכם':'כולכן','בשבילכם':'בשבילכן','אצלכם':'אצלכן','ידיכם':'ידיכן',
  'גיבורים':'גיבורות','הגיבורים':'הגיבורות','גיבורי':'גיבורות','אמיצים':'אמיצות','חכמים':'חכמות','מוכנים':'מוכנות','מבטיחים':'מבטיחות','חוקרים':'חוקרות','חוקרי':'חוקרות','בלשים':'בלשיות','בלשי':'בלשיות',
  'יכולים':'יכולות','צריכים':'צריכות','מתקרבים':'מתקרבות','נמצאים':'נמצאות','היחידים':'היחידות','שומרי':'שומרות','ממשיכים':'ממשיכות','קוראים':'קוראות','עומדים':'עומדות','אומרים':'אומרות','מתחילים':'מתחילות',
  'יודעים':'יודעות','מגיעים':'מגיעות','מחפשים':'מחפשות','רואים':'רואות','שודדי':'שודדות','אבירים':'אבירות','אסטרונאוטים':'אסטרונאוטיות','קוסמים':'קוסמות','שחקנים':'שחקניות','חברים':'חברות','ילדים':'ילדות',
  'עוזרים':'עוזרות','זזים':'זזות','כותבים':'כותבות','מזלכם':'מזלכן','מרכיבים':'מרכיבות','ברוכים':'ברוכות','הבאים':'הבאות','נשבעים':'נשבעות','מנחשים':'מנחשות','פותחים':'פותחות','סופרים':'סופרות','מסתכלים':'מסתכלות','הולכים':'הולכות','חושבים':'חושבות','מבינים':'מבינות','שומעים':'שומעות','צועדים':'צועדות','צוללים':'צוללות','סיירים':'סיירות','צעירים':'צעירות','גדולים':'גדולות','קטנים':'קטנות','עובדים':'עובדות','מנצחים':'מנצחות','אלופים':'אלופות','מצוינים':'מצוינות','גאים':'גאות','זוכרים':'זוכרות','פותרים':'פותרות','רצים':'רצות','משחקים':'משחקות','מוזמנים':'מוזמנות','בטוחים':'בטוחות','חוששים':'חוששות'};
-const PAST=new Set('עצרתם התחלתם הצלחתן פענחתם פיענחתם הצלחתם מצאתם פתרתם הגעתם אספתם גיליתם ניסיתם סיימתם עשיתם שמרתם עזרתם החזרתם הבאתם ראיתם שמעתם עברתם הוכחתם זכרתם קיבלתם הצלתם השלמתם חשבתם הצלחתם אתם'.split(' '));
+const PAST=new Set('הקלדתם הוכתרתם עצרתם התחלתם הצלחתן פענחתם פיענחתם הצלחתם מצאתם פתרתם הגעתם אספתם גיליתם ניסיתם סיימתם עשיתם שמרתם עזרתם החזרתם הבאתם ראיתם שמעתם עברתם הוכחתם זכרתם קיבלתם הצלתם השלמתם חשבתם הצלחתם אתם'.split(' '));
 function genWord(w,g){if(g!=='f')return w;if(FEM[w])return FEM[w];for(const k of [1,2]){const a=w.slice(0,k),b=w.slice(k);if(/^[ובלשהכ]+$/.test(a)&&b.length>=3){if(FEM[b])return a+FEM[b];if(PAST.has(b))return a+b.slice(0,-1)+'ן'}}
  if(PAST.has(w))return w.slice(0,-1)+'ן';return w}
 // girls: every Hebrew word in the text (never inside tags); both: the team's name in both forms
@@ -174,9 +174,10 @@ async function claudeRiddles(rh,th,warnings){
  if(!ok)warnings.push(t('warn.claudeFailed'));
 }
 
-function metaPieces(pw,n){
- const L=TH.data.he.letters(pw);const own=[...Array(n)].map(()=>[]);
- L.forEach((l,j)=>{const i=L.length<=n?Math.round(j*(n-1)/Math.max(1,L.length-1)):Math.floor(j*n/L.length);own[Math.min(n-1,i)].push(j)});
+// the password's letters are dealt to the notes in a random order (fixed by the game's seed), so note 1 doesn't hold the first letters
+function metaPieces(pw,n,seed){
+ const L=TH.data.he.letters(pw);const own=[...Array(n)].map(()=>[]);const ord=TH.util.shuffle(rngFrom(hs(String(seed)+'#pieces#'+pw)),L.map((l,j)=>j));
+ ord.forEach((j,k)=>{const i=L.length<=n?Math.round(k*(n-1)/Math.max(1,L.length-1)):Math.floor(k*n/L.length);own[Math.min(n-1,i)].push(j)});own.forEach(a=>a.sort((x,y)=>x-y));
  return {L,own};
 }
 
@@ -184,7 +185,7 @@ function metaPieces(pw,n){
    no headline, story line or arrival line twice; and a note whose puzzle shows the hiding place in plain
    text (from age 6) is recorded in model.qa, so tests can catch it */
 // story lines for young players (7 and under, read aloud by a parent): the first sentence only, so the note stays short
-function simple(line,age){if(!line||!(+age<=7))return line;const m=line.match(/^.+?[.!?״"](?=\s|$)/);if(!m||m[0].length<12)return line;const q=(m[0].match(/["״]/g)||[]).length;return q%2?line:m[0]}
+function simple(line,age){if(!line||!(+age<=7))return line;const m=line.match(/^.+?[.!?…][״"]?(?=\s|$)/);if(!m||m[0].length<12)return line;const q=(m[0].match(/["״]/g)||[]).length;return q%2?line:m[0]}
 // story texts for the audience: adults don't play "at home"; the oath is read together, in plural; little ones get a short opening
 const FIN={'ץ':'צ','ך':'כ','ם':'מ','ן':'נ','ף':'פ'};
 const plur=(w,g)=>{const b=w.slice(0,-1)+(FIN[w.slice(-1)]||w.slice(-1));return g==='f'?(/ה$/.test(w)?w.slice(0,-1)+'ות':b+'ות'):b+'ים'};
@@ -254,13 +255,13 @@ async function hunt(st,seed){
   else th=Object.assign({},th,{intro:lead+th.intro+tail})}
  // what the child loves goes into the story itself: two short scenes, and a birthday ending with the name (only what the user wrote)
  {const LK=(st.pLikes||'').split(/[,،;\n]+/).map(x=>{const w=x.trim().replace(/[.!]+$/,'').split(/\s+/);const c=w.findIndex((y,i)=>i>0&&/^(עם|של|כש|כי|אצל|בגלל|כמו|יחד)$/.test(y));return (c>0?w.slice(0,c):w).slice(0,3).join(' ')}).filter(x=>x.length>=2);
-  if(story&&pN&&LK.length){const T=[t('pd.sc1'),t('pd.sc2')];const l=LK[LK.length-1];story=Object.assign({},story,{sc:T.map(x=>x.split('{name}').join(pN).replace('{like}',l)),psc:true})}
+  if(story&&pN&&LK.length){const T=LK.length>=2?[t('pd.sc1'),t('pd.sc2')]:[t('pd.sc2')];const l=LK[LK.length-1];story=Object.assign({},story,{sc:T.map(x=>x.split('{name}').join(pN).replace('{like}',l)),psc:true})}
   if(story&&pN&&st.theme==='birthday')story=Object.assign({},story,{end:story.end+' '+t('pd.endBday',{name:pN})})}
  const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
  const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
  const PP=TH.data.he.PICPW||{};const pics=meta&&youngest<=6&&!st.password.trim()?(PP[wkey]||PP['']):null;
  const pw=st.password.trim()||(!pics&&pN&&st.theme==='birthday'&&youngest>6?t('pd.pwBday',{name:pN}):null)||(pics?pics.map(x=>x[1]).join(', '):youngest<=6?shortPw(th.pw):th.pw);
- const mp=meta?(pics?Object.assign(metaPieces('אבג',notes.length),{L:pics.map(x=>x[0])}):metaPieces(pw,notes.length)):null;
+ const mp=meta?(pics?Object.assign(metaPieces('אבג',notes.length,st.seed),{L:pics.map(x=>x[0])}):metaPieces(pw,notes.length,st.seed)):null;
  const hd=story?(story.hd||[]):[];
  // the story's chapters are spread over the notes in order (headline and chapter always share an index);
  // with more notes than chapters, the extra notes get a neutral "keep going" line instead of repeating one
