@@ -31,6 +31,20 @@ TH.levels={base,forAge,dnOf,dfOf,tierOf,ageDf,ADULT,EXPERT,MAX:4};
 TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
 const WORK_RE=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|הנהלה|עובדים)(\s|$)/;
 const OFFICE_PLACES='ליד ה[מדפסת]\nבמטבחון ליד מכונת ה[קפה]\nמתחת ל[מקלדת]\nבתוך ה[מגירה] העליונה\nליד ה[לוח] בחדר הישיבות\nמאחורי ה[עציץ] בכניסה';
+/* ---------- addressing the players: girls (f), boys (m), both (x) ---------- */
+const FEM={'אתם':'אתן','לכם':'לכן','אתכם':'אתכן','שלכם':'שלכן','בכם':'בכן','מכם':'מכן','עליכם':'עליכן','אליכם':'אליכן','לפניכם':'לפניכן','כולכם':'כולכן','בשבילכם':'בשבילכן','אצלכם':'אצלכן','ידיכם':'ידיכן',
+ 'גיבורים':'גיבורות','הגיבורים':'הגיבורות','גיבורי':'גיבורות','אמיצים':'אמיצות','חכמים':'חכמות','מוכנים':'מוכנות','מבטיחים':'מבטיחות','חוקרים':'חוקרות','חוקרי':'חוקרות','בלשים':'בלשיות','בלשי':'בלשיות',
+ 'יכולים':'יכולות','צריכים':'צריכות','מתקרבים':'מתקרבות','נמצאים':'נמצאות','היחידים':'היחידות','שומרי':'שומרות','ממשיכים':'ממשיכות','קוראים':'קוראות','עומדים':'עומדות','אומרים':'אומרות','מתחילים':'מתחילות',
+ 'יודעים':'יודעות','מגיעים':'מגיעות','מחפשים':'מחפשות','רואים':'רואות','שודדי':'שודדות','אבירים':'אבירות','אסטרונאוטים':'אסטרונאוטיות','קוסמים':'קוסמות','שחקנים':'שחקניות','חברים':'חברות','ילדים':'ילדות',
+ 'עוזרים':'עוזרות','זזים':'זזות','כותבים':'כותבות','מזלכם':'מזלכן','מרכיבים':'מרכיבות','ברוכים':'ברוכות','הבאים':'הבאות','נשבעים':'נשבעות','מנחשים':'מנחשות','פותחים':'פותחות','סופרים':'סופרות','מסתכלים':'מסתכלות','הולכים':'הולכות','חושבים':'חושבות','מבינים':'מבינות','שומעים':'שומעות','צועדים':'צועדות','צוללים':'צוללות','סיירים':'סיירות','צעירים':'צעירות','גדולים':'גדולות','קטנים':'קטנות','עובדים':'עובדות','מנצחים':'מנצחות','אלופים':'אלופות','מצוינים':'מצוינות','גאים':'גאות','זוכרים':'זוכרות','פותרים':'פותרות','רצים':'רצות','משחקים':'משחקות','מוזמנים':'מוזמנות','בטוחים':'בטוחות','חוששים':'חוששות'};
+const PAST=new Set('עצרתם התחלתם הצלחתן פענחתם פיענחתם הצלחתם מצאתם פתרתם הגעתם אספתם גיליתם ניסיתם סיימתם עשיתם שמרתם עזרתם החזרתם הבאתם ראיתם שמעתם עברתם הוכחתם זכרתם קיבלתם הצלתם השלמתם חשבתם הצלחתם אתם'.split(' '));
+function genWord(w,g){if(g!=='f')return w;if(FEM[w])return FEM[w];const p=w.match(/^([ובלשהכ]{1,2})(.{3,})$/);if(p&&FEM[p[2]])return p[1]+FEM[p[2]];if(p&&PAST.has(p[2]))return p[1]+p[2].slice(0,-1)+'ן';
+ if(PAST.has(w))return w.slice(0,-1)+'ן';return w}
+// girls: every Hebrew word in the text (never inside tags); both: the team's name in both forms
+TH.gender={text(s,g){return g==='f'?String(s).replace(/[א-ת]+/g,w=>genWord(w,g)):s},
+ html(h,g){if(g==='x')return String(h).replace(/שבועת הגיבורים(?! וה)/g,'שבועת הגיבורים והגיבורות').replace(/מוכנים\?/g,'מוכנים ומוכנות?');return g==='f'?String(h).replace(/>([^<]+)</g,(m,x)=>'>'+TH.gender.text(x,g)+'<'):h},
+ both(who){const w=String(who).split(' ');const a=w[0];const f=FEM[a]||(/ים$/.test(a)?a.slice(0,-2)+'ות':/י$/.test(a)?a.slice(0,-1)+'ות':null);if(!f||f===a)return who;
+  return /י$/.test(a)?a+' ו'+f+(w.length>1?' '+w.slice(1).join(' '):''):a+' ו'+f+(w.length>1?' '+w.slice(1).join(' '):'')}};
 TH.place.OFFICE=OFFICE_PLACES;TH.place.WORK_RE=WORK_RE;
 TH.place.list=st=>{let s=st.places;if(st.theme==='other'&&WORK_RE.test(st.themeOther||'')&&TH.store&&s===TH.store.DEFAULTS.places)s=OFFICE_PLACES;return s.split('\n').map(s=>s.trim()).filter(Boolean)};
 
@@ -86,6 +100,8 @@ function plan(st){
  const ctx={claude:st.claudeOn,st};
  // the parasha theme asks questions on the portion itself instead of general knowledge
  if(st.theme==='parasha'&&!(st.subject&&st.subject!=='none')){for(const x of ['trivia','cross']){const k=allowed.indexOf(x);if(k>=0)allowed.splice(k,1)}allowed.push('parashaq');if(P.get('parashatf'))allowed.push('parashatf')}
+ const personal=!(st.subject&&st.subject!=='none')&&P.get('personal')&&TH.pz.personalQs&&TH.pz.personalQs(st).length;
+ if(personal)allowed.push('personal');
  // lesson mode: every note practises one school subject (types that declare subject:'math' / 'english')
  const subj=st.subject&&st.subject!=='none'?st.subject:null;
  const sPool=subj?P.available().filter(d=>d.subject===subj&&!(st.easy&&d.hardRead)).map(d=>d.id):[];
@@ -115,7 +131,7 @@ function plan(st){
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
-  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(id==='personal'?((count[id]||0)<(N>=8&&TH.pz.personalQs(st).length>=2?2:1)?(i<=1?-30:-5):200):0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   const best=sc[0][0];
   let type=sc[sk%sc.length][0];
   if(type===prev&&!sk&&!(subj&&P.get(type).bank&&type!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)type=o[0]}
@@ -164,9 +180,12 @@ function metaPieces(pw,n){
 // story lines for young players (7 and under, read aloud by a parent): the first sentence only, so the note stays short
 function simple(line,age){if(!line||!(+age<=7))return line;const m=line.match(/^.+?[.!?״"](?=\s|$)/);if(!m||m[0].length<12)return line;const q=(m[0].match(/["״]/g)||[]).length;return q%2?line:m[0]}
 // story texts for the audience: adults don't play "at home"; the oath is read together, in plural; little ones get a short opening
-function adaptStory(s,aud,age){
+const FIN={'ץ':'צ','ך':'כ','ם':'מ','ן':'נ','ף':'פ'};
+const plur=(w,g)=>{const b=w.slice(0,-1)+(FIN[w.slice(-1)]||w.slice(-1));return g==='f'?(/ה$/.test(w)?w.slice(0,-1)+'ות':b+'ות'):b+'ים'};
+function adaptStory(s,aud,age,g){
  const fix=x=>typeof x!=='string'?x:(aud==='a'?x.replace(/ בבית(?=[ ,.])/g,'').replace(/לאבא או לאמא/g,'למנחה המשחק'):x).replace(/^אני מבטיח\/ה /,'אנחנו מבטיחים ').replace(/^אני, ([^ ]+)\/ת /,'אנחנו, ');
- const o=Object.assign({},s);['open','oath','end','title'].forEach(k=>{o[k]=fix(s[k])});['ch','sc'].forEach(k=>{if(Array.isArray(s[k]))o[k]=s[k].map(fix)});
+ const oathFix=x=>typeof x!=='string'?x:fix(x).replace(/(^|[\sוש])אני(?=\s)/g,'$1אנחנו').replace(/([א-ת]+)\/[הת](?![א-ת])/g,(m,w)=>plur(w,g==='f'?'f':'m'));
+ const o=Object.assign({},s);['open','end','title'].forEach(k=>{o[k]=fix(s[k])});o.oath=oathFix(s.oath);['ch','sc'].forEach(k=>{if(Array.isArray(s[k]))o[k]=s[k].map(fix)});
  if(+age<=6&&o.open){const ss=o.open.match(/[^.!?]+[.!?]+/g);if(ss&&ss.length>2)o.open=ss.slice(0,2).join('').trim()}
  return o}
 function crossRead(m,hasStory){
@@ -187,7 +206,7 @@ function crossRead(m,hasStory){
 /* ---------- hunt: state + seed -> model ---------- */
 async function hunt(st,seed){
  const P=TH.puzzles;
- const th=TH.themes.forState(st);
+ let th=TH.themes.forState(st);
  let story=TH.stories.forState(st);
  const {places,kids,notes}=plan(st);
  if(!places.length)throw new Error(t('err.noPlaces'));
@@ -204,11 +223,15 @@ async function hunt(st,seed){
  const aud=youngest>=18||(work&&youngest>=13)?'a':(st.subject&&st.subject!=='none'?'t':'');
  // the game's world, for memory words and picture passwords
  const wkey=work?'office':st.theme==='other'&&TH.data.he.placeKey&&TH.data.he.placeKey((st.themeOther||'').trim())?'travel':TH.themes.alias(st).theme;TH.i18n.aud=aud;
- if(story)story=adaptStory(story,aud,youngest);
+ if(story)story=adaptStory(story,aud,youngest,st.gender);
+ const pN=(st.pName||'').trim(),pF=(st.pFact||'').trim().replace(/[.!]*$/,'.');
+ if(pN||st.pFact){const lead=pN?(st.theme==='birthday'?t('pd.leadBday',{name:pN}):t('pd.lead',{name:pN})):'';const tail=st.pFact?' '+pF:'';
+  if(story)story=Object.assign({},story,{open:lead+story.open+tail});
+  else th=Object.assign({},th,{intro:lead+th.intro+tail})}
  const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
  const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
  const PP=TH.data.he.PICPW||{};const pics=meta&&youngest<=6&&!st.password.trim()?(PP[wkey]||PP['']):null;
- const pw=st.password.trim()||(pics?pics.map(x=>x[1]).join(', '):youngest<=6?shortPw(th.pw):th.pw);
+ const pw=st.password.trim()||(!pics&&pN&&st.theme==='birthday'&&youngest>6?t('pd.pwBday',{name:pN}):null)||(pics?pics.map(x=>x[1]).join(', '):youngest<=6?shortPw(th.pw):th.pw);
  const mp=meta?(pics?Object.assign(metaPieces('אבג',notes.length),{L:pics.map(x=>x[0])}):metaPieces(pw,notes.length)):null;
  const hd=story?(story.hd||[]):[];
  // the story's chapters are spread over the notes in order (headline and chapter always share an index);
@@ -217,6 +240,7 @@ async function hunt(st,seed){
  const chIdx=i=>{if(!CL)return -1;if(NN<=CL)return NN<2?0:Math.round(i*(CL-1)/(NN-1));const k=Math.floor(i*CL/NN);return i>0&&Math.floor((i-1)*CL/NN)===k?-1:k};
  const headOf=i=>{const k=chIdx(i);return k>=0&&hd[k]?hd[k]:t('story.onHd')};
  const world=worldOf(st);let recall=null;
+ const likeWords=(st.pLikes||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(x=>/^[א-ת]{3,7}$/.test(x));
  const model={version:TH.version,lang:TH.i18n.lang,aud,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
 
  notes.forEach((n,i)=>{
@@ -230,11 +254,11 @@ async function hunt(st,seed){
   let pp=n.p,df=n.df;
   const lr=()=>rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text));
   // the first deep message of the hunt plants a word that the final note asks for
-  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?(a=>a[Math.floor(lr()()*a.length)])((TH.data.he.RECALL_T||{})[wkey]||TH.data.he.RECALL):null;
+  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?(a=>a[Math.floor(lr()()*a.length)])(likeWords.length?likeWords:(TH.data.he.RECALL_T||{})[wkey]||TH.data.he.RECALL):null;
   // the user's own secret message (note editor) replaces the generated text for cipher types
   if(no.msg&&def.text){pp=Object.assign({},n.p,{text:no.msg,kw:null,pre:'',post:''})}
   else if(st.longGame||DEEP[n.type]){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want,world&&world.secrets)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
-  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0)TH.pz.parUsed=new Set();TH.pz.crossTier=n.tier;
+  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0){TH.pz.parUsed=new Set();TH.pz.perUsed=new Set()}TH.pz.crossTier=n.tier;
   const chapter=story&&!nStory&&chIdx(i)>=0?story.ch[chIdx(i)]:'';
   const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert,chapter});
   TH.pz.bare=false;

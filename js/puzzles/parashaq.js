@@ -2,7 +2,7 @@
    each answer points to a different hiding place, and only the right answer leads on. Older kids get the places
    in mirror writing (level 2) or shifted letters (level 3+), so they still decode the right one. */
 (function(TH){
-const {shuffle,esc,hs,rngFrom}=TH.util, {AB,norm,isL,wordsOf,PQ,PARASHOT}=TH.data.he, {distPlaces}=TH.pz;
+const {shuffle,esc,hs,rngFrom,pick}=TH.util, {AB,norm,isL,wordsOf,PQ,PARASHOT}=TH.data.he, {distPlaces}=TH.pz;
 const parOf=st=>{const i=st.parasha!=null&&st.parasha!==''?+st.parasha:(TH.data.he.parashaNow?TH.data.he.parashaNow():0);return PARASHOT[i>=0&&i<PARASHOT.length?i:0]};
 // the parasha's questions in a fixed order for this hunt, so notes never repeat a question
 const order=st=>{const name=parOf(st);const q=PQ[name]||[];return shuffle(rngFrom(hs(st.seed+'|parasha|'+name)),q.map((x,i)=>i)).map(i=>q[i])};
@@ -45,6 +45,26 @@ function pParasha(p,lv,r,ctx,sid){
  return {html:`<p class="pq-par">${head}</p><p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};
 }
 
+// personal details (name, what they love) become questions; a wrong answer is a funny decoy
+const NOTLIKE=['לשטוף כלים','לחכות בתור','ללכת לישון מוקדם','גשם בטיול','לסדר את החדר','ברוקולי מבושל','שיעורי בית','פקק תנועה','תור לרופא','מקלחת קרה','לקום מוקדם','לחכות לאוטובוס'];
+const OTHERN=['שמשון','גבריאלה','זאב','אורנה','בנימין','צביה','עמנואל','רחלי'];
+const likesOf=st=>(st.pLikes||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(x=>x.length>=2).slice(0,4);
+function personalQs(st){const n=(st.pName||'').trim(),L=likesOf(st),qs=[];
+ if(n&&st.theme==='birthday')qs.push(['למי יש היום יום הולדת?',n,...OTHERN.filter(x=>x!==n).slice(0,2)]);
+ L.forEach((l,i)=>{const d=NOTLIKE.filter((x,j)=>(j+i*3)%NOTLIKE.length<NOTLIKE.length);qs.push([n?`מה מהדברים האלה הכי משמח את ${n}?`:'מה מהדברים האלה הכי משמח אותנו?',l,d[(i*2)%d.length],d[(i*2+5)%d.length]])});
+ return qs}
+TH.pz.personalQs=personalQs;
+function pPersonal(p,lv,r,ctx){
+ const used=TH.pz.perUsed||(TH.pz.perUsed=new Set());const qs=personalQs(ctx.st);let q=qs.find(x=>!used.has(x[0]+x[1]))||qs[0];used.add(q[0]+q[1]);
+ const places=shuffle(r,[p.text].concat(distPlaces(p,r,2)));const right=places.indexOf(p.text);const deco=places.filter((x,i)=>i!==right);let di=0;
+ const ms=METHODS[Math.min(4,lv)];const meth=ms?pick(r,ms):null;
+ const L=likesOf(ctx.st);let wrong=[q[2],q[3]];
+ if(q[0].startsWith('מה מהדברים')){wrong=(ctx.age>=9&&L.length>=3?shuffle(r,L.filter(x=>x!==q[1])):shuffle(r,NOTLIKE)).slice(0,2);
+  if(ctx.age>=9&&L.length>=3)q=[q[0].replace('הכי משמח את','לא אהוב במיוחד על').replace('הכי משמח אותנו','לא אהוב במיוחד עלינו'),shuffle(r,NOTLIKE)[0]];if(ctx.age>=9&&L.length>=3)wrong=shuffle(r,L).slice(0,2)}
+ const opts=shuffle(r,[q[1],...wrong]).map(a=>({a,ok:a===q[1]}));
+ const rows=opts.map(o=>{const pl=o.ok?p.text:deco[di++];return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${meth?SHOW[meth](pl):`<b>${esc(pl)}</b>`}</li>`}).join('');
+ return {html:`<p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${meth?`<p class="pq-how">${HOW[meth]}</p>`:''}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};
+}
 // three statements from the question bank, some true and some false; the number of true ones picks the hiding place
 function pTF(p,lv,r,ctx,sid){
  const st=ctx.st,qs=sid?quizOrder(st,sid,ctx.grade):order(st);const used=sid?null:(TH.pz.parUsed||(TH.pz.parUsed=new Set()));
@@ -70,6 +90,13 @@ TH.puzzles.register({
  intro:"לא כל מה שכתוב כאן נכון. רק מי שמכיר את הפרשה יגלה.",
  fits(p,lv,ctx){const qs=PQ[parOf(ctx.st)]||[];return (ctx.bankOff||0)+3<=qs.length;},
  make(p,lv,r,ctx){return pTF(p,lv,r,ctx);},bank:3,
+ solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`
+});
+TH.puzzles.register({
+ id:"personal", name:"שאלה אישית", levels:[0,1,2,3,4], family:"personal", special:true, allAges:true,
+ intro:"התשובה מגיעה מהלב. בחרו נכון ותדעו לאן ללכת.",
+ fits(p,lv,ctx){return personalQs(ctx.st).length>0;},
+ make(p,lv,r,ctx){return pPersonal(p,lv,r,ctx);},
  solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`
 });
 // one quiz type per subject bank (loaded from js/data/he/quiz-*.js)

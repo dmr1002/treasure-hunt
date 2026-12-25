@@ -64,6 +64,12 @@
    <div id="kids" style="display:flex;flex-direction:column;gap:6px"></div>
    <button type="button" id="addKid" data-i18n="form.addKid" style="margin-top:8px">+ ילד נוסף</button>
   </div>
+  <div class="gen-row"><span class="lbl gen-l" data-i18n="gen.label">פונים אל:</span>
+   <div class="seg gen-seg" role="radiogroup" aria-label="פונים אל" data-i18n-attr="aria-label:gen.label">
+    <label><input type="radio" name="gender" id="genM" value="m"><span data-i18n="gen.m">👦 בנים</span></label>
+    <label><input type="radio" name="gender" id="genF" value="f"><span data-i18n="gen.f">👧 בנות</span></label>
+    <label><input type="radio" name="gender" id="genX" value="x"><span data-i18n="gen.x">👫 גם וגם</span></label>
+   </div></div>
  </fieldset>
  <fieldset>
   <legend data-i18n="form.difficulty"><span class="step s3">3</span>רמת קושי</legend>
@@ -81,6 +87,15 @@
   <select id="theme" class="sr" tabindex="-1" aria-hidden="true"></select>
   <input type="text" id="themeOther" placeholder="כתבו את הנושא, למשל: חדי קרן" hidden data-i18n-attr="placeholder:form.themeOtherPh">
   <div id="thParRow" class="th-par" hidden><label class="help" for="thParasha" data-i18n="lesson.parashaL">איזו פרשה?</label><select id="thParasha"></select></div>
+  <button type="button" class="linkbtn th-morebtn" id="thMoreBtn" aria-expanded="false" aria-controls="thMore" data-i18n="pd.add">+ הוספת פרטים אישיים לחידות</button>
+  <div id="thMore" class="th-more" hidden>
+   <label class="lbl" for="pName" data-i18n="pd.name">על מי המשחק?</label><input type="text" id="pName" maxlength="20" placeholder="למשל: נועה" data-i18n-attr="placeholder:pd.namePh">
+   <label class="lbl" for="pLikes" data-i18n="pd.likes">מה הכי אוהבים?</label><input type="text" id="pLikes" maxlength="80" placeholder="למשל: חתולים, פיצה, כדורגל (מפרידים בפסיק)" data-i18n-attr="placeholder:pd.likesPh">
+   <label class="lbl" for="pFact" data-i18n="pd.fact">משהו מיוחד היום? (למשל יום הולדת)</label><input type="text" id="pFact" maxlength="80" placeholder="למשל: חוגגים היום 7" data-i18n-attr="placeholder:pd.factPh">
+   <p class="help" data-i18n="pd.help">השם והפרט המיוחד ייכנסו לסיפור, ומה שאוהבים יהפוך לשאלה אישית.</p>
+  </div>
+  <div id="thApplyBox" hidden><p class="help th-pend" data-i18n="pd.pending">השינויים עוד לא נכנסו לפתקים</p><button type="button" class="th-apply" id="thApply" data-i18n="pd.apply">↻ עדכון המשחק עם השינויים</button></div>
+  <p class="th-done" id="thDone" role="status" hidden></p>
   <div id="storyBox">
   <label class="lbl" for="story" data-i18n="form.story" style="margin:10px 0 0;font-weight:500">עלילה (לא חובה)</label>
   <select id="story"></select>

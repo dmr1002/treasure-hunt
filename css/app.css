@@ -34,6 +34,15 @@ header .in{max-width:1240px;margin:0 auto;display:flex;gap:16px;align-items:cent
 .zbox .note{width:794px;max-width:none}
 .pq-tf li{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0}.pq-tf li .box{flex:none}
 .flip{transform:rotate(180deg);text-align:center;font-size:1.3em;font-weight:700;border-top:1.5px dashed #000;padding-top:10px;margin-top:14px}
+.th-morebtn{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 0;min-height:40px;font:500 15px Heebo,Rubik,sans-serif;text-decoration:none;text-align:start}.th-morebtn:hover{text-decoration:underline}
+.th-more{margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fffdf7;display:grid;gap:2px}
+.th-more .lbl{margin:8px 0 2px;font-size:15px;font-weight:500}.th-more .help{margin:6px 0 0}.th-more input{width:100%}
+.th-apply{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:6px 0 0;border-radius:12px;background:#fff;color:var(--accent,#0f6b6b);border:2px solid var(--accent,#0f6b6b);min-height:44px;font:700 16px Heebo,Rubik,sans-serif;cursor:pointer;animation:thpop .25s ease-out}.th-apply:hover{background:var(--accent,#0f6b6b);color:#fff}
+.th-pend{margin:8px 0 0}.th-done{margin:6px 0 0;text-align:start;color:var(--accent,#0f6b6b);font:600 14px Heebo,Rubik,sans-serif}.th-done[hidden],#thApplyBox[hidden]{display:none}
+.th-apply[hidden]{display:none}.th-apply:disabled{opacity:.6}
+@keyframes thpop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.gen-row{display:grid;gap:6px;margin-top:14px}
+.gen-l{margin:0;font-weight:500}.gen-seg{display:grid;grid-template-columns:repeat(3,1fr)}.gen-seg label span{white-space:nowrap;font-size:15px}
 /* round 9: what to prepare, phone zoom, solutions tail, toolbar never over the title */
 .done-prep{background:var(--accent-soft,#f3f0ff);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.6;margin:8px 0}
 .nbar-zoom{margin-top:8px;width:100%}
