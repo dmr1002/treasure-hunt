@@ -228,7 +228,7 @@ $('neForm').addEventListener('submit',e=>{e.preventDefault();if(!neCheck())retur
 
 /* ---------- design layer: demo state, live preview, theme chips, mobile CTA ---------- */
 $('themeChips').innerHTML=TH.themes.all().map(d=>`<button type="button" class="chip" role="radio" data-v="${esc(d.id)}"><span class="e" aria-hidden="true">${d.chip||'⭐'}</span>${esc(d.short||d.label)}</button>`).join('');
-$('themeChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;$('theme').value=c.dataset.v;$('theme').dispatchEvent(new Event('change',{bubbles:true}));if(c.dataset.v==='other')setTimeout(()=>$('themeOther').focus(),0)});
+$('themeChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;setTimeout(bdayOpen,0);$('theme').value=c.dataset.v;$('theme').dispatchEvent(new Event('change',{bubbles:true}));if(c.dataset.v==='other')setTimeout(()=>$('themeOther').focus(),0)});
 let demo=!store.hasState();
 document.body.classList.toggle('demo',demo);
 // the phone's bottom button is "צרו את המשחק" until the user created the game once, then it downloads the PDF
@@ -241,7 +241,9 @@ let regenT;
 const TH_TEXT=new Set(['themeOther','pName','pLikes','pFact']);
 function thSig(s){return [s.theme,s.themeOther||'',s.pName||'',s.pLikes||'',s.pFact||''].join('|')}
 function thDirty(){$('thApplyBox').hidden=!(built&&!demo&&app.thSig!=null&&thSig(st)!==app.thSig)}
-function thMoreLabel(){const b=$('thMore'),has=st.pName||st.pLikes||st.pFact;$('thMoreBtn').textContent=!b.hidden?t('pd.hide'):has?(st.pName?t('pd.saved',{name:st.pName}):t('pd.savedNo')):t('pd.add')}
+function thMoreLabel(){const b=$('thMore'),has=st.pName||st.pLikes||st.pFact,bd=st.theme==='birthday';$('thMoreH').textContent=t(bd?'pd.hBday':'pd.h');
+ const fl=$('pFact').previousElementSibling;fl.textContent=t(bd?'pd.factBday':'pd.fact');$('pFact').placeholder=t(bd?'pd.factBdayPh':'pd.factPh');$('thMoreBtn').textContent=!b.hidden?t('pd.hide'):has?(st.pName?t('pd.saved',{name:st.pName}):t('pd.savedNo')):t(st.theme==='birthday'?'pd.addBday':'pd.add')}
+let bdayOpened=false;function bdayOpen(){if(st.theme==='birthday'&&!bdayOpened&&!(st.pName||st.pLikes||st.pFact)){bdayOpened=true;$('thMore').hidden=false;$('thMoreBtn').setAttribute('aria-expanded','true')}thMoreLabel()}
 $('thMoreBtn').addEventListener('click',()=>{const b=$('thMore');b.hidden=!b.hidden;$('thMoreBtn').setAttribute('aria-expanded',String(!b.hidden));thMoreLabel();if(!b.hidden)$('pName').focus()});
 $('thApply').addEventListener('click',async()=>{const b=$('thApply');b.disabled=true;try{await generate({save:'update'})}finally{b.disabled=false}thDirty();const d=$('thDone');d.textContent=t('pd.done');d.hidden=false;clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true},2200)});
 form.addEventListener('input',e=>{if(TH_TEXT.has(e.target.id)){endDemo();thDirty();return}});

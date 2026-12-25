@@ -127,15 +127,16 @@ function plan(st){
   if(!cands.length)cands=allowed.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,ctx)});
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
-  {const lim=id=>id==='maze'&&age<6&&N<=8?1:N>15?Math.ceil(N/7):2;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
+  {const lim=id=>N>15?Math.ceil(N/7):((subj||st.theme==='parasha')&&P.get(id).bank)?2:1;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
   const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(id==='personal'?((count[id]||0)<(N>=8&&TH.pz.personalQs(st).length>=2?2:1)?(i<=1?-30:-5):200):0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
-  const best=sc[0][0];
-  let type=sc[sk%sc.length][0];
-  if(type===prev&&!sk&&!(subj&&P.get(type).bank&&type!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)type=o[0]}
-  count[type]=(count[type]||0)+1;prev2=prev;prev=type;prevF=fam(type)||null;
+  // the game is planned without the per-note swaps, so swapping one note never changes the others
+  let best=sc[0][0];
+  if(best===prev&&!(subj&&P.get(best).bank&&best!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)best=o[0]}
+  count[best]=(count[best]||0)+1;prev2=prev;prev=best;prevF=fam(best)||null;
+  let type=best;if(sk){const alt=sc.map(x=>x[0]).filter(x=>x!==best);if(alt.length)type=alt[(sk-1)%alt.length]}
   // the note toolbar can pin a type: use it at this level, or the nearest level where it fits
   const pinCtx={claude:st.claudeOn,st,grade,bankOff:bank};
   const fitAt=(id,L)=>{const d=P.get(id);return d&&d.levels.includes(L)&&d.fits(p,L,pinCtx)};
@@ -148,6 +149,8 @@ function plan(st){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
   if(ci>=0)notes[ci].type='longc';
  }
+ // styles already in the game: question pages choose a way of hiding the places that is not one of them
+ TH.pz.usedStyles=new Set(notes.map(n=>n.type==='longc'?(st.longc==='atbash'?'atbash':'mirror'):n.type));
  return {places,kids,notes};
 }
 
@@ -188,14 +191,22 @@ function adaptStory(s,aud,age,g){
  const o=Object.assign({},s);['open','end','title'].forEach(k=>{o[k]=fix(s[k])});o.oath=oathFix(s.oath);['ch','sc'].forEach(k=>{if(Array.isArray(s[k]))o[k]=s[k].map(fix)});
  if(+age<=6&&o.open){const ss=o.open.match(/[^.!?]+[.!?]+/g);if(ss&&ss.length>2)o.open=ss.slice(0,2).join('').trim()}
  return o}
+// text sanity: no leftover placeholders, slashes or app hints, no word said twice in a row; returns the fixed text
+function tidy(s){if(typeof s!=='string')return s;return s.replace(/\{(?!מי\})[^}]*\}/g,'').replace(/\b(undefined|null|NaN)\b/g,'').replace(/([א-ת]+)\/[הת](?![א-ת])/g,'$1')
+ .replace(/(^|[\s,!])([א-ת]{2,})\s+\2(?=[\s,!.]|$)/g,'$1$2').replace(/\s{2,}/g,' ').replace(/\s+([,.!?])/g,'$1').trim()}
 function crossRead(m,hasStory){
+ m.qa=[];
+ if(m.story){const s=m.story=Object.assign({},m.story);['open','oath','end','title'].forEach(k=>{s[k]=tidy(s[k])})}
+ m.notes.forEach(n=>{n.title=tidy(n.title);if(n.story){n.story.chapter=tidy(n.story.chapter);n.story.intro=tidy(n.story.intro)}if(n.arrive)n.arrive.line=tidy(n.arrive.line);
+  if(/\b(undefined|NaN)\b|\{[^מ}"][^}]*\}/.test(n.puzzleHtml||''))m.qa.push({note:n.index+1,type:n.type,issue:'broken text in puzzle'})});
  const ON=TH.t('story.onChs').split('|');let on=0;
- const seen={t:new Set(),c:new Set(),a:new Set()};m.qa=[];
+ const seen={t:new Set(),c:new Set(),a:new Set()};
  m.notes.forEach((n,i)=>{
   if(hasStory&&seen.t.has(n.title))n.title=TH.t('note.nth',{n:i+1});seen.t.add(n.title);
   if(n.story&&n.story.chapter){if(seen.c.has(n.story.chapter)){n.story.chapter=ON[on++%ON.length];n.story.scene=false}seen.c.add(n.story.chapter)}
   if(n.arrive){if(seen.a.has(n.arrive.line))n.arrive=null;else seen.a.add(n.arrive.line)}
   if(n.arrive&&n.type==='parashaq'&&n.puzzle&&n.puzzle.extra){const q=n.puzzle.extra;const ans=q.slice(q.indexOf('?')+1).split(/\s+/).map(w=>w.replace(/^[ובלמה]/,'')).filter(w=>w.length>=3&&w!=='את');if(ans.some(w=>n.arrive.line.includes(w)))n.arrive=null}
+  const sty=/class="mirror|pq-mir/.test(n.puzzleHtml||'')?'mirror':n.type;if(!/^(parashaq|parashatf|quiz|personal)/.test(n.type)||sty==='mirror'){if(seen.s&&seen.s.has(sty))m.qa.push({note:i+1,type:n.type,issue:'style twice: '+sty});(seen.s||(seen.s=new Set())).add(sty)}
   const plain=(n.puzzleHtml||'').replace(/<[^>]+>/g,' ');
   if(n.story&&n.story.intro){const k=n.story.intro.replace(/[.!?…]+$/,'').trim().slice(0,14);if(k.length>=8&&plain.replace(/\s+/g,' ').includes(k))n.story.intro=''}
   if(n.level>=1&&n.place&&n.place.text&&plain.includes(n.place.text))m.qa.push({note:i+1,type:n.type,issue:'place shown in plain text'});
@@ -205,6 +216,12 @@ function crossRead(m,hasStory){
 
 /* ---------- hunt: state + seed -> model ---------- */
 async function hunt(st,seed){
+ {const T=TH.cleanFree(st.themeOther),N=TH.cleanFree(st.pName),L=TH.cleanFree(st.pLikes),F=TH.cleanFree(st.pFact);
+  const h=Object.assign({},T.hints,L.hints,F.hints,N.hints);
+  st=Object.assign({},st,{themeOther:T.text,pName:N.text||(T.hints.name||''),pLikes:L.text,pFact:F.text,pHints:h});
+  if(T.hints.bday){st.theme='birthday';st.themeOther=''}
+  if(/^\d{1,3}$/.test(st.pFact)){h.age=+st.pFact;st.pFact=''}
+  if(!st.pFact&&h.age&&st.pName)st.pFact=t(h.g==='f'?'pd.ageF':'pd.ageM',{name:st.pName,age:h.age})}
  const P=TH.puzzles;
  let th=TH.themes.forState(st);
  let story=TH.stories.forState(st);

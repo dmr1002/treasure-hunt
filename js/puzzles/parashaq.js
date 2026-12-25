@@ -21,6 +21,10 @@ const METHODS={2:ORDER.filter(m=>EASY[m]),3:ORDER,4:ORDER};
 const HOW={mirror:'המחבואים כתובים בכתב ראי. החזיקו את הפתק מול מראה, או קראו מהסוף להתחלה.',rev:'המחבואים כתובים מהסוף להתחלה. קראו כל אחד הפוך.',
  nums:'כל מספר הוא אות: א=1, ב=2, ג=3 וכן הלאה עד ת=22.',shift:'המחבואים כתובים באותיות זזות: כל אות זזה צעד אחד קדימה באלף-בית. כתבו במקומה את האות שלפניה.',
  atbash:'צופן אתב״ש: א↔ת, ב↔ש, ג↔ר וכן הלאה. החליפו כל אות באות שמולה.'};
+// a hiding method that no other note in this game uses (mirror writing only once per game, and so on)
+const STYLE={mirror:'mirror',atbash:'atbash',shift:'shift',nums:'nums',rev:'rev'};
+function pickMeth(lv,r){const ms=METHODS[Math.min(4,lv)];if(!ms)return null;const used=TH.pz.usedStyles||(TH.pz.usedStyles=new Set());
+ const free=ms.filter(m=>!used.has(STYLE[m]));const m=free.length?free[Math.floor(r()*free.length)]:null;if(m)used.add(STYLE[m]);return m}
 const SHOW={mirror:pl=>`<span class="pq-mir">${esc(pl)}</span>`,rev:pl=>`<span class="pq-enc">${esc(rev(pl))}</span>`,nums:pl=>`<span class="pq-enc" dir="rtl">${esc(nums(pl))}</span>`,
  shift:pl=>`<span class="pq-enc">${esc(shift1(pl))}</span>`,atbash:pl=>`<span class="pq-enc">${esc(atb(pl))}</span>`};
 
@@ -33,7 +37,7 @@ function pParasha(p,lv,r,ctx,sid){
   if(free.length){q=free.reduce((a,b)=>sc(b)>sc(a)?b:a,free[0])}used.add(q[0])}
  const head=sid?`${(TH.data.he.QUIZ[sid]||{}).emoji||''} ${esc((TH.data.he.QUIZ[sid]||{}).name||'')}`:`📜 פרשת ${esc(parOf(st))}`;
  const places=shuffle(r,[p.text].concat(distPlaces(p,r,2)));
- const ms=METHODS[Math.min(4,lv)];const meth=ms?ms[((ctx.note&&ctx.note.bankOff)||0)%ms.length]:null;
+ const meth=pickMeth(lv,r);
  const opts=shuffle(r,[q[1],q[2],q[3]]).map(a=>({a,ok:a===q[1]}));
  const right=places.indexOf(p.text);
  // the right answer gets the real place, the wrong answers get decoys
@@ -57,10 +61,10 @@ TH.pz.personalQs=personalQs;
 function pPersonal(p,lv,r,ctx){
  const used=TH.pz.perUsed||(TH.pz.perUsed=new Set());const qs=personalQs(ctx.st);let q=qs.find(x=>!used.has(x[0]+x[1]))||qs[0];used.add(q[0]+q[1]);
  const places=shuffle(r,[p.text].concat(distPlaces(p,r,2)));const right=places.indexOf(p.text);const deco=places.filter((x,i)=>i!==right);let di=0;
- const ms=METHODS[Math.min(4,lv)];const meth=ms?pick(r,ms):null;
+ const meth=pickMeth(lv,r);
  const L=likesOf(ctx.st);let wrong=[q[2],q[3]];
- if(q[0].startsWith('מה מהדברים')){wrong=(ctx.age>=9&&L.length>=3?shuffle(r,L.filter(x=>x!==q[1])):shuffle(r,NOTLIKE)).slice(0,2);
-  if(ctx.age>=9&&L.length>=3)q=[q[0].replace('הכי משמח את','לא אהוב במיוחד על').replace('הכי משמח אותנו','לא אהוב במיוחד עלינו'),shuffle(r,NOTLIKE)[0]];if(ctx.age>=9&&L.length>=3)wrong=shuffle(r,L).slice(0,2)}
+ if(q[0].startsWith('מה מהדברים')){wrong=shuffle(r,NOTLIKE).slice(0,2);
+  }
  const opts=shuffle(r,[q[1],...wrong]).map(a=>({a,ok:a===q[1]}));
  const rows=opts.map(o=>{const pl=o.ok?p.text:deco[di++];return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${meth?SHOW[meth](pl):`<b>${esc(pl)}</b>`}</li>`}).join('');
  return {html:`<p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${meth?`<p class="pq-how">${HOW[meth]}</p>`:''}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`};

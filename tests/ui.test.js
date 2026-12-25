@@ -66,7 +66,7 @@ async function checks(b,url){
  ok('theme chip other shows text box', await pg.$eval('#themeOther',e=>!e.hidden&&document.activeElement===e));
  // types checkboxes: open "advanced", leave only symbol + maze
  await pg.click('#adv summary');
- const nTypes = await pg.$$eval('#types input',a=>a.length);ok('types checkboxes = 33', nTypes===33, String(nTypes));
+ const nTypes = await pg.$$eval('#types input',a=>a.length);ok('types checkboxes = 36', nTypes===36, String(nTypes));
  await pg.evaluate(()=>{document.querySelectorAll('#types input').forEach(c=>{c.checked=['symbol','maze'].includes(c.dataset.t)});document.querySelector('#types input').dispatchEvent(new Event('change',{bubbles:true}))});
  await sleep(1500);
  const ts = await pg.$$eval('#pages .note[data-t]',a=>[...new Set(a.map(n=>n.dataset.t))]);

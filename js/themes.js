@@ -9,10 +9,15 @@ TH.themes=TH.registry('theme');
 TH.stories=TH.registry('story');
 const FALLBACK_HERO='other';
 
+// free text: words in brackets are hints for the app (girl/boy, age), never printed; "יומולדת של בר" is a birthday for בר
+TH.cleanFree=function(s){s=String(s||'');const hints={};
+ s=s.replace(/[(\[]([^)\]]*)[)\]]/g,(m,x)=>{if(/ילדה|בת|נקבה|girl/.test(x))hints.g='f';else if(/ילד|בן|זכר|boy/.test(x))hints.g='m';const a=x.match(/\d{1,3}/);if(a)hints.age=+a[0];return ' '}).replace(/\s+/g,' ').trim();
+ const b=s.match(/^(?:ה?יום ?הולדת|יומולדת|מסיבת יום הולדת)(?: של| ל)?\s*(.*)$/);if(b){hints.bday=true;if(b[1])hints.name=b[1].trim()}
+ return {text:s,hints}};
 // a free-text theme that names a built-in theme ("דינוזאורים", "חלל") is that theme
 const stem=w=>w.replace(/^ה(?=.{3})/,'').replace(/(ים|ות)$/,'');
 TH.themes.alias=function(st){
- if(st.theme!=='other')return st;const n=(st.themeOther||'').trim();if(!n||n.split(/\s+/).length>2)return st;
+ if(st.theme!=='other')return st;const cf=TH.cleanFree(st.themeOther);if(cf.hints.bday)return Object.assign({},st,{theme:'birthday',themeOther:''});const n=cf.text;if(!n||n.split(/\s+/).length>2)return st;
  const toks=n.split(/\s+/).map(stem).filter(x=>x.length>=3);
  const hit=TH.themes.all().find(d=>!d.resolve&&d.id!=='none'&&d.label&&TH.i18n.loc(d.label).split(/[\s,]+/).map(stem).filter(x=>x.length>=3).some(w=>toks.includes(w)));
  return hit?Object.assign({},st,{theme:hit.id}):st;

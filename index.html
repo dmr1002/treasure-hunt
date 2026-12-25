@@ -87,10 +87,11 @@
   <select id="theme" class="sr" tabindex="-1" aria-hidden="true"></select>
   <input type="text" id="themeOther" placeholder="כתבו את הנושא, למשל: חדי קרן" hidden data-i18n-attr="placeholder:form.themeOtherPh">
   <div id="thParRow" class="th-par" hidden><label class="help" for="thParasha" data-i18n="lesson.parashaL">איזו פרשה?</label><select id="thParasha"></select></div>
-  <button type="button" class="linkbtn th-morebtn" id="thMoreBtn" aria-expanded="false" aria-controls="thMore" data-i18n="pd.add">+ הוספת פרטים אישיים לחידות</button>
+  <button type="button" class="linkbtn th-morebtn" id="thMoreBtn" aria-expanded="false" aria-controls="thMore" data-i18n="pd.add">✏️ פרטים על הילד/ה או החוגג/ת (שם, מה אוהבים)</button>
   <div id="thMore" class="th-more" hidden>
+   <p class="th-more-h" id="thMoreH"></p>
    <label class="lbl" for="pName" data-i18n="pd.name">על מי המשחק?</label><input type="text" id="pName" maxlength="20" placeholder="למשל: נועה" data-i18n-attr="placeholder:pd.namePh">
-   <label class="lbl" for="pLikes" data-i18n="pd.likes">מה הכי אוהבים?</label><input type="text" id="pLikes" maxlength="80" placeholder="למשל: חתולים, פיצה, כדורגל (מפרידים בפסיק)" data-i18n-attr="placeholder:pd.likesPh">
+   <label class="lbl" for="pLikes" data-i18n="pd.likes">מה הכי אוהבים? (מפרידים בפסיק)</label><input type="text" id="pLikes" maxlength="80" placeholder="למשל: חתולים, פיצה, כדורגל" data-i18n-attr="placeholder:pd.likesPh">
    <label class="lbl" for="pFact" data-i18n="pd.fact">משהו מיוחד היום? (למשל יום הולדת)</label><input type="text" id="pFact" maxlength="80" placeholder="למשל: חוגגים היום 7" data-i18n-attr="placeholder:pd.factPh">
    <p class="help" data-i18n="pd.help">השם והפרט המיוחד ייכנסו לסיפור, ומה שאוהבים יהפוך לשאלה אישית.</p>
   </div>
@@ -372,6 +373,9 @@
 <script src="js/puzzles/morse.js"></script>
 <script src="js/puzzles/coins.js"></script>
 <script src="js/puzzles/atbash.js"></script>
+<script src="js/puzzles/skip.js"></script>
+<script src="js/puzzles/grid.js"></script>
+<script src="js/puzzles/keyboard.js"></script>
 <script src="js/puzzles/binary.js"></script>
 <script src="js/puzzles/longc.js"></script>
 <script src="js/puzzles/rhyme.js"></script>

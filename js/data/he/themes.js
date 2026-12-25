@@ -297,9 +297,9 @@ TH.themes.register({
     end:"הצלחתם! המשימה הושלמה, ואתם גיבורי היום."
   },
   // free-text theme: texts, emoji, colours and story are built from what the user typed
-  resolve(st){const n=(st.themeOther||'').trim();const c=TH.custom(n);const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);const ph=pk&&TH.data.he.PLACE_HEROES[pk];
+  resolve(st){const n=TH.cleanFree(st.themeOther).text;const c=TH.custom(n);const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);const ph=pk&&TH.data.he.PLACE_HEROES[pk];
    return {deco:c.hue==null?'★':c.emoji,who:'גיבורים',pw:ph?ph.pw:/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|הנהלה|עובדים)(\s|$)/.test(n)?'עבודת צוות':(n&&n.replace(/[^א-ת]/g,'').length<=6?'אוצר '+n:'המטמון שלנו'),intro:(n?`משימת ${n}! `:'')+'כל פתק מוביל לפתק הבא, ובסוף מחכה מטמון.',end:n?`כל הכבוד! המשימה של ${n} כמעט הושלמה.`:'כל הכבוד! הגעתם כמעט עד הסוף.',name:n,palette:c.palette,hue:c.hue}},
-  resolveHero(st){const n=(st.themeOther||'').trim();if(!n)return null;
+  resolveHero(st){const n=TH.cleanFree(st.themeOther).text;if(!n)return null;
    // a known country/city gets its full expedition story
    const pk=TH.data.he.placeKey&&TH.data.he.placeKey(n);if(pk)return Object.assign({name:pk},TH.data.he.PLACE_HEROES[pk]);
    const sub=x=>x.replace(/\{נושא\}/g,n);
