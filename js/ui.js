@@ -173,8 +173,8 @@ async function onAct(b){
  const i=+b.dataset.i,a=b.dataset.nact;
  if(a==='edit'){openEdit(i);return}
  await noteRun(i,b,k=>{const o=opt(k);
-  if(a==='up')o.lv=Math.min(9,(o.lv||0)+1);
-  if(a==='down')o.lv=Math.max(-9,(o.lv||0)-1);
+  if(a==='up')o.lv=Math.min(2,(o.lv||0)+1);
+  if(a==='down')o.lv=Math.max(-2,(o.lv||0)-1);
   if(a==='look'){o.look=LOOKS[(LOOKS.indexOf(o.look||null)+1)%LOOKS.length]}
   if(a==='theme'){const ids=TH.themes.ids().filter(x=>x!=='none'&&x!=='other');const cur=o.th||st.theme;o.th=ids[(ids.indexOf(cur)+1)%ids.length];if(o.th===st.theme)delete o.th}
   if(a==='ctx'){const c=o.ctx!=null?o.ctx:1;o.ctx=(c+1)%3}

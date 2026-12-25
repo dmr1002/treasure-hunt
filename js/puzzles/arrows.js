@@ -7,7 +7,7 @@ function pArrows(p,lv,r,df){
  for(let t=0;t<80;t++){
   const g=Array(N*N).fill(null),start=Math.floor(r()*N*N);g[start]='★';let cur=start,steps=[],ok=true;
   for(const l of kl){let done=false;
-   for(let a=0;a<40&&!done;a++){let n=lv<=1?1:lv===2?1+Math.floor(r()*2):2+Math.floor(r()*2);if(df!=null){if(df<.3&&n>1)n--;else if(df>.7)n++}let x=cur%N,y=Math.floor(cur/N),seq=[];
+   for(let a=0;a<40&&!done;a++){let n=lv<=1?1:lv===2?1+Math.floor(r()*2):2+Math.floor(r()*2);if(df!=null){if(df<.3&&n>1)n--;else if(df>.7)n++;if(df>1.1)n++;if(df>1.4)n++}let x=cur%N,y=Math.floor(cur/N),seq=[];
     for(let s=0;s<n;s++){const d=pick(r,[[1,0,'←'],[-1,0,'→'],[0,-1,'↑'],[0,1,'↓']]);x+=d[0];y+=d[1];seq.push(d[2])}
     if(x<0||y<0||x>=N||y>=N)continue;const c=y*N+x;if(g[c])continue;g[c]=l;cur=c;steps.push(seq.join(' '));done=true}
    if(!done){ok=false;break}}

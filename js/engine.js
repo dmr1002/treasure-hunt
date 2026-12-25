@@ -16,6 +16,8 @@ const {hs,rngFrom}=TH.util, t=TH.t;
 /* ---------- levels: 0 (pre-reader) .. 4 ---------- */
 // one profile per age from 3 to 18, and one adult profile for 19-120: [puzzle level (structure 0..4), fine difficulty 0..1 inside it]
 const AGE={3:[0,.15],4:[0,.45],5:[0,.8],6:[1,.3],7:[1,.75],8:[2,.3],9:[2,.75],10:[3,.2],11:[3,.5],12:[3,.8],13:[4,.1],14:[4,.25],15:[4,.4],16:[4,.55],17:[4,.7],18:[4,.85]};
+// puzzle types whose difficulty grows inside a level (bigger maze, longer code, more steps); preferred when a note is made harder
+const SCALES=new Set(['maze','arrows','seq','lock','anagram','atbash','keyboard','trivia','cross','shift','impostor','math','symbol']);
 const ADULT=19,EXPERT=20;// EXPERT is reachable only with the note's "harder" button
 const tierOf=a=>+a>=ADULT?ADULT:Math.max(3,Math.min(18,Math.round(+a)||8));
 const lvOfTier=t=>t>=ADULT?4:AGE[t][0], dfOfTier=t=>t>=ADULT?1:AGE[t][1];
@@ -118,7 +120,9 @@ function plan(st){
   const no=noteOpt(st,i,p.text);
   // the note's easier/harder buttons walk the age ladder two years per click: down to the level of a 3-year-old, up past adults to "experts"
   let tier=tierOf(age),dfB=ageDf(age);
-  if(no.lv){tier=Math.max(3,Math.min(EXPERT,tier+2*no.lv));lv=lvOfTier(tier);dfB=dfOfTier(tier);dAdj=tier===EXPERT?.2:0}
+  // easier/harder moves between 5 levels inside the same age: language and content stay for that age, the puzzle gets easier or harder
+  let xp=false;const sL=Math.max(-2,Math.min(2,no.lv||0));
+  if(sL){dfB=Math.max(0,Math.min(1.5,dfB+.35*sL));if(sL<=-2)lv=Math.max(+age<=6?0:1,lv-1);if(sL>=2){if(lv<4)lv++;else{dAdj=.2;xp=true}}}
   const grade=gradeOf(st,age);
   let cands=[];
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
@@ -131,7 +135,7 @@ function plan(st){
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
-  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(id==='personal'?((count[id]||0)<(N>=8&&TH.pz.personalQs(st).length>=2?2:1)?(i<=1?-30:-5):200):0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+(['trivia','cross'].includes(id)&&st.story!=='none'&&st.theme!=='none'?25:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
+  const sc=cands.map(id=>[id,(count[id]||0)*12+(id===prev?100:0)+(fam(id)&&fam(id)===prevF?40:0)+(P.get(id).penalty||0)+(id==='parashaq'&&st.theme==='parasha'&&(count[id]||0)<2?-20:0)+(id==='parashatf'&&st.theme==='parasha'?-14:0)+(id==='personal'?((count[id]||0)<(N>=8&&TH.pz.personalQs(st).length>=2?2:1)?(i<=1?-30:-5):200):0)+(sL&&!(P.get(id).text||SCALES.has(id))?30:0)+(tier>=ADULT&&P.get(id).levels.includes(1)?10:0)+(['trivia','cross'].includes(id)&&st.story!=='none'&&st.theme!=='none'?25:0)+rn()*8]).sort((a,b)=>a[1]-b[1]);
   // the game is planned without the per-note swaps, so swapping one note never changes the others
   let best=sc[0][0];
   if(best===prev&&!(subj&&P.get(best).bank&&best!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)best=o[0]}
@@ -144,7 +148,7 @@ function plan(st){
   const altL=alts.map(id=>[id,lv]).concat(pool.filter(id=>id!==best&&!alts.includes(id)&&!P.get(id).bank&&!P.get(id).special).map(id=>[id,[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&(L>=1||+age<=6)&&(lv>0||L===0)&&fitAt(id,L))]).filter(x=>x[1]!=null));
   const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name}));
   if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}if(no.q&&no.q.q&&no.q.a&&!/^(personal|parashaq|quiz_)/.test(type)){type='personal';if(lv>2)lv=2}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
-  notes.push({p,kid,age,lv,lv0:lv,best,type,sk,alts:altL,q:no.q&&no.q.q&&no.q.a?no.q:null,df:Math.max(0,Math.min(1,dfB+(dn-5)*.07+dAdj)),tier,adult:tier>=ADULT,expert:tier===EXPERT,grade,bankOff,typeOpts,pinned:!!no.type});
+  notes.push({p,kid,age,lv,lv0:lv,best,type,sk,alts:altL,q:no.q&&no.q.q&&no.q.a?no.q:null,df:Math.max(0,Math.min(sL>0?1.5:1,dfB+(dn-5)*.07+dAdj)),tier,ptier:Math.max(3,Math.min(EXPERT,tier+sL)),adult:tier>=ADULT,expert:xp||tier===EXPERT,grade,sL,bankOff,typeOpts,pinned:!!no.type});
  });
  // a swapped note takes a type no other note in this game uses, so the swap is visible and the game keeps one note per style
  notes.forEach((n,i)=>{if(!n.sk||n.pinned||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type));const fr=n.alts.filter(x=>!used.has(x[0]));const L=fr.concat([[n.best,n.lv0]]);const c=L[(n.sk-1)%L.length];n.type=c[0];n.lv=c[1]});
@@ -280,7 +284,7 @@ async function hunt(st,seed){
   const nStory=nTh&&story?TH.stories.forState(Object.assign({},st,{theme:no.th})):null;
   const ctxLv=no.ctx!=null?no.ctx:(world?1:0);
   if(n.kid)n.kidLabel=st.useNames&&n.kid.name?t('note.forKid',{name:n.kid.name,age:n.kid.age}):t('note.forAge',{age:n.kid.age});
-  const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')));
+  const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')+(n.sL?'#L'+n.sL:'')));
   const def=P.get(n.type);
   let pp=n.p,df=n.df;
   const lr=()=>rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text));
@@ -288,10 +292,11 @@ async function hunt(st,seed){
   const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?(a=>a[Math.floor(lr()()*a.length)])(likeWords.length?likeWords:(TH.data.he.RECALL_T||{})[wkey]||TH.data.he.RECALL):null;
   // the user's own secret message (note editor) replaces the generated text for cipher types
   if(no.msg&&def.text){pp=Object.assign({},n.p,{text:no.msg,kw:null,pre:'',post:''})}
-  else if(st.longGame||DEEP[n.type]){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want,world&&world.secrets)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
-  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0){TH.pz.parUsed=new Set();TH.pz.perUsed=new Set()}TH.pz.crossTier=n.tier;
+  else if(n.sL>=1&&def.text&&!DEEP[n.type]&&(LONG_CAP[n.type]||0)>=20){pp=longPlace(n.p,n.type,n.lv,lr(),true,null,world&&world.secrets)||n.p}
+  else if((st.longGame||DEEP[n.type])&&!(n.sL<=-1&&!st.longGame)){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want,world&&world.secrets)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
+  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0){TH.pz.parUsed=new Set();TH.pz.perUsed=new Set()}TH.pz.crossTier=n.ptier;
   const chapter=story&&!nStory&&chIdx(i)>=0?story.ch[chIdx(i)]:'';
-  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.tier,adult:n.adult,expert:n.expert,chapter});
+  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.ptier,adult:n.adult,expert:n.expert,chapter});
   TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
   const sc=story&&story.sc&&(story.psc||!story.name&&+n.age>7)&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
@@ -302,7 +307,7 @@ async function hunt(st,seed){
    puzzle:res,puzzleHtml:res.html,
    story:story?{chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
    plain:pp.text,cipher:!!def.text,userMsg:!!(no.msg&&def.text),userStory:no.story!=null?no.story:null,
-   typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:no.lv||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
+   typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:n.sL||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
    intro:!story&&i===0?{names,text:th.intro}:null,
    piece:mp&&mp.own[i].length?mp.own[i].map(j=>({n:j+1,letter:mp.L[j]})):null,
