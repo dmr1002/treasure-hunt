@@ -2,7 +2,7 @@
    Keys ending in "Html" contain markup; their {vars} are escaped by the caller.
    Hebrew-only features (weekly Torah portion, vowel marks, the Hebrew-language lesson) are hidden in English;
    their keys still get short neutral English so nothing ever falls back to Hebrew. */
-TH.i18n.add('en',{dir:'ltr',name:'English',strings:{'sw.more':'↻ Show 3 more','sw.cancel':'Cancel','ui.zoomAria':'Note, enlarged','sol.arrow':'→','ui.build':'Version 33','pw.fallback':'TREASURE','ne.errQ':'The question is missing.','ne.errA':'The right answer is missing.','ne.errW':'Add at least one wrong answer.',
+TH.i18n.add('en',{dir:'ltr',name:'English',strings:{'ne.qOpen':'❓ Swap this puzzle for my own question','ne.qLegend':'Your question','ne.qQ':'Question','ne.qAHtml':'Right answer <small>(it leads to the hiding place)</small>','ne.qW':'Wrong answers','ne.qOpt':'(optional)','ne.qHelp':'Keep all the answers about the same length, so the right one doesn\'t stand out.','sw.more':'↻ Show 3 more','sw.cancel':'Cancel','ui.zoomAria':'Note, enlarged','sol.arrow':'→','ui.build':'Version 34','pw.fallback':'TREASURE','ne.errQ':'The question is missing.','ne.errA':'The right answer is missing.','ne.errW':'Add at least one wrong answer.',
  /* ----- notes ----- */
  'note.forKid':'For {name} (age {age})',
  'note.forAge':'Age {age}',

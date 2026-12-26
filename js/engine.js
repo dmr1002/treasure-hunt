@@ -134,6 +134,8 @@ function plan(st){
   if(!cands.length)cands=[lv===0?'maze':'mirror'];
   // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
   {const lim=id=>N>15?Math.ceil(N/7):((subj||st.theme==='parasha')&&P.get(id).bank)?2:1;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
+  // personal questions: at most one (two in long games), counting notes the user turned into their own question
+  {const own=places.filter((pl,j)=>{const o=noteOpt(st,j,pl.text);return o.q&&o.q.q&&o.q.a}).length;const lim=N>=8&&TH.pz.personalQs(st).length>=2?2:1;if((count.personal||0)+own>=lim){const c2=cands.filter(id=>id!=='personal');if(c2.length)cands=c2}}
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;

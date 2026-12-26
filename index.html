@@ -272,7 +272,7 @@
    <button type="button" id="installBtn" hidden data-i18n="ui.install">התקנה בטלפון</button>
    <button type="button" id="shareBtn" data-i18n="ui.share">שיתוף עם הורים אחרים</button>
   </div></footer>
-<p class="build" id="build" data-i18n="ui.build">גרסה 33</p>
+<p class="build" id="build" data-i18n="ui.build">גרסה 34</p>
 <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.btn">💬 יש לכם הערה או רעיון? ספרו לנו</button></p>
 <div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו את המשחק</button></div>
 
@@ -298,12 +298,12 @@
   <h2 id="neH"></h2>
   <label class="lbl" for="neStory" data-i18n="ne.story">שורת הסיפור (מעל החידה)</label>
   <textarea id="neStory" rows="3" maxlength="220"></textarea>
-  <button type="button" class="linkbtn ne-qopen" id="neQOpen">❓ להחליף את החידה בשאלה שלי</button>
-  <fieldset id="neQBox" class="ne-q" hidden><legend>השאלה בפתק</legend>
-   <label class="lbl" for="neQ">השאלה</label><input id="neQ" maxlength="120" autocomplete="off">
-   <label class="lbl" for="neA">התשובה הנכונה <small>(היא מובילה למחבוא)</small></label><input id="neA" maxlength="40" autocomplete="off">
-   <label class="lbl" for="neW1">תשובות לא נכונות</label><input id="neW1" maxlength="40" autocomplete="off"><input id="neW2" maxlength="40" autocomplete="off" placeholder="(לא חובה)">
-   <p class="help">כדאי שכל התשובות יהיו באורך דומה, כדי שלא יהיה ברור מראש מה נכון.</p>
+  <button type="button" class="linkbtn ne-qopen" id="neQOpen" data-i18n="ne.qOpen">❓ להחליף את החידה בשאלה שלי</button>
+  <fieldset id="neQBox" class="ne-q" hidden><legend data-i18n="ne.qLegend">השאלה בפתק</legend>
+   <label class="lbl" for="neQ" data-i18n="ne.qQ">השאלה</label><input id="neQ" maxlength="120" autocomplete="off">
+   <label class="lbl" for="neA" data-i18n-html="ne.qAHtml">התשובה הנכונה <small>(היא מובילה למחבוא)</small></label><input id="neA" maxlength="40" autocomplete="off">
+   <label class="lbl" for="neW1" data-i18n="ne.qW">תשובות לא נכונות</label><input id="neW1" maxlength="40" autocomplete="off"><input id="neW2" maxlength="40" autocomplete="off" placeholder="(לא חובה)" data-i18n-attr="placeholder:ne.qOpt">
+   <p class="help" data-i18n="ne.qHelp">כדאי שכל התשובות יהיו באורך דומה, כדי שלא יהיה ברור מראש מה נכון.</p>
   </fieldset>
   <div id="neMsgBox"><label class="lbl" for="neMsg" data-i18n="ne.msg">ההודעה הסודית (מה שמפענחים)</label>
    <textarea id="neMsg" rows="5"></textarea>
@@ -453,6 +453,7 @@
 <script src="js/puzzles/en/cross.js"></script>
 <script src="js/puzzles/en/trivia.js"></script>
 <script src="js/puzzles/en/rhyme.js"></script>
+<script src="js/puzzles/en/personal.js"></script>
 <!-- English puzzles: end -->
 <!-- engine, renderers, app -->
 <script src="js/engine.js"></script>
