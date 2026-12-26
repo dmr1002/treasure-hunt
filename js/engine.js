@@ -123,8 +123,9 @@ function plan(st){
   // the note's easier/harder buttons walk the age ladder two years per click: down to the level of a 3-year-old, up past adults to "experts"
   let tier=tierOf(age),dfB=ageDf(age);
   // easier/harder moves between 5 levels inside the same age: language and content stay for that age, the puzzle gets easier or harder
-  let xp=false;const sL=Math.max(-2,Math.min(2,no.lv||0));
-  if(sL){dfB=Math.max(0,Math.min(1.5,dfB+.35*sL));if(sL<=-2)lv=Math.max(+age<=6?0:1,lv-1);if(sL>=2){if(lv<4)lv++;else{dAdj=.2;xp=true}}}
+  let xp=false;const sL=Math.max(-5,Math.min(5,no.lv||0));
+  // five steps each way: the fine size first, then the puzzle level, then content from a nearby age (ptier), never said on the page
+  if(sL){dfB=Math.max(0,Math.min(1.5,dfB+.22*sL));if(sL<=-2)lv=Math.max(+age<=6?0:1,lv-(sL<=-4?3:sL<=-3?2:1));if(sL>=2){const up=sL>=4?3:sL>=3?2:1;if(lv+up<=4)lv+=up;else{lv=4;dAdj=.06*sL;xp=sL>=3}}}
   const grade=gradeOf(st,age);
   let cands=[];
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
@@ -152,9 +153,12 @@ function plan(st){
   const altL=alts.map(id=>[id,lv]).concat(pool.filter(id=>id!==best&&!alts.includes(id)&&!P.get(id).bank&&!P.get(id).special).map(id=>[id,[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&(L>=1||+age<=6)&&(lv>0||L===0)&&fitAt(id,L))]).filter(x=>x[1]!=null));
   const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name,fit:fitAt(id,lv)}));
   if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}if(no.q&&no.q.q&&no.q.a&&!/^(personal|parashaq|quiz_)/.test(type)){type='personal';if(lv>2)lv=2}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
-  notes.push({p,kid,age,lv,lv0:lv,best,type,sk,alts:altL,q:no.q&&no.q.q&&no.q.a?no.q:null,df:Math.max(0,Math.min(sL>0?1.5:1,dfB+(dn-5)*.07+dAdj)),tier,ptier:Math.max(3,Math.min(EXPERT,tier+sL)),adult:tier>=ADULT,expert:xp||tier===EXPERT,grade,sL,bankOff,typeOpts,pinned:!!no.type});
+  notes.push({p,kid,age,lv,lv0:lv,best,type,sk,alts:altL,q:no.q&&no.q.q&&no.q.a?no.q:null,df:Math.max(0,Math.min(sL>0?1.5:1,dfB+(dn-5)*.07+dAdj)),tier,ptier:Math.max(3,Math.min(EXPERT,tier+sL)),adult:tier>=ADULT,expert:xp||tier===EXPERT,grade,sL,bankOff,typeOpts,pinned:!!no.type,vb:no.vb||0});
  });
  // a swapped note takes a type no other note in this game uses, so the swap is visible and the game keeps one note per style
+ // easier/harder that would not change anything visible: the app asks again with vb, and the note moves to another puzzle in that direction
+ notes.forEach((n,i)=>{if(!n.vb||!n.sL||n.pinned||n.sk||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type).concat(n.type));const up=n.sL>0;
+  const fr=n.alts.filter(x=>!used.has(x[0])&&(up?x[1]>=n.lv0:x[1]<=n.lv0));if(!fr.length)return;const c=fr[(n.vb-1)%fr.length];n.type=c[0];n.lv=up?Math.max(n.lv,c[1]):Math.min(n.lv,c[1])});
  notes.forEach((n,i)=>{if(!n.sk||n.pinned||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type));const fr=n.alts.filter(x=>!used.has(x[0]));const L=fr.concat([[n.best,n.lv0]]);const c=L[(n.sk-1)%L.length];n.type=c[0];n.lv=c[1]});
  if(st.longc&&st.longc!=='none'&&N){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
@@ -299,9 +303,9 @@ async function hunt(st,seed){
   if(no.msg&&def.text){pp=Object.assign({},n.p,{text:no.msg,kw:null,pre:'',post:''})}
   else if(n.sL>=1&&def.text&&!DEEP[n.type]&&(LONG_CAP[n.type]||0)>=20){pp=longPlace(n.p,n.type,n.lv,lr(),true,null,world&&world.secrets)||n.p}
   else if((st.longGame||DEEP[n.type])&&!(n.sL<=-1&&!st.longGame)){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want,world&&world.secrets)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
-  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0){TH.pz.parUsed=new Set();TH.pz.perUsed=new Set()}TH.pz.crossTier=n.tier;
+  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0){TH.pz.parUsed=new Set();TH.pz.perUsed=new Set()}TH.pz.crossTier=n.ptier;
   const chapter=story&&!nStory&&chIdx(i)>=0?story.ch[chIdx(i)]:'';
-  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.ptier,ktier:n.tier,adult:n.adult,expert:n.expert,chapter});
+  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.ptier,ktier:n.ptier,adult:n.adult,expert:n.expert,chapter});
   TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
   const sc=twI!==i&&story&&story.sc&&(story.psc||!story.name&&+n.age>7)&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';

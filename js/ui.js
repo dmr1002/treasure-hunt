@@ -16,7 +16,7 @@ $('theme').innerHTML='\n   '+TH.themes.forLang().map(d=>`<option value="${esc(d.
 $('story').innerHTML='\n   '+[['auto',t('form.storyAuto')],['none',t('form.storyNone')],...TH.stories.all().map(d=>[d.id,d.label])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')+'\n  ';
 const typeBoxes=()=>typesBox.querySelectorAll('[data-t]');
 
-function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="120" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="5" value="${n2k(+k.diff||+st.diffN||5)}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${n2k(+k.diff||+st.diffN||5)}/5</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
+function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="120" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="10" value="${n2k(+k.diff||+st.diffN||5)}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${n2k(+k.diff||+st.diffN||5)}/10</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
 function drawKids(){$('kids').innerHTML=st.kids.map(kidRow).join('')}
 function placeRow(v,i){return `<li><input type="text" aria-label="${t('place.label',{n:i+1})}" placeholder="${i===0?t('place.first'):t('place.more')}" value="${esc(v)}" data-p="${i}"><button type="button" class="x" aria-label="${t('place.remove',{n:i+1})}" data-pdel="${i}">×</button></li>`}
 function placesArr(){const a=st.places.split('\n');return a.length?a:['']}
@@ -34,7 +34,8 @@ function toForm(){
  typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
-function sync(){{const b=$('exBar');if(b)b.hidden=st.places!==TH.store.DEFAULTS.places}document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
+function sync(){{const b=$('exBar');if(b)b.hidden=st.places!==TH.store.DEFAULTS.places}
+ {const w=$('dupWarn');if(w){const seen=new Set();let dup='';TH.place.list(st).forEach(p=>{const k=p.replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim().toLowerCase();if(seen.has(k)&&!dup)dup=p.replace(/[\[\]]/g,'');seen.add(k)});w.hidden=!dup;if(dup)w.textContent=t('form.dupPlace',{p:dup})}}document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
  $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
  $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
  $('pwBox').hidden=st.fin==='place';$('finHelp').textContent=st.fin==='place'?t('form.finHelpPlace'):t('form.finHelpPw')+(st.password.trim()?'':' '+t('form.finPwIs',{pw:TH.themes.forState(st).pw}));$('gradeRow').hidden=!st.subject||st.subject==='none'||st.subject==='parasha';$('parashaRow').hidden=st.subject!=='parasha';syncGrade();$('toWhomBox').hidden=st.fin==='place';
@@ -72,8 +73,8 @@ function syncCustom(now){
  if(now||st.theme!=='other')run();else cuT=setTimeout(run,300);
 }
 /* difficulty is relative to the age: "7 / 10 לגיל 6" with a sentence; one slider per kid in family mode */
-// one scale everywhere: 5 levels (the notes say "level 3 of 5" too); stored as the old 1-10 value the engine reads
-const K2N=[0,2,4,5,7,9],n2k=n=>n<=2?1:n<=4?2:n<=6?3:n<=8?4:5;
+// the game's level: 1-10 (default 5), relative to the age. Each note can then go 3 steps easier or harder from it.
+const K2N=[0,1,2,3,4,5,6,7,8,9,10],n2k=n=>Math.max(1,Math.min(10,Math.round(n)));
 function diffBand(n){return n<=3?1:n<=6?2:n<=8?3:4}
 function syncDiff(){
  const fam=st.mode==='family';
@@ -95,7 +96,7 @@ function fromForm(){
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
  st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.box=$('box').checked;st.useClaude=$('useClaude').checked;st.onePer=$('onePer').checked;st.longGame=$('longGame').checked||st.onePer;st.subject=$('subject').value;st.grade=+$('grade').value||0;if($('parasha').value!=='')st.parasha=+$('parasha').value;
  typeBoxes().forEach(c=>st.types[c.dataset.t]=c.checked);
- document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(!k)return;const f=inp.dataset.f;k[f]=f==='age'?(inp.value?+inp.value:''):f==='diff'?(inp.value?K2N[+inp.value]:''):inp.value;if(f==='diff'){const o=inp.parentElement.querySelector('.kdo');if(o)o.textContent=inp.value+'/5'}});
+ document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(!k)return;const f=inp.dataset.f;k[f]=f==='age'?(inp.value?+inp.value:''):f==='diff'?(inp.value?K2N[+inp.value]:''):inp.value;if(f==='diff'){const o=inp.parentElement.querySelector('.kdo');if(o)o.textContent=inp.value+'/10'}});
  save();sync();
 }
 function save(){store.saveState(st);window.claude?.hot?.snapshot?.(()=>st)}
@@ -174,17 +175,29 @@ async function noteRun(i,btn,fn){
  const nn=noteEl(i);if(nn){window.scrollBy(0,nn.getBoundingClientRect().top-y);nn.classList.add('nflash');setTimeout(()=>nn.classList.remove('nflash'),900)}
  if(barI===i)fillBar(i);
 }
+let lvBefore=null;
 const opt=k=>Object.assign({},st.noteOpts[k]||{});
 async function onAct(b){
  const i=+b.dataset.i,a=b.dataset.nact;
  if(a==='edit'){openEdit(i);return}
+ if(a==='up'||a==='down'){const n=app.lastModel&&app.lastModel.notes[i];lvBefore=n?{type:n.type,name:n.typeName,len:TH.D().letters(n.plain||'').length,html:(n.puzzleHtml||'').length,lv:n.level}:null}
  await noteRun(i,b,k=>{const o=opt(k);
-  if(a==='up')o.lv=Math.min(2,(o.lv||0)+1);
-  if(a==='down')o.lv=Math.max(-2,(o.lv||0)-1);
+  if(a==='up')o.lv=Math.min(5,(o.lv||0)+1);
+  if(a==='down')o.lv=Math.max(-5,(o.lv||0)-1);
   if(a==='look'){o.look=LOOKS[(LOOKS.indexOf(o.look||null)+1)%LOOKS.length]}
   if(a==='theme'){const ids=TH.themes.forLang().map(d=>d.id).filter(x=>x!=='none'&&x!=='other');const cur=o.th||st.theme;o.th=ids[(ids.indexOf(cur)+1)%ids.length];if(o.th===st.theme)delete o.th}
   if(a==='ctx'){const c=o.ctx!=null?o.ctx:1;o.ctx=(c+1)%3}
   st.noteOpts[k]=o});
+ if((a==='up'||a==='down')&&lvBefore){
+  // no visible change (same puzzle, same size, same level): move this note to another puzzle in the same direction
+  for(let tries=0;tries<3;tries++){const n=app.lastModel&&app.lastModel.notes[i];if(!n||n.type!==lvBefore.type||TH.D().letters(n.plain||'').length!==lvBefore.len||n.level!==lvBefore.lv)break;
+   await noteRun(i,b,k=>{const o=opt(k);o.vb=(o.vb||0)+1;st.noteOpts[k]=o})}
+  const n=app.lastModel&&app.lastModel.notes[i];if(n){const len=TH.D().letters(n.plain||'').length;let msg;
+  if(n.type!==lvBefore.type)msg=t('lv.newType',{name:n.typeName});
+  else if(len!==lvBefore.len)msg=t(len>lvBefore.len?'lv.longer':'lv.shorter',{n:len,m:lvBefore.len});
+  else if(n.level!==lvBefore.lv||Math.abs((n.puzzleHtml||'').length-lvBefore.html)>40)msg=t(a==='up'?'lv.harderSame':'lv.easierSame');
+  else msg=t('lv.small');
+  app.toast(t(a==='up'?'lv.upT':'lv.downT'),msg)}}
 }
 /* "החלף חידה": three previews of other puzzles for this note; "עוד 3" shows the next three (up to 10 rounds) */
 let swI=-1,swNext=1,swBusy=false;
@@ -256,16 +269,19 @@ $('neForm').addEventListener('submit',e=>{e.preventDefault();if(!neCheck())retur
   st.noteOpts[k]=o})});
 
 /* ---------- design layer: demo state, live preview, theme chips, mobile CTA ---------- */
-// language: "עברית | English"; the current one is marked, a language shows only once it is ready
-{const seg=$('langSeg');if(seg&&TH.lang)seg.querySelectorAll('a').forEach(a=>{const c=a.getAttribute('lang');if(c===TH.lang.code)a.setAttribute('aria-current','true');if(!TH.lang.ready(c))a.hidden=true;
- a.addEventListener('click',e=>{e.preventDefault();TH.lang.set(c)})});if(seg&&[...seg.querySelectorAll('a')].filter(a=>!a.hidden).length<2)seg.hidden=true}
+// language: one button opens the list of languages (built for many); the choice is saved as the default
+{const btn=$('langBtn'),dlg=$('langDlg');if(btn&&TH.lang){const L=TH.lang.LIST.filter(l=>TH.lang.ready(l.code));
+ $('langCur').textContent=TH.lang.cur.name;$('langCur').lang=TH.lang.code;btn.hidden=L.length<2;
+ $('langList').innerHTML=L.map(l=>`<li><button type="button" class="lang-opt" data-lang="${l.code}" lang="${l.code}" dir="${l.dir}"${l.code===TH.lang.code?' aria-current="true"':''}><b>${esc(l.name)}</b>${l.en!==l.name?`<small lang="en">${esc(l.en)}</small>`:''}${l.code===TH.lang.code?'<span class="ck" aria-hidden="true">✓</span>':''}</button></li>`).join('');
+ btn.addEventListener('click',()=>dlg.showModal());
+ $('langList').addEventListener('click',e=>{const o=e.target.closest('.lang-opt');if(!o)return;if(o.dataset.lang===TH.lang.code){dlg.close();return}TH.lang.set(o.dataset.lang)})}}
 $('themeChips').innerHTML=TH.themes.forLang().map(d=>`<button type="button" class="chip" role="radio" data-v="${esc(d.id)}"><span class="e" aria-hidden="true">${d.chip||'⭐'}</span>${esc(d.short||d.label)}</button>`).join('');
 // after a game exists, switching the theme can be undone from a small notice
 function undoToast(prev){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
  d.innerHTML=`<b>${esc(t('ui.themeChanged'))}</b><button type="button" class="undo">${esc(t('ui.undo'))}</button>`;
  d.querySelector('.undo').addEventListener('click',()=>{d.remove();clearTimeout(regenT);Object.assign(st,prev);save();toForm();sync();generate({save:'update'})});
  document.body.appendChild(d);setTimeout(()=>d.remove(),10000)}
-$('themeChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(built&&!demo&&c.dataset.v!==st.theme){const prev=JSON.parse(JSON.stringify(st));setTimeout(()=>undoToast(prev),250)}setTimeout(bdayOpen,0);$('theme').value=c.dataset.v;$('theme').dispatchEvent(new Event('change',{bubbles:true}));if(c.dataset.v==='other')setTimeout(()=>$('themeOther').focus(),0)});
+$('themeChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(made&&!demo&&c.dataset.v!==st.theme){const prev=JSON.parse(JSON.stringify(st));setTimeout(()=>undoToast(prev),250)}setTimeout(bdayOpen,0);$('theme').value=c.dataset.v;$('theme').dispatchEvent(new Event('change',{bubbles:true}));if(c.dataset.v==='other')setTimeout(()=>$('themeOther').focus(),0)});
 let demo=!store.hasState();
 document.body.classList.toggle('demo',demo);
 // the phone's bottom button is "צרו את המשחק" until the user created the game once, then it downloads the PDF
@@ -319,6 +335,8 @@ function huntMeta(rec){
 function drawHunts(fresh){
  const list=hunts.list();$('huntsCount').textContent=list.length||'';
  $('huntsEmpty').hidden=!!list.length;
+ {const other=TH.lang&&TH.lang.code==='he'?'en':'he';let n=0;try{n=(JSON.parse(localStorage.getItem('matmon-hunts'+(other==='he'?'':'.'+other))||'{}').items||[]).length}catch(e){}
+  const o=$('huntsOther');if(o){o.hidden=!n;if(n)o.innerHTML=`${esc(t('hunts.other',{n,lang:other==='he'?'עברית':'English'}))} <a href="?lang=${other}" lang="${other}">${other==='he'?'מעבר לעברית':'Switch to English'}</a>`}}
  $('huntsList').innerHTML=list.map(h=>{const rec=hunts.get(h.id);if(!rec)return '';const pl=TH.place.list(rec.state).slice(0,3).map(x=>x.replace(/[\[\]]/g,'')).join(' · ');
   return `<li class="hunt${h.id===fresh?' new':''}" data-id="${esc(h.id)}"><div class="hunt-emo">${huntEmoji(rec.state)}</div><input class="hunt-title" value="${esc(h.title||'')}" aria-label="${t('hunts.rename')}"><div class="hunt-meta">${esc(huntMeta(rec))}</div><div class="hunt-places">${esc(pl)}</div><div class="hunt-acts"><button type="button" data-act="open">${t('hunts.open')}</button><button type="button" data-act="pdf">${t('hunts.pdf')}</button><button type="button" data-act="rename">${t('hunts.rename')}</button><button type="button" data-act="del">${t('hunts.del')}</button></div></li>`}).join('');
 }

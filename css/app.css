@@ -966,3 +966,30 @@ html:not([lang=he]) h1 .en{display:none}
 .xchip:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 
 .done .done-fix{font-weight:400;font-size:13px;color:var(--muted);margin:6px 0 10px}
+
+/* UX round 2 */
+.hd-other{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--field);font-size:14px}
+.hd-other a{font-weight:700;color:var(--accent-dk,var(--accent));margin-inline-start:6px}
+.dup-warn{margin:6px 0;padding:8px 12px;border-radius:10px;background:#fff4d6;color:#6b4a00;font-size:14px}
+.dup-warn[hidden],.hd-other[hidden]{display:none}
+.note .piece{font-size:16px}.note .piece span{min-width:30px;min-height:34px;font-size:20px}.note .piece small{font-size:11px}
+/* tap targets: 44px rows for radios and checkboxes, a bigger slider thumb */
+input[type=checkbox],input[type=radio]{width:22px;height:22px}
+label:has(>input[type=radio]),label.chk,#types label{min-height:44px;display:flex;align-items:center;gap:10px}
+input[type=range]::-webkit-slider-thumb{width:32px;height:32px}
+input[type=range]::-moz-range-thumb{width:32px;height:32px}
+.note .nchip{bottom:-22px}
+.pc-hint{font-style:normal;font-size:12px;font-weight:600;margin-inline-end:6px}
+#adv .checks label{min-height:44px}
+
+/* language button + list (built for many languages) */
+.topbar>.lang-btn{position:static;margin-inline-start:auto;inset:auto}
+.lang-btn[hidden]{display:none}
+.lang-btn .lang-lbl{font-weight:400;opacity:.75}
+html[lang=en] .lang-btn .lang-lbl{display:none}
+.lang-list{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:8px;max-height:60vh;overflow:auto}
+.lang-opt{width:100%;min-height:52px;display:flex;align-items:center;gap:10px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--field);font:600 17px Heebo,Rubik,sans-serif;color:var(--ink);cursor:pointer;text-align:start}
+.lang-opt small{font-weight:400;font-size:13px;opacity:.7}
+.lang-opt .ck{margin-inline-start:auto;color:var(--accent);font-size:20px}
+.lang-opt[aria-current=true]{border-color:var(--accent);background:var(--accent-soft)}
+@media(max-width:560px){.lang-btn .lang-lbl{display:none}}

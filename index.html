@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="hero"><nav class="topbar" data-i18n-attr="aria-label:ui.langAria"><button type="button" class="hunts-btn" id="huntsBtn" aria-haspopup="dialog" aria-controls="huntsDrawer"><span data-i18n="hunts.btn">🗺️ המטמונים שלי</span> <span class="cnt" id="huntsCount"></span></button><button type="button" class="share-top" id="shareTop" aria-haspopup="dialog"><span data-i18n="share.btn">📤 שיתוף</span></button><div class="lang-seg" id="langSeg" role="group" data-i18n-attr="aria-label:ui.langAria"><a href="?lang=he" lang="he" hreflang="he">עברית</a><a href="?lang=en" lang="en" hreflang="en">English</a></div></nav><div class="hero-emo" id="heroEmo" aria-hidden="true"></div><svg class="trail" viewBox="0 0 800 260" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path class="p" d="M760 240 C 640 200, 600 250, 470 210 S 300 120, 220 170 S 120 140, 44 190" fill="none" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><g class="x" transform="translate(34 196)" stroke-width="5" stroke-linecap="round"><path d="M-10 -10 10 10M10 -10 -10 10"/></g></svg>
+<header class="hero"><nav class="topbar" data-i18n-attr="aria-label:ui.langAria"><button type="button" class="hunts-btn" id="huntsBtn" aria-haspopup="dialog" aria-controls="huntsDrawer"><span data-i18n="hunts.btn">🗺️ המטמונים שלי</span> <span class="cnt" id="huntsCount"></span></button><button type="button" class="share-top" id="shareTop" aria-haspopup="dialog"><span data-i18n="share.btn">📤 שיתוף</span></button><button type="button" class="lang-btn" id="langBtn" aria-haspopup="dialog" aria-controls="langDlg"><span aria-hidden="true">🌐</span> <span id="langCur"></span> <span class="lang-lbl">· Language</span></button></nav><div class="hero-emo" id="heroEmo" aria-hidden="true"></div><svg class="trail" viewBox="0 0 800 260" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path class="p" d="M760 240 C 640 200, 600 250, 470 210 S 300 120, 220 170 S 120 140, 44 190" fill="none" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><g class="x" transform="translate(34 196)" stroke-width="5" stroke-linecap="round"><path d="M-10 -10 10 10M10 -10 -10 10"/></g></svg>
  <div class="in">
   <div>
    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></div><div class="ttl">
@@ -44,6 +44,7 @@
   <p class="help" id="placesHelp" data-i18n="form.placesHelp" style="margin-top:-4px">אפשר כמה מקומות שרוצים, לפי סדר המסלול. כל מקום = פתק אחד. הפתק הראשון ניתן ביד ומוביל למקום 1.</p>
   <p class="ex-bar" id="exBar" hidden><span data-i18n="form.exNote">אלה מחבואים לדוגמה.</span> <button type="button" class="linkbtn" id="exClear" data-i18n="form.exClear">לנקות ולכתוב את שלכם</button></p>
   <ol id="placeList" class="plist" aria-describedby="placesHelp"></ol>
+  <p class="dup-warn" id="dupWarn" role="status" hidden></p>
   <button type="button" id="addPlace" data-i18n="form.addPlace">+ הוספת מקום</button>
   <p class="help" data-i18n="form.enterTip">טיפ: Enter מוסיף מקום חדש.</p>
   <span class="hint" data-i18n-html="form.hintHtml">💡 <code>[ספה]</code> = המילה שהילדים יחפשו. למשל: מתחת ל[ספה]</span>
@@ -75,8 +76,8 @@
  <fieldset>
   <legend data-i18n="form.difficulty"><span class="step s3">3</span>רמת קושי</legend>
   <div id="diffSingle">
-  <div class="diffcap"><span id="diffFor">לגיל 8</span><span class="val"><output id="diffOut" for="diffN">3</output><small> / 5</small></span></div>
-  <div class="rng"><input type="range" id="diffN" min="1" max="5" step="1" aria-describedby="diffText"></div>
+  <div class="diffcap"><span id="diffFor">לגיל 8</span><span class="val"><output id="diffOut" for="diffN">5</output><small> / 10</small></span></div>
+  <div class="rng"><input type="range" id="diffN" min="1" max="10" step="1" aria-describedby="diffText"></div>
   <div class="dticks" aria-hidden="true"><span data-i18n="diff.t1">קל לגיל</span><span data-i18n="diff.t2">מתאים לגיל</span><span data-i18n="diff.t3">מאתגר לגיל</span></div>
   <p id="diffText"></p>
   </div>
@@ -273,7 +274,7 @@
    <button type="button" id="installBtn" hidden data-i18n="ui.install">התקנה בטלפון</button>
    <button type="button" id="shareBtn" data-i18n="ui.share">שיתוף עם הורים אחרים</button>
   </div></footer>
-<p class="build" id="build" data-i18n="ui.build">גרסה 35</p>
+<p class="build" id="build" data-i18n="ui.build">גרסה 36</p>
 <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.btn">💬 יש לכם הערה או רעיון? ספרו לנו</button></p>
 <div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו את המשחק</button></div>
 
@@ -329,6 +330,12 @@
  </form>
  <div id="fbThanks" hidden><div class="done-emo" aria-hidden="true">🙏</div><h2 data-i18n="fb.thanks">תודה רבה!</h2><p data-i18n="fb.thanksSub">קראנו כל מילה.</p></div>
 </dialog>
+<dialog id="langDlg" class="dlg lang-dlg" aria-labelledby="langH">
+ <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
+ <h2 id="langH">🌐 Language · שפה</h2>
+ <ul class="lang-list" id="langList"></ul>
+ <p class="help" data-i18n="ui.langSaved">השפה שתבחרו תישמר לפעם הבאה.</p>
+</dialog>
 <dialog id="doneDlg" class="dlg done" aria-labelledby="doneH">
  <div class="done-emo" aria-hidden="true">🎉</div>
  <h2 id="doneH" data-i18n="done.h">המשחק נוצר!</h2>
@@ -343,6 +350,7 @@
 <div class="scrim" id="huntsScrim"></div>
 <aside class="hdrawer" id="huntsDrawer" role="dialog" aria-modal="true" aria-labelledby="huntsTitle" hidden>
  <div class="hd-head"><h2 id="huntsTitle" data-i18n="hunts.title">המטמונים שלי</h2><button type="button" id="huntsClose" data-i18n-attr="aria-label:hunts.close" aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button></div>
+ <p class="hd-other" id="huntsOther" hidden></p>
  <ul class="hd-list" id="huntsList"></ul>
  <p class="hd-empty" id="huntsEmpty" data-i18n-html="hunts.emptyHtml"><b>עוד אין מטמונים שמורים</b>כל מטמון שתיצרו יישמר כאן אוטומטית, כדי שתוכלו להדפיס אותו שוב.</p>
 </aside>

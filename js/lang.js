@@ -1,15 +1,24 @@
-/* The page language is chosen before any content loads: ?lang=en in the address, else the saved choice, else Hebrew.
-   Changing it (the picker at the top) saves the choice and reloads the page. */
+/* Languages. The page language is chosen before any content loads: ?lang=xx in the address, else the saved choice
+   (the default for the next visit), else Hebrew.
+   To add a language: add a row to LIST, then its packs under js/data/<code>/ and js/puzzles/<code>/ (see ARCHITECTURE.md).
+   A language shows in the picker once its banks set READY (it passed the same checks as Hebrew). */
 (function(TH){
-const KEY='th.lang',OK=['he','en'];
+const KEY='th.lang';
+const LIST=[
+ {code:'he',name:'עברית',en:'Hebrew',dir:'rtl'},
+ {code:'en',name:'English',en:'English',dir:'ltr'}
+];
+const OK=LIST.map(l=>l.code);
 let q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
 let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
 const code=OK.includes(q)?q:OK.includes(saved)?saved:'he';
 if(q&&OK.includes(q))try{localStorage.setItem(KEY,q)}catch(e){}
+const cur=LIST.find(l=>l.code===code);
 TH.i18n.preset(code);
-document.documentElement.lang=code;document.documentElement.dir=code==='he'?'rtl':'ltr';
-TH.lang={KEY,OK,code,
- // a language is playable once its pack, themes and puzzles are in and it passed the checks (READY in its strings file)
- ready(c){return c==='he'||!!(TH.data[c]&&TH.data[c].READY)||c===code},set(c){if(!OK.includes(c)||c===code)return;try{localStorage.setItem(KEY,c)}catch(e){}
- const u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.toString())}};
+document.documentElement.lang=code;document.documentElement.dir=cur.dir;
+TH.lang={KEY,OK,LIST,code,cur,
+ ready(c){return c==='he'||!!(TH.data[c]&&TH.data[c].READY)||c===code},
+ // saves the choice as the default and reloads in that language
+ set(c){if(!OK.includes(c)||c===code)return;try{localStorage.setItem(KEY,c)}catch(e){}
+  const u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.toString())}};
 })(window.TH);
