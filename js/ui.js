@@ -12,7 +12,7 @@ TH.i18n.apply();
 /* ---------- options that come from the registries ---------- */
 const typesBox=$('types');
 typesBox.innerHTML=TH.puzzles.selectable().map(d=>`<label><input type="checkbox" id="t-${d.id}" data-t="${d.id}">${TH.i18n.loc(d.name)}</label>`).join('');
-$('theme').innerHTML='\n   '+TH.themes.all().map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('')+'\n  ';
+$('theme').innerHTML='\n   '+TH.themes.forLang().map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('')+'\n  ';
 $('story').innerHTML='\n   '+[['auto',t('form.storyAuto')],['none',t('form.storyNone')],...TH.stories.all().map(d=>[d.id,d.label])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')+'\n  ';
 const typeBoxes=()=>typesBox.querySelectorAll('[data-t]');
 
@@ -180,7 +180,7 @@ async function onAct(b){
   if(a==='up')o.lv=Math.min(2,(o.lv||0)+1);
   if(a==='down')o.lv=Math.max(-2,(o.lv||0)-1);
   if(a==='look'){o.look=LOOKS[(LOOKS.indexOf(o.look||null)+1)%LOOKS.length]}
-  if(a==='theme'){const ids=TH.themes.ids().filter(x=>x!=='none'&&x!=='other');const cur=o.th||st.theme;o.th=ids[(ids.indexOf(cur)+1)%ids.length];if(o.th===st.theme)delete o.th}
+  if(a==='theme'){const ids=TH.themes.forLang().map(d=>d.id).filter(x=>x!=='none'&&x!=='other');const cur=o.th||st.theme;o.th=ids[(ids.indexOf(cur)+1)%ids.length];if(o.th===st.theme)delete o.th}
   if(a==='ctx'){const c=o.ctx!=null?o.ctx:1;o.ctx=(c+1)%3}
   st.noteOpts[k]=o});
 }
@@ -223,7 +223,7 @@ function openBar(i){barI=i;fillBar(i);$('nbar').hidden=false;document.body.class
 function closeBar(){barI=-1;$('nbar').hidden=true;document.body.classList.remove('nbar-open');pagesEl.querySelectorAll('.note.nsel').forEach(n=>n.classList.remove('nsel'))}
 /* ✏️ editing: the story line, and the secret message for cipher types (it must still contain the hiding place) */
 let edI=-1;
-const lettersOf=s=>TH.data.he.letters(s||'').join('');
+const lettersOf=s=>TH.D().letters(s||'').join('');
 function edModel(i){return app.lastModel&&app.lastModel.notes[i]}
 function openEdit(i){const n=edModel(i);if(!n)return;edI=i;
  const k=keyOf(i),o=(st.noteOpts||{})[k]||{};
@@ -236,7 +236,7 @@ function openEdit(i){const n=edModel(i);if(!n)return;edI=i;
  neCheck();$('neDlg').showModal()}
 $('neQOpen').addEventListener('click',()=>{$('neQBox').hidden=false;$('neQOpen').hidden=true;$('neNoMsg').hidden=true;$('neQ').focus()});
 ['neQ','neA','neW1','neW2'].forEach(id=>$(id).addEventListener('input',()=>neCheck()));
-function qErr(){const q=$('neQ').value.trim(),a=$('neA').value.trim(),w=$('neW1').value.trim()||$('neW2').value.trim();if(!q&&!a)return '';if(!q)return 'חסרה השאלה.';if(!a)return 'חסרה התשובה הנכונה.';if(!w)return 'צריך לפחות תשובה לא נכונה אחת.';return ''}
+function qErr(){const q=$('neQ').value.trim(),a=$('neA').value.trim(),w=$('neW1').value.trim()||$('neW2').value.trim();if(!q&&!a)return '';if(!q)return t('ne.errQ');if(!a)return t('ne.errA');if(!w)return t('ne.errW');return ''}
 function neCheck(){const n=edModel(edI);const qe=qErr();if(!n||!n.cipher){$('neErr').textContent=qe;$('neErr').hidden=!qe;$('neSave').disabled=!!qe;return !qe}
  const v=$('neMsg').value,max=Math.max(TH.engine.capOf(n.type),lettersOf(n.place.text).length);const len=lettersOf(v).length;
  $('neCount').textContent=t('ne.count',{n:len,max});
@@ -254,7 +254,10 @@ $('neForm').addEventListener('submit',e=>{e.preventDefault();if(!neCheck())retur
   st.noteOpts[k]=o})});
 
 /* ---------- design layer: demo state, live preview, theme chips, mobile CTA ---------- */
-$('themeChips').innerHTML=TH.themes.all().map(d=>`<button type="button" class="chip" role="radio" data-v="${esc(d.id)}"><span class="e" aria-hidden="true">${d.chip||'⭐'}</span>${esc(d.short||d.label)}</button>`).join('');
+// language: "עברית | English"; the current one is marked, a language shows only once it is ready
+{const seg=$('langSeg');if(seg&&TH.lang)seg.querySelectorAll('a').forEach(a=>{const c=a.getAttribute('lang');if(c===TH.lang.code)a.setAttribute('aria-current','true');if(!TH.lang.ready(c))a.hidden=true;
+ a.addEventListener('click',e=>{e.preventDefault();TH.lang.set(c)})});if(seg&&[...seg.querySelectorAll('a')].filter(a=>!a.hidden).length<2)seg.hidden=true}
+$('themeChips').innerHTML=TH.themes.forLang().map(d=>`<button type="button" class="chip" role="radio" data-v="${esc(d.id)}"><span class="e" aria-hidden="true">${d.chip||'⭐'}</span>${esc(d.short||d.label)}</button>`).join('');
 // after a game exists, switching the theme can be undone from a small notice
 function undoToast(prev){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
  d.innerHTML=`<b>${esc(t('ui.themeChanged'))}</b><button type="button" class="undo">${esc(t('ui.undo'))}</button>`;

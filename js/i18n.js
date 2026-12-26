@@ -16,6 +16,7 @@ const i18n=TH.i18n={
  get lang(){return lang},
  get dir(){return (packs[lang]||{}).dir||'rtl'},
  languages(){return Object.values(packs).map(p=>({code:p.code,name:p.name,dir:p.dir}))},
+ preset(code){lang=code||DEFAULT;return lang},
  setLang(code){if(!packs[code])throw new Error('i18n: unknown language '+code);lang=code;return lang},
  has(key){return !!(packs[lang]&&key in packs[lang].strings)},
  // audience variant: with i18n.aud='a' (adult players) a key 'x@a' replaces 'x' where it exists
@@ -47,4 +48,6 @@ const i18n=TH.i18n={
  }
 };
 TH.t=i18n.t;
+// content of the current language (letters, banks, place parser); Hebrew when a language has none
+TH.D=()=>TH.data[lang]||TH.data.he;
 })(window.TH);

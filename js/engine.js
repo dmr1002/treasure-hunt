@@ -30,7 +30,7 @@ const dfOf=dn=>(dn-1)/9;
 TH.levels={base,forAge,dnOf,dfOf,tierOf,ageDf,ADULT,EXPERT,MAX:4};
 
 // the place parser of the current language
-TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
+TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.D()).parsePlace(raw)};
 const WORK_RE=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|הנהלה|עובדים)(\s|$)/;
 const OFFICE_PLACES='ליד ה[מדפסת]\nבמטבחון ליד מכונת ה[קפה]\nמתחת ל[מקלדת]\nבתוך ה[מגירה] העליונה\nליד ה[לוח] בחדר הישיבות\nמאחורי ה[עציץ] בכניסה';
 /* ---------- addressing the players: girls (f), boys (m), both (x) ---------- */
@@ -48,7 +48,9 @@ TH.gender={text(s,g){if(g!=='f')return s;let prev='';return String(s).replace(/[
  both(who){const w=String(who).split(' ');const a=w[0];const f=FEM[a]||(/ים$/.test(a)?a.slice(0,-2)+'ות':/י$/.test(a)?a.slice(0,-1)+'ות':null);if(!f||f===a)return who;
   return /י$/.test(a)?a+' ו'+f+(w.length>1?' '+w.slice(1).join(' '):''):a+' ו'+f+(w.length>1?' '+w.slice(1).join(' '):'')}};
 TH.place.OFFICE=OFFICE_PLACES;TH.place.WORK_RE=WORK_RE;
-TH.place.list=st=>{let s=st.places;if(st.theme==='other'&&WORK_RE.test(st.themeOther||'')&&TH.store&&s===TH.store.DEFAULTS.places)s=OFFICE_PLACES;return s.split('\n').map(s=>s.trim()).filter(Boolean)};
+const WORK_EN=/\b(office|team|work|staff|offsite|colleagues|company|conference|workplace)\b/i;
+const isWork=s=>WORK_RE.test(s||'')||WORK_EN.test(s||'');
+TH.place.list=st=>{let s=st.places;if(st.theme==='other'&&isWork(st.themeOther)&&TH.store&&s===TH.store.DEFAULTS.places)s=TH.D().OFFICE_PLACES||OFFICE_PLACES;return s.split('\n').map(s=>s.trim()).filter(Boolean)};
 
 /* school grade (1..6) for lesson mode: chosen, or from the age */
 const gradeOf=(st,age)=>+st.grade>0?+st.grade:Math.max(1,Math.min(8,Math.round(age)-5));
@@ -58,7 +60,7 @@ const LONG_CAP={mathgrade:15,engspell:11,symbol:40,shift:40,atbash:80,mirror:80,
 const DEEP={mirror:1,atbash:1};
 function longPlace(p,type,lv,r,big,word,pool){
  const cap=LONG_CAP[type];if(!cap||lv<2)return null;
- const D=TH.data.he;const S=(word&&D.LONGS_M)||(big&&pool&&pool.length&&pool)||(big&&D.LONGS_L)||D.LONGS||[];if(!S.length)return null;
+ const D=TH.D();const S=(word&&D.LONGS_M)||(big&&pool&&pool.length&&pool)||(big&&D.LONGS_L)||D.LONGS||[];if(!S.length)return null;
  const text=S[Math.floor(r()*S.length)].replace('{מילה}',word||'').replace('{מקום}',p.text.replace(/[\[\]]/g,''));
  if(word&&D.letters(text).length>cap)return longPlace(p,type,lv,r,big,null,pool);
  if(pool&&big&&D.letters(text).length>cap)return longPlace(p,type,lv,r,big);
@@ -70,11 +72,11 @@ function longPlace(p,type,lv,r,big,word,pool){
 const noteOpt=(st,i,text)=>((st.noteOpts||{})[i+'|'+text])||{};
 /* theme "world": arrival lines that put each hiding place inside the theme (country/city typed in "other", or the parasha) */
 function worldOf(st){
- const W=TH.data.he.WORLDS;if(!W)return null;
- if((st.subject==='parasha'||st.theme==='parasha')&&TH.data.he.PARASHOT){const n=TH.data.he.PARASHOT[st.parasha!=null?+st.parasha:TH.data.he.parashaNow()];const f=W.parasha&&W.parasha[n];if(f)return {name:n,frames:f,greet:[],words:[],once:true}}
+ const W=TH.D().WORLDS;if(!W)return null;
+ if((st.subject==='parasha'||st.theme==='parasha')&&TH.D().PARASHOT){const n=TH.D().PARASHOT[st.parasha!=null?+st.parasha:TH.D().parashaNow()];const f=W.parasha&&W.parasha[n];if(f)return {name:n,frames:f,greet:[],words:[],once:true}}
  if(st.theme==='other'){const v=(st.themeOther||'').trim();if(!v)return null;
   const k=Object.keys(W.places||{}).find(k=>k===v)||Object.keys(W.places||{}).find(k=>v.includes(k)||k.includes(v));
-  if(k){const H=(TH.data.he.PLACE_HEROES||{})[k]||{};return Object.assign({name:k},W.places[k],{stations:H.stations,secrets:H.secrets})}}
+  if(k){const H=(TH.D().PLACE_HEROES||{})[k]||{};return Object.assign({name:k},W.places[k],{stations:H.stations,secrets:H.secrets})}}
  return null;
 }
 function arrival(world,prev,i,ctx,r){
@@ -180,7 +182,7 @@ async function claudeRiddles(rh,th,warnings){
 
 // the password's letters are dealt to the notes in a random order (fixed by the game's seed), so note 1 doesn't hold the first letters
 function metaPieces(pw,n,seed){
- const L=TH.data.he.letters(pw);const own=[...Array(n)].map(()=>[]);const ord=TH.util.shuffle(rngFrom(hs(String(seed)+'#pieces#'+pw)),L.map((l,j)=>j));
+ const L=TH.D().letters(pw);const own=[...Array(n)].map(()=>[]);const ord=TH.util.shuffle(rngFrom(hs(String(seed)+'#pieces#'+pw)),L.map((l,j)=>j));
  ord.forEach((j,k)=>{const i=L.length<=n?Math.round(k*(n-1)/Math.max(1,L.length-1)):Math.floor(k*n/L.length);own[Math.min(n-1,i)].push(j)});own.forEach(a=>a.sort((x,y)=>x-y));
  return {L,own};
 }
@@ -218,10 +220,10 @@ function crossRead(m,hasStory){
   const plain=(n.puzzleHtml||'').replace(/<[^>]+>/g,' ');
   if(n.story&&n.story.intro){const head=plain.replace(/\s+/g,' ').slice(0,90);if(n.story.intro.split(/[\s,.!?]+/).filter(w=>w.length>=4&&head.includes(w)).length>=2)n.story.intro=''}
   if(n.story&&n.story.intro){const k=n.story.intro.replace(/[.!?…]+$/,'').trim().slice(0,14);if(k.length>=8&&plain.replace(/\s+/g,' ').includes(k))n.story.intro=''}
-  if(n.level>=1&&n.place&&n.place.text&&plain.includes(n.place.text))m.qa.push({note:i+1,type:n.type,issue:'place shown in plain text'});
+  if(n.level>=1&&n.place&&n.place.text&&!['lock','logic'].includes(n.type)&&plain.includes(n.place.text))m.qa.push({note:i+1,type:n.type,issue:'place shown in plain text'});
  });
  // a story line must never give away the answer of a question on the same or a later note
- const has=(s,w)=>new RegExp('(^|[^א-ת])[ובלהש]?'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![א-ת])').test(s);
+ const has=(s,w)=>/[a-z]/i.test(w)?new RegExp('(^|[^a-z])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z])','i').test(s):new RegExp('(^|[^א-ת])[ובלהש]?'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![א-ת])').test(s);
  m.notes.forEach((n,i)=>{const q=n.puzzle&&n.puzzle.q;if(!q||!q.a||q.a.length<2)return;m.notes.slice(0,i+1).forEach(x=>{if(x.story&&x.story.chapter&&has(x.story.chapter,q.a))x.story.chapter=x.story.chapter.split(/(?<=[.!?])\s+/).filter(y=>!has(y,q.a)).join(' ')})});
  m.notes.forEach((n,i)=>{if(n.story&&i<m.notes.length-1)n.story.tease=m.notes[i+1].title});
 }
@@ -250,10 +252,10 @@ async function hunt(st,seed){
  const meta=st.fin!=='place'&&st.meta!==false;
  // little players (6 and under) get a short password: the shortest word (3+ letters) of the theme's password
  const youngest=Math.min(...(notes.map(n=>+n.age||99)));
- const work=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|ישיבת צוות|הנהלה|עובדים)(\s|$)/.test(st.themeOther||'');
+ const work=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|ישיבת צוות|הנהלה|עובדים)(\s|$)/.test(st.themeOther||'')||WORK_EN.test(st.themeOther||'');
  const aud=youngest>=18||(work&&youngest>=13)?'a':(st.subject&&st.subject!=='none'?'t':'');
  // the game's world, for memory words and picture passwords
- const wkey=work?'office':st.theme==='other'&&TH.data.he.placeKey&&TH.data.he.placeKey((st.themeOther||'').trim())?'travel':TH.themes.alias(st).theme;TH.i18n.aud=aud;
+ const wkey=work?'office':st.theme==='other'&&TH.D().placeKey&&TH.D().placeKey((st.themeOther||'').trim())?'travel':TH.themes.alias(st).theme;TH.i18n.aud=aud;
  if(story)story=adaptStory(story,aud,youngest,st.gender);
  const pN=(st.pName||'').trim(),pF=(st.pFact||'').trim().replace(/[.!]*$/,'.');
  if(pN||st.pFact){const lead=pN?(st.theme==='birthday'?t('pd.leadBday',{name:pN}):t('pd.lead',{name:pN})):'';const tail=st.pFact?' '+pF:'';
@@ -264,10 +266,10 @@ async function hunt(st,seed){
   if(false&&story&&pN&&LK.length){const T=[];const l=LK[LK.length-1];story=Object.assign({},story,{sc:T.map(x=>x.split('{name}').join(pN).replace('{like}',l)),psc:true})}
   if(story&&pN&&st.theme==='birthday')story=Object.assign({},story,{end:story.end+' '+t('pd.endBday',{name:pN})})}
  const STOPW=new Set(['שלנו','היה','פה','על','גדול','גדולה','הו','יו','שמח','פעם','ובחזרה','נפתרה']);
- const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.data.he.letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||'אוצר'};
- const PP=TH.data.he.PICPW||{};const pics=meta&&youngest<=6&&!st.password.trim()?(PP[wkey]||PP['']):null;
+ const shortPw=w=>{const ws=w.split(/\s+/).map(x=>x.replace(/^ה(?=.{3})/,'')).filter(x=>{const n=TH.D().letters(x).length;return n>=3&&n<=5&&!STOPW.has(x)}).sort((a,b)=>a.length-b.length);return th.pwKid||ws[0]||t('pw.fallback')};
+ const PP=TH.D().PICPW||{};const pics=meta&&youngest<=6&&!st.password.trim()?(PP[wkey]||PP['']):null;
  const pw=st.password.trim()||(!pics&&pN&&st.theme==='birthday'&&youngest>6?t('pd.pwBday',{name:pN}):null)||(pics?pics.map(x=>x[1]).join(', '):youngest<=6?shortPw(th.pw):th.pw);
- const mp=meta?(pics?Object.assign(metaPieces('אבג',notes.length,st.seed),{L:pics.map(x=>x[0])}):metaPieces(pw,notes.length,st.seed)):null;
+ const mp=meta?(pics?Object.assign(metaPieces(TH.D().AB.slice(0,3).join(''),notes.length,st.seed),{L:pics.map(x=>x[0])}):metaPieces(pw,notes.length,st.seed)):null;
  const hd=story?(story.hd||[]):[];
  // the story's chapters are spread over the notes in order (headline and chapter always share an index);
  // with more notes than chapters, the extra notes get a neutral "keep going" line instead of repeating one
@@ -275,7 +277,7 @@ async function hunt(st,seed){
  const chIdx=i=>{if(!CL)return -1;if(NN<=CL)return NN<2?0:Math.round(i*(CL-1)/(NN-1));const k=Math.floor(i*CL/NN);return i>0&&Math.floor((i-1)*CL/NN)===k?-1:k};
  const headOf=i=>{const k=chIdx(i);return k>=0&&hd[k]?hd[k]:t('story.onHd')};
  const world=worldOf(st);let recall=null;
- const likeWords=(st.pLikes||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(x=>/^[א-ת]{3,7}$/.test(x));
+ const likeWords=(st.pLikes||'').split(/[,،;\n]+/).map(x=>x.trim()).filter(x=>/^([א-ת]{3,7}|[A-Za-z]{3,8})$/.test(x));
  const model={version:TH.version,lang:TH.i18n.lang,aud,st,seed,theme:th,story,names,kids,places,warnings,meta:mp,password:pw,notes:[],final:null};
 
  const twI=story&&st.theme!=='parasha'&&notes.length>=4?Math.round(notes.length*2/3)-1:-1;
@@ -290,7 +292,7 @@ async function hunt(st,seed){
   let pp=n.p,df=n.df;
   const lr=()=>rngFrom(hs(st.seed+'#long#'+i+'#'+n.p.text));
   // the first deep message of the hunt plants a word that the final note asks for
-  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?(a=>a[Math.floor(lr()()*a.length)])(likeWords.length?likeWords:(TH.data.he.RECALL_T||{})[wkey]||TH.data.he.RECALL):null;
+  const want=!recall&&(DEEP[n.type]||(st.longGame&&LONG_CAP[n.type]>=36))&&i<notes.length-1?(a=>a[Math.floor(lr()()*a.length)])(likeWords.length?likeWords:(TH.D().RECALL_T||{})[wkey]||TH.D().RECALL):null;
   // the user's own secret message (note editor) replaces the generated text for cipher types
   if(no.msg&&def.text){pp=Object.assign({},n.p,{text:no.msg,kw:null,pre:'',post:''})}
   else if(n.sL>=1&&def.text&&!DEEP[n.type]&&(LONG_CAP[n.type]||0)>=20){pp=longPlace(n.p,n.type,n.lv,lr(),true,null,world&&world.secrets)||n.p}
@@ -306,7 +308,7 @@ async function hunt(st,seed){
    typeName:def.name,
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
-   twist:twI===i,story:story?{twist:twI===i?(tw=>Array.isArray(tw)?tw[hs(st.seed+'#tw')%tw.length]:tw)(TH.data.he.TWIST[wkey]||TH.data.he.TWIST['']):'',chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   twist:twI===i,story:story?{twist:twI===i?(tw=>simple(Array.isArray(tw)?tw[hs(st.seed+'#tw')%tw.length]:tw,n.age))(TH.D().TWIST[wkey]||TH.D().TWIST['']):'',chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q||sc||twI===i?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
    plain:pp.text,cipher:!!def.text,userMsg:!!(no.msg&&def.text),userStory:no.story!=null?no.story:null,
    typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:n.sL||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
@@ -323,7 +325,7 @@ async function hunt(st,seed){
  if(st.fin==='place'){fin.kind='place';fin.typeName=''}
  else{
   fin.to=st.toWhom.trim()||t(aud==='a'?'final.toAdult':'final.toDefault');fin.pw=pw;
-  if(meta){fin.kind='meta';fin.words=TH.data.he.wordsOf(pw);fin.typeName=t('final.typeMeta');if(pics)fin.pics=pics.map(x=>x[0])}
+  if(meta){fin.kind='meta';fin.words=TH.D().wordsOf(pw);fin.typeName=t('final.typeMeta');if(pics)fin.pics=pics.map(x=>x[0])}
   else{
    const useMath=flv>=2&&(notes.filter(n=>n.type==='math').length<=notes.filter(n=>n.type==='symbol').length);
    const r=rngFrom(hs(st.seed+'fin'+pw+flv));

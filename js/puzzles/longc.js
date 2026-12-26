@@ -20,6 +20,6 @@ TH.puzzles.register({
  fits(p,lv,ctx){return false;},
  make(p,lv,r,ctx){return pLong(p.text,Math.min(lv,3),r,ctx.theme.who,ctx.st.longText);},
  special:true,
- solution:n=>`"${esc(n.puzzle.extra)}" ← <b>${esc(n.place.text)}</b>`
+ solution:n=>`"${esc(n.puzzle.extra)}" ${TH.t('sol.arrow')} <b>${esc(n.place.text)}</b>`
 });
 })(window.TH);

@@ -55,6 +55,8 @@ async function checks(b,url){
  const b1 = await bodies();ok('live preview (age change)', b1.join()!==b0.join() && await pg.$eval('#age',e=>e.value)==='11');
  // swap: only note 2 changes
  await pg.click('[data-swap="1"]');await sleep(1500);
+ // the picker shows previews; take the first one
+ await pg.waitForSelector('#swList .sw-pick',{timeout:8000});await pg.click('#swList .sw-pick');await sleep(1500);
  const b2 = await bodies();const changed=b1.map((x,i)=>x!==b2[i]?i:-1).filter(i=>i>=0);
  ok('swap button changes only that note', changed.length===1&&changed[0]===1, JSON.stringify(changed));
  const sw = await pg.evaluate(()=>JSON.parse(localStorage.getItem('matmon-app-v1')).swaps);ok('swap saved', Object.values(sw).includes(1), JSON.stringify(sw));

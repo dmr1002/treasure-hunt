@@ -38,7 +38,7 @@ function noteBody(n,th){
 }
 
 function recallBox(f){
- if(!f.recall)return '';const isL=TH.data.he.isL;
+ if(!f.recall)return '';const isL=TH.D().isL;
  return `<div class="recall"><p>${t('final.recallHtml',{n:f.recall.note})}</p><div class="boxes">${[...f.recall.word].filter(isL).map(()=>'<span class="box"></span>').join('')}</div></div>`;
 }
 function finalBody(f){return finalCore(f)+recallBox(f)}
@@ -46,7 +46,7 @@ function finalCore(f){
  if(f.kind==='place')return `<div class="pic"><p class="big" style="font-size:1.5em">${esc(f.endText)}</p><p>${t('final.placeHtml')}</p><div class="emo" style="font-size:110px">🎁</div></div>`;
  if(f.kind==='meta'&&f.pics)return `<p class="intro">${esc(f.endText)}</p><p style="margin:0">${t('final.picHtml',{to:esc(f.to)})}</p><div class="boxes meta pics">${f.pics.map((x,j)=>`<span class="box"><small>${j+1}</small></span>`).join('')}</div>`;
  if(f.kind==='meta'){
-  let j=0;const isL=TH.data.he.isL;
+  let j=0;const isL=TH.D().isL;
   const slots=f.words.map(w=>`<span class="mslot">${[...w].filter(isL).map(()=>{j++;return `<span class="box"><small>${j}</small></span>`}).join('')}</span>`).join('<span class="gap"></span>');
   return `<p class="intro">${esc(f.endText)}</p><p style="margin:0">${t(f.box?'final.metaBoxHtml':'final.metaHtml',{to:esc(f.to)})}</p><div class="boxes meta">${slots}</div>`;
  }
@@ -55,14 +55,14 @@ function finalCore(f){
 
 function prologuePage(m){
  const {st,theme:th,story,names,kids}=m;
- const who=names?`<p class="to"><b>${t('pro.to')}</b> ${esc(names)}</p>`:`<p class="to"><b>${t('pro.to')}</b> ${esc(m.aud==='a'&&th.who==='גיבורים'?t('pro.who@a'):st.gender==='x'&&TH.gender?TH.gender.both(th.who):th.who)}</p>`;
+ const who=names?`<p class="to"><b>${t('pro.to')}</b> ${esc(names)}</p>`:`<p class="to"><b>${t('pro.to')}</b> ${esc(m.aud==='a'&&(th.who==='גיבורים'||th.adultWho)?t('pro.who@a'):st.gender==='x'&&TH.gender?TH.gender.both(th.who):th.who)}</p>`;
  const goal=st.fin==='place'?t('pro.goalPlace'):t('pro.goalPw');
- return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">${t('pro.tag')}</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace(/(^|[.!?] )([^,{.!?]+), \{מי\}/,(x,p,v)=>th.who.split(' ')[0]===v.trim().split(' ')[0]?p+'{מי}':x).replace('{מי}',m.aud==='a'&&th.who==='גיבורים'?t('pro.who@a'):st.gender==='x'&&TH.gender?TH.gender.both(th.who):th.who))}</p><h3>${t('pro.goal')}</h3><p>${goal}</p>${(kids.length?Math.min(...kids.map(k=>+k.age)):+st.age)<=6?(m.meta?`<p>${t('pro.ruleMeta')}</p>`:''):`<h3>${t('pro.rules')}</h3><ul><li>${t('pro.rule1')}</li><li>${t('pro.rule2')}</li><li>${t('pro.rule3')}</li>${m.meta?`<li>${t('pro.ruleMeta')}</li>`:''}</ul>`}${story.oath?`<div class="oath"><p>${t(st.theme==='parasha'&&m.aud!=='a'?'pro.oathParHtml':'pro.oathHtml')}</p><p>"${esc(story.oath)}"</p><div class="sig">${t('pro.signatures')}<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>${t('pro.go')}</b></p></div></div>`;
+ return `<div class="page prologue" data-theme="${esc(st.theme)}" data-age="${kids.length?Math.min(...kids.map(k=>+k.age)):st.age}"><div class="pin"><div class="ptag">${t('pro.tag')}</div><h1>${th.deco} ${esc(story.title)}</h1>${who}<p class="open">${esc(story.open.replace(/(^|[.!?] )([^,{.!?]+), \{מי\}/,(x,p,v)=>th.who.split(' ')[0]===v.trim().split(' ')[0]?p+'{מי}':x).replace('{מי}',m.aud==='a'&&(th.who==='גיבורים'||th.adultWho)?t('pro.who@a'):st.gender==='x'&&TH.gender?TH.gender.both(th.who):th.who))}</p><h3>${t('pro.goal')}</h3><p>${goal}</p>${(kids.length?Math.min(...kids.map(k=>+k.age)):+st.age)<=6?(m.meta?`<p>${t('pro.ruleMeta')}</p>`:''):`<h3>${t('pro.rules')}</h3><ul><li>${t('pro.rule1')}</li><li>${t('pro.rule2')}</li><li>${t('pro.rule3')}</li>${m.meta?`<li>${t('pro.ruleMeta')}</li>`:''}</ul>`}${story.oath?`<div class="oath"><p>${t(st.theme==='parasha'&&m.aud!=='a'?'pro.oathParHtml':'pro.oathHtml')}</p><p>"${esc(story.oath)}"</p><div class="sig">${t('pro.signatures')}<span></span><span></span><span></span></div></div>`:''}<p class="go"><b>${t('pro.go')}</b></p></div></div>`;
 }
 
 function boxOn(m){const st=m.st,f=m.final;return st.fin!=='place'&&st.box!==false&&f&&f.kind==='meta'&&!f.pics&&+f.age>=7}
-function boxPage(m){const {st,theme:th,story,final:f}=m;const L=TH.data.he.letters(f.pw||'');
- const boxes=TH.data.he.wordsOf(f.pw||'').map(w=>`<span class="bxw">${TH.data.he.letters(w).map(()=>'<span class="box"></span>').join('')}</span>`).join('');
+function boxPage(m){const {st,theme:th,story,final:f}=m;const L=TH.D().letters(f.pw||'');
+ const boxes=TH.D().wordsOf(f.pw||'').map(w=>`<span class="bxw">${TH.D().letters(w).map(()=>'<span class="box"></span>').join('')}</span>`).join('');
  const end=story?story.end:th.end;
  return `<div class="page boxpg" data-theme="${esc(st.theme)}"><div class="bxin"><p class="bxhint">${t('box.hint')}</p><h1>🔒 ${t('box.title')} ${th.deco}</h1>
  <p class="bxsub">${t('box.lock',{n:L.length})}</p><div class="bxlock">${boxes}</div><div class="bxart" aria-hidden="true">🎁</div>
@@ -89,7 +89,7 @@ function solutionPages(m){
   const def=P.get(n.type);
   let sol=`<b>${esc(n.place.text)}</b>`;
   if(def.solution)sol=def.solution(n);
-  else if(n.puzzle.extra)sol=`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`;
+  else if(n.puzzle.extra)sol=`${esc(n.puzzle.extra)} ${t('sol.arrow')} <b>${esc(n.place.text)}</b>`;
   if(n.piece)sol+=` · 🧩 ${n.piece.map(x=>`${x.n}=${x.letter}`).join(' ')}`;
   return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(st.useNames&&n.kid.name?n.kid.name:t('sol.age',{age:n.kid.age}))}</td>`:''}<td>${n.typeName}</td><td>${sol}</td></tr>`;
  }));

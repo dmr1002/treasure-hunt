@@ -12,7 +12,8 @@
    special: never picked automatically (longc is placed by the engine). penalty: added to its pick score.
    Registration order feeds the seeded picker: append new types at the end of the list in index.html. */
 (function(TH){
-const {shuffle,esc}=TH.util, {AB,norm,isL,wordsOf,DIST,EMO}=TH.data.he;
+const {shuffle,esc}=TH.util;
+const D=()=>TH.D(), norm=c=>D().norm(c), isL=c=>D().isL(c), wordsOf=s=>D().wordsOf(s);
 
 TH.puzzles=TH.registry('puzzle');
 const reg=TH.puzzles.register;
@@ -36,7 +37,7 @@ function kwBoxes(p){
  const bare=TH.pz.bare;const pre=bare?'':p.pre.trim(), post=bare?'':p.post.trim();
  return `<div class="boxes">${pre?`<span>${esc(p.pre)}</span>`:''}${[...p.kw].map(()=>'<div class="box"></div>').join('')}${post?`<span>${esc(p.post)}</span>`:''}</div>`;
 }
-function abcTable(){return `<table class="abc"><tr>${AB.map(l=>`<td>${l}</td>`).join('')}</tr><tr class="n">${AB.map((l,i)=>`<td>${i+1}</td>`).join('')}</tr></table>`}
+function abcTable(){return `<table class="abc"><tr>${D().AB.map(l=>`<td>${l}</td>`).join('')}</tr><tr class="n">${D().AB.map((l,i)=>`<td>${i+1}</td>`).join('')}</tr></table>`}
 const kwL=p=>p.kw?[...p.kw].filter(isL).map(norm):null;
 // keyword if there is one, else every word of the place
 function encWords(p){return p.kw?[p.kw]:wordsOf(p.text)}
@@ -46,19 +47,19 @@ function encGroups(p,fn,cls){return `<div class="egrp${cls?' '+cls:''}">${encWor
 const PREP=new Set(['מתחת','מאחורי','ליד','בתוך','על','מעל','בין','בצד','בפינה','של','עם','הבית']);
 const keyW=t=>t.split(/\s+/).map(w=>w.replace(/[^א-ת]/g,'').replace(/^[ובלמה]+(?=.{3})/,'').replace(/[וי]/g,'')).filter(w=>w.length>=2&&!PREP.has(w));
 const distPlaces=(p,r,n)=>{const own=(TH.pz.huntPlaces||[]).concat(p.text);const ow=new Set(own.flatMap(keyW));
- return shuffle(r,DIST.filter(d=>!(p.kw&&d.includes(p.kw))&&!keyW(d).some(w=>ow.has(w)))).slice(0,n)};
-const emoOpts=(p,r,n)=>{const seen=new Set([p.emo]);const o=[];for(const [w,e] of shuffle(r,EMO)){if(seen.has(e)||(p.ew&&norm(w[0])===norm(p.ew[0])))continue;seen.add(e);o.push(e);if(o.length>=n)break}return o};
+ return shuffle(r,D().DIST.filter(d=>!(p.kw&&d.includes(p.kw))&&!keyW(d).some(w=>ow.has(w)))).slice(0,n)};
+const emoOpts=(p,r,n)=>{const seen=new Set([p.emo]);const o=[];for(const [w,e] of shuffle(r,D().EMO)){if(seen.has(e)||(p.ew&&norm(w[0])===norm(p.ew[0])))continue;seen.add(e);o.push(e);if(o.length>=n)break}return o};
 const dots=n=>'●'.repeat(n);
-function abcStrip(){return `<div class="strip">${AB.map(l=>`<span>${l}</span>`).join('')}</div>`}
+function abcStrip(){return `<div class="strip">${D().AB.map(l=>`<span>${l}</span>`).join('')}</div>`}
 // sizes the fits() checks use: n letters in the whole place, k keyword length, en letters to encode
 function measure(p){
- const n=TH.data.he.letters(p.text).length, k=p.kw?[...p.kw].length:0, en=p.kw?k:n;
+ const n=D().letters(p.text).length, k=p.kw?[...p.kw].length:0, en=p.kw?k:n;
  const emoOK=!!p.emo&&p.emo!=='🏠';
  const kwl=p.kw?[...p.kw].map(norm):[];
  return {n,k,en,emoOK,kwl};
 }
 // solutions cell for puzzles whose answers spell the keyword (riddles, trivia, cross, rebus)
-const solKeyword=n=>`${n.puzzle.extra?esc(n.puzzle.extra)+' ← ':''}<b>${esc(n.place.kw||n.place.text)}</b>${n.place.kw?' ← '+esc(n.place.text):''}`;
+const solKeyword=n=>`${n.puzzle.extra?esc(n.puzzle.extra)+' '+TH.t('sol.arrow')+' ':''}<b>${esc(n.place.kw||n.place.text)}</b>${n.place.kw?' '+TH.t('sol.arrow')+' '+esc(n.place.text):''}`;
 
 TH.pz={boxesFor,kwBoxes,abcTable,abcStrip,kwL,encWords,encAns,encGroups,distPlaces,emoOpts,dots,measure,solKeyword};
 })(window.TH);

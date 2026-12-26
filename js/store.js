@@ -4,8 +4,9 @@
      needed to regenerate the identical hunt: the full state (incl. seed and swaps) + app version.
      There is no UI for hunts yet: hunts.list/save/get/remove are the API for it. */
 (function(TH){
-const KEY='matmon-app-v1';
-const HUNTS_KEY='matmon-hunts';
+const LANG=TH.i18n.lang;
+const KEY='matmon-app-v1'+(LANG==='he'?'':'.'+LANG);
+const HUNTS_KEY='matmon-hunts'+(LANG==='he'?'':'.'+LANG);
 const HUNTS_VERSION=1;
 const ls={
  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
@@ -14,7 +15,7 @@ const ls={
 };
 
 // the form defaults (the state schema)
-const DEFAULTS={places:'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nמתחת ל[כרית] במיטה\nבארגז הצעצועים\nמאחורי ה[וילון] בסלון',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'auto',swaps:{},noteOpts:{},themeOther:'',gender:'x',pName:'',pLikes:'',pFact:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,nikudMode:'off',easy:false,meta:true,cert:false,box:true,ink:'bw',longGame:false,onePer:false,subject:'none',grade:0,parasha:null,seed:1234};
+const DEFAULTS={places:(TH.D()&&TH.D().DEFAULT_PLACES)||'מתחת ל[ספה]\nבמקרר\nליד הנעליים בכניסה\nמתחת ל[כרית] במיטה\nבארגז הצעצועים\nמאחורי ה[וילון] בסלון',mode:'single',age:'8',useNames:false,names:'',kids:[{name:'',age:8},{name:'',age:6},{name:'',age:4}],theme:'none',story:'auto',swaps:{},noteOpts:{},themeOther:'',gender:'x',pName:'',pLikes:'',pFact:'',diffN:null,longc:'none',longText:'',diff:'0',fin:'pw',password:'',toWhom:'',types:{},useClaude:false,solutions:true,nikudMode:'off',easy:false,meta:true,cert:false,box:true,ink:'bw',longGame:false,onePer:false,subject:'none',grade:0,parasha:null,seed:1234};
 
 /* ordered upgrades of a stored state; a migration with an id runs once per browser (flag KEY-<id>) */
 const MIGRATIONS=[

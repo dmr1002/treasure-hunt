@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="hero"><button type="button" class="hunts-btn" id="huntsBtn" aria-haspopup="dialog" aria-controls="huntsDrawer"><span data-i18n="hunts.btn">🗺️ המטמונים שלי</span> <span class="cnt" id="huntsCount"></span></button><button type="button" class="share-top" id="shareTop" aria-haspopup="dialog"><span data-i18n="share.btn">📤 שיתוף</span></button><div class="hero-emo" id="heroEmo" aria-hidden="true"></div><svg class="trail" viewBox="0 0 800 260" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path class="p" d="M760 240 C 640 200, 600 250, 470 210 S 300 120, 220 170 S 120 140, 44 190" fill="none" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><g class="x" transform="translate(34 196)" stroke-width="5" stroke-linecap="round"><path d="M-10 -10 10 10M10 -10 -10 10"/></g></svg>
+<header class="hero"><nav class="topbar" data-i18n-attr="aria-label:ui.langAria"><button type="button" class="hunts-btn" id="huntsBtn" aria-haspopup="dialog" aria-controls="huntsDrawer"><span data-i18n="hunts.btn">🗺️ המטמונים שלי</span> <span class="cnt" id="huntsCount"></span></button><button type="button" class="share-top" id="shareTop" aria-haspopup="dialog"><span data-i18n="share.btn">📤 שיתוף</span></button><div class="lang-seg" id="langSeg" role="group" data-i18n-attr="aria-label:ui.langAria"><a href="?lang=he" lang="he" hreflang="he">עברית</a><a href="?lang=en" lang="en" hreflang="en">English</a></div></nav><div class="hero-emo" id="heroEmo" aria-hidden="true"></div><svg class="trail" viewBox="0 0 800 260" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path class="p" d="M760 240 C 640 200, 600 250, 470 210 S 300 120, 220 170 S 120 140, 44 190" fill="none" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><g class="x" transform="translate(34 196)" stroke-width="5" stroke-linecap="round"><path d="M-10 -10 10 10M10 -10 -10 10"/></g></svg>
  <div class="in">
   <div>
    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></div><div class="ttl">
@@ -149,7 +149,7 @@
      <p class="help" id="namesFam" hidden data-i18n="form.namesFam">כתבו את השמות ליד כל גיל ברשימת הילדים למעלה.</p>
     </fieldset>
 
-    <fieldset id="lessonBox" class="adv-row">
+    <fieldset id="lessonBox" class="adv-row he-only">
      <legend data-i18n="form.lessonTop">מערך שיעור</legend>
      <p class="help" data-i18n="form.lessonHelp"></p>
      <select id="subject"><option value="none" data-i18n="lesson.none">בלי, חידות רגילות</option><option value="math" data-i18n="lesson.math">חשבון</option><option value="english" data-i18n="lesson.english">אנגלית</option><option value="parasha" data-i18n="lesson.parasha">פרשת השבוע</option><option value="science" data-i18n="lesson.science">מדע וטבע</option><option value="hebrew" data-i18n="lesson.hebrew">לשון עברית</option></select>
@@ -244,7 +244,7 @@
      <label class="chk" data-i18n="form.cert"><input type="checkbox" id="cert">תעודת "צייד מטמון רשמי" לסיום</label>
     </fieldset>
 
-    <div class="adv-row">
+    <div class="adv-row he-only">
      <label class="lbl" for="nikudMode" data-i18n="form.nikud">ניקוד</label>
      <select id="nikudMode"><option value="off" data-i18n="form.nikudOff">בלי ניקוד</option><option value="age" data-i18n="form.nikudAge">לפי הגיל (מלא עד גיל 7, חלקי בגילאי 8–9)</option><option value="full" data-i18n="form.nikudFull">ניקוד מלא בכל הפתקים</option></select>
      <p class="help" data-i18n="form.nikudHelp">הניקוד נעשה אוטומטית בעזרת הנקדן של דיקטה, ולכן צריך חיבור לאינטרנט. כתבי סתרים, חידות אותיות ותיבות התשובה נשארים בלי ניקוד.</p>
@@ -272,7 +272,7 @@
    <button type="button" id="installBtn" hidden data-i18n="ui.install">התקנה בטלפון</button>
    <button type="button" id="shareBtn" data-i18n="ui.share">שיתוף עם הורים אחרים</button>
   </div></footer>
-<p class="build" id="build">גרסה 32</p>
+<p class="build" id="build" data-i18n="ui.build">גרסה 33</p>
 <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.btn">💬 יש לכם הערה או רעיון? ספרו לנו</button></p>
 <div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו את המשחק</button></div>
 
@@ -284,13 +284,13 @@
  <p class="url" dir="ltr" id="shareUrl"></p>
  <div class="dlg-acts"><button type="button" class="go" id="shareNative" data-i18n="share.now">📤 שיתוף</button><a class="outl btnlike" id="shareWa" target="_blank" rel="noopener" data-i18n="share.wa">וואטסאפ</a><button type="button" class="outl" id="shareCopy" data-i18n="share.copy">העתקת קישור</button></div>
 </dialog>
-<div id="nbar" class="nbar" hidden data-html2canvas-ignore><div class="nbar-h"><span id="nbarT"></span><button type="button" class="dlg-x nbar-x" data-barx aria-label="סגירה">×</button></div><div id="nbarB" class="nbar-b"></div><button type="button" class="nt nbar-zoom" data-nzoom data-i18n="nt.zoom">🔍 הגדלת הפתק</button></div>
-<dialog id="zoomDlg" class="zdlg" aria-label="הגדלת הפתק"><button type="button" class="dlg-x" data-zx aria-label="סגירה">×</button><div id="zoomBox" class="zbox"></div></dialog>
+<div id="nbar" class="nbar" hidden data-html2canvas-ignore><div class="nbar-h"><span id="nbarT"></span><button type="button" class="dlg-x nbar-x" data-barx aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button></div><div id="nbarB" class="nbar-b"></div><button type="button" class="nt nbar-zoom" data-nzoom data-i18n="nt.zoom">🔍 הגדלת הפתק</button></div>
+<dialog id="zoomDlg" class="zdlg" aria-label="הגדלת הפתק" data-i18n-attr="aria-label:ui.zoomAria"><button type="button" class="dlg-x" data-zx aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button><div id="zoomBox" class="zbox"></div></dialog>
 <dialog id="swDlg" class="dlg sw" aria-labelledby="swH">
- <button type="button" class="dlg-x" data-close aria-label="סגירה">×</button>
+ <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
  <h2 id="swH">בחרו חידה</h2>
  <div id="swList" class="sw-list"></div>
- <div class="dlg-acts"><button type="button" class="outl" id="swMore">↻ עוד 3 אפשרויות</button><button type="button" class="outl" data-close>ביטול</button></div>
+ <div class="dlg-acts"><button type="button" class="outl" id="swMore" data-i18n="sw.more">↻ עוד 3 אפשרויות</button><button type="button" class="outl" data-close data-i18n="sw.cancel">ביטול</button></div>
 </dialog>
 <dialog id="neDlg" class="dlg ne" aria-labelledby="neH">
  <button type="button" class="dlg-x" data-close aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button>
@@ -339,13 +339,14 @@
 </dialog>
 <div class="scrim" id="huntsScrim"></div>
 <aside class="hdrawer" id="huntsDrawer" role="dialog" aria-modal="true" aria-labelledby="huntsTitle" hidden>
- <div class="hd-head"><h2 id="huntsTitle" data-i18n="hunts.title">המטמונים שלי</h2><button type="button" id="huntsClose" data-i18n-attr="aria-label:hunts.close" aria-label="סגירה">×</button></div>
+ <div class="hd-head"><h2 id="huntsTitle" data-i18n="hunts.title">המטמונים שלי</h2><button type="button" id="huntsClose" data-i18n-attr="aria-label:hunts.close" aria-label="סגירה" data-i18n-attr="aria-label:hunts.close">×</button></div>
  <ul class="hd-list" id="huntsList"></ul>
  <p class="hd-empty" id="huntsEmpty" data-i18n-html="hunts.emptyHtml"><b>עוד אין מטמונים שמורים</b>כל מטמון שתיצרו יישמר כאן אוטומטית, כדי שתוכלו להדפיס אותו שוב.</p>
 </aside>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/core.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/lang.js"></script>
 <!-- language data: add js/data/<lang>/* for a new language -->
 <script src="js/data/he/strings.js"></script>
 <script src="js/data/he/letters.js"></script>
@@ -354,6 +355,13 @@
 <script src="js/themes.js"></script>
 <script src="js/data/he/themes.js"></script>
 <script src="js/data/he/stories.js"></script>
+<!-- English data (owned by the English pack) -->
+<script src="js/data/en/strings.js"></script>
+<script src="js/data/en/letters.js"></script>
+<script src="js/data/en/banks.js"></script>
+<script src="js/data/en/place.js"></script>
+<script src="js/data/en/themes.js"></script>
+<script src="js/data/en/stories.js"></script>
 <!-- puzzle types: one file each, registration order matters (append new ones at the end) -->
 <script src="js/puzzles/kit.js"></script>
 <script src="js/puzzles/maze.js"></script>
@@ -405,6 +413,47 @@
 <script src="js/data/he/worlds.js"></script>
 <script src="js/data/he/heroes.js"></script>
 <script src="js/puzzles/parashaq.js"></script>
+<!-- English puzzles: begin -->
+<script src="js/puzzles/en/kit-en.js"></script>
+<script src="js/puzzles/en/maze.js"></script>
+<script src="js/puzzles/en/arrows.js"></script>
+<script src="js/puzzles/en/picture.js"></script>
+<script src="js/puzzles/en/count.js"></script>
+<script src="js/puzzles/en/shadow.js"></script>
+<script src="js/puzzles/en/move.js"></script>
+<script src="js/puzzles/en/size.js"></script>
+<script src="js/puzzles/en/sound.js"></script>
+<script src="js/puzzles/en/rebus.js"></script>
+<script src="js/puzzles/en/riddles.js"></script>
+<script src="js/puzzles/en/symbol.js"></script>
+<script src="js/puzzles/en/mirror.js"></script>
+<script src="js/puzzles/en/math.js"></script>
+<script src="js/puzzles/en/impostor.js"></script>
+<script src="js/puzzles/en/acrostic.js"></script>
+<script src="js/puzzles/en/clock.js"></script>
+<script src="js/puzzles/en/coords.js"></script>
+<script src="js/puzzles/en/seq.js"></script>
+<script src="js/puzzles/en/lock.js"></script>
+<script src="js/puzzles/en/diff.js"></script>
+<script src="js/puzzles/en/anagram.js"></script>
+<script src="js/puzzles/en/weave.js"></script>
+<script src="js/puzzles/en/shift.js"></script>
+<script src="js/puzzles/en/logic.js"></script>
+<script src="js/puzzles/en/phone.js"></script>
+<script src="js/puzzles/en/pigpen.js"></script>
+<script src="js/puzzles/en/wordsearch.js"></script>
+<script src="js/puzzles/en/morse.js"></script>
+<script src="js/puzzles/en/coins.js"></script>
+<script src="js/puzzles/en/atbash.js"></script>
+<script src="js/puzzles/en/skip.js"></script>
+<script src="js/puzzles/en/grid.js"></script>
+<script src="js/puzzles/en/keyboard.js"></script>
+<script src="js/puzzles/en/binary.js"></script>
+<script src="js/puzzles/en/longc.js"></script>
+<script src="js/puzzles/en/cross.js"></script>
+<script src="js/puzzles/en/trivia.js"></script>
+<script src="js/puzzles/en/rhyme.js"></script>
+<!-- English puzzles: end -->
 <!-- engine, renderers, app -->
 <script src="js/engine.js"></script>
 <script src="js/render/notes.js"></script>
