@@ -23,6 +23,8 @@ TH.lang={KEY,OK,LIST,code,cur,
   // the game being written comes along: spots, ages, names and theme (each language keeps its own saved hunts)
   try{const k=l=>'matmon-app-v1'+(l==='he'?'':'.'+l);const cur=JSON.parse(localStorage.getItem(k(code))||'null');
    if(cur&&cur.places&&cur.places.trim()&&!(TH.store&&cur.places===TH.store.DEFAULTS.places)){const tg=JSON.parse(localStorage.getItem(k(c))||'null')||{};
-    ['places','age','names','mode','kids','gender','useNames','diffN','theme'].forEach(f=>{if(cur[f]!=null)tg[f]=cur[f]});localStorage.setItem(k(c),JSON.stringify(tg))}}catch(e){}
+    const heb=/[\u05D0-\u05EA]/.test(cur.places),fits=c==='he'?heb:!heb;
+    ['age','mode','kids','gender','diffN','theme'].concat(fits?['places','names','useNames']:[]).forEach(f=>{if(cur[f]!=null)tg[f]=cur[f]});
+    if(!fits)try{sessionStorage.setItem('th.spotsStayed',code)}catch(e){}localStorage.setItem(k(c),JSON.stringify(tg))}}catch(e){}
   const u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.toString())}};
 })(window.TH);

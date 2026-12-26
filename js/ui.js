@@ -369,6 +369,8 @@ document.getElementById('age').addEventListener('input',e=>{const i=e.target,c=i
 {const a=document.getElementById('age');const sel=()=>setTimeout(()=>{try{a.select()}catch(e){}},0);a.addEventListener('focus',sel);a.addEventListener('mouseup',e=>{if(document.activeElement===a&&a.selectionStart===a.selectionEnd)sel()})}
 function ageNote(){const n=document.getElementById('ageNote');if(!n)return;const v=+document.getElementById('age').value;n.hidden=!(v>=19&&v<=120);if(!n.hidden)n.textContent=t('form.ageAdult',{a:v})}
 ageNote();
+// after a language switch that left the spots behind, say where they are
+try{const f=sessionStorage.getItem('th.spotsStayed');if(f){sessionStorage.removeItem('th.spotsStayed');const L=(TH.lang.LIST.find(x=>x.code===f)||{});setTimeout(()=>toast('🌐',t('ui.spotsStayed',{lang:TH.i18n.lang==='he'?L.name:L.en})),800)}}catch(e){}
 document.getElementById('age').addEventListener('blur',()=>{if(TH.app.st.mode!=='family'&&!ageOK(document.getElementById('age').value))document.getElementById('ageErr').hidden=false});
 /* share: QR of the public site, native share, WhatsApp, copy */
 function siteUrl(){return (TH.config&&TH.config.site)||location.href}

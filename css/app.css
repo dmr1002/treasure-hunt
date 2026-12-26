@@ -1001,3 +1001,6 @@ button.x,#addPlace{min-width:44px;min-height:44px}
 html[dir=ltr] .page ul>li::before,html[dir=ltr] .page ol>li::before{right:auto;left:-22px}
 /* v37: print floor for the small labels on a note (≈10.5pt on A4) */
 .note .ptype{font-size:14px}.pc-hint{font-size:14px}.note .frame small{font-size:max(13px,.8em)}
+@media (max-width:760px){.note .nchip{min-height:44px}}
+#exClear{min-height:44px}
+#placeList input{unicode-bidi:plaintext}

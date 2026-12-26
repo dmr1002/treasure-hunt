@@ -163,7 +163,7 @@ function plan(st){
  // a swapped note takes a type no other note in this game uses, so the swap is visible and the game keeps one note per style
  // easier/harder that would not change anything visible: the app asks again with vb, and the note moves to another puzzle in that direction
  notes.forEach((n,i)=>{if(!n.vb||!(n.sL||n.vd)||n.pinned||n.sk||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type).concat(n.type));const up=n.vd?n.vd>0:n.sL>0;
-  const fr=n.alts.filter(x=>!used.has(x[0])&&(up?x[1]>=n.lv0:x[1]<=n.lv0));if(!fr.length)return;const c=fr[(n.vb-1)%fr.length];n.type=c[0];n.lv=up?Math.max(n.lv,c[1]):Math.min(n.lv,c[1])});
+  let fr=n.alts.filter(x=>!used.has(x[0])&&(up?x[1]>=n.lv0:x[1]<=n.lv0));if(!fr.length)fr.push(...n.alts.filter(x=>!used.has(x[0])));if(!fr.length)return;const c=fr[(n.vb-1)%fr.length];n.type=c[0];n.lv=up?Math.max(n.lv,c[1]):Math.min(n.lv,c[1])});
  notes.forEach((n,i)=>{if(!n.sk||n.pinned||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type));const fr=n.alts.filter(x=>!used.has(x[0]));const L=fr.concat([[n.best,n.lv0]]);const c=L[(n.sk-1)%L.length];n.type=c[0];n.lv=c[1]});
  if(st.longc&&st.longc!=='none'&&N){
   let ci=N-1;if(notes[ci].lv<2){const el=notes.map((n,i)=>i).filter(i=>notes[i].lv>=2);ci=el.length?el[el.length-1]:-1}
