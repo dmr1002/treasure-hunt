@@ -47,12 +47,12 @@ function pParasha(p,lv,r,ctx,sid){
   const shown=meth?SHOW[meth](pl):`<b>${esc(pl)}</b>`;
   return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${shown}</li>`}).join('');
  const how=meth?`<p class="pq-how">${HOW[meth]}</p>`:'';
- return {html:`<p class="pq-par">${head}</p><p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`,q:{q:q[0],a:q[1],w:q.slice(2,4)}};
+ return {html:`<p class="pq-par">${head}</p><p class="pq-q">${esc(q[0])}</p><p>כל תשובה מובילה למחבוא אחר. רק הנכונה תביא אתכם לפתק הבא:</p><ol class="pq-opts">${rows}</ol>${how}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`,q:{q:q[0],a:q[1],w:q.slice(2,4)}};
 }
 
 // personal details (name, what they love) become questions; a wrong answer is a funny decoy
 const KIDLIKE=['גלידה','פיצה','טרמפולינה','בריכה','לגו','שוקולד','אופניים','סרטים','בובות','כדורגל','קרטיבים','פאזלים','ציפורים','ארטיק','צביעה','מגלשות','חול בים','בלונים','כלבים','סוכריות'];
-const LIKEQ={pirates:'איזה אוצר הכי משמח את {n}?',birthday:'איזו הפתעה הכי תשמח את {n}?',space:'מה כדאי לקחת לחלל כדי לשמח את {n}?',football:'מה משמח את {n} כמעט כמו גול?',detectives:'הבלשים גילו מה משמח את {n}. מה זה?',fairy:'מה מבקשים מהפיה כדי לשמח את {n}?',magic:'איזה לחש יביא ל{n} את מה שהכי משמח?',dinos:'מה הדינוזאורים הביאו כדי לשמח את {n}?',ocean:'מה הדולפין הביא כדי לשמח את {n}?',jungle:'מה הקוף הביא כדי לשמח את {n}?',heroes:'מה נותן ל{n} כוחות על?',hanukkah:'איזו מתנת חנוכה הכי תשמח את {n}?'};
+const LIKEQ={pirates:'איזה אוצר הכי משמח את {n}?',birthday:'איזו הפתעה הכי תשמח את {n}?',space:'מה כדאי לקחת לחלל בשביל {n}?',football:'מה משמח את {n} כמעט כמו גול?',detectives:'הבלשים חקרו ומצאו מה הכי משמח את {n}. מה גילו?',fairy:'אם פיה תגשים ל{n} משאלה אחת, מה זה יהיה?',magic:'הקוסם שולף מהכובע מתנה בשביל {n}. מה הכי ישמח?',dinos:'הדינוזאורים רוצים להביא ל{n} מתנה. מה הכי ישמח?',ocean:'הדולפין רוצה להביא ל{n} מתנה. מה הכי ישמח?',jungle:'הקוף רוצה להביא ל{n} מתנה. מה הכי ישמח?',heroes:'מה נותן ל{n} כוחות על?',hanukkah:'איזו מתנת חנוכה הכי תשמח את {n}?'};
 const NOTLIKE=['לשטוף כלים','לחכות בתור','ללכת לישון מוקדם','גשם בטיול','לסדר את החדר','ברוקולי מבושל','שיעורי בית','פקק תנועה','תור לרופא','מקלחת קרה','לקום מוקדם','לחכות לאוטובוס'];
 const OTHERN=['שמשון','גבריאלה','זאב','אורנה','בנימין','צביה','עמנואל','רחלי'];
 const shortLike=x=>{const w=x.replace(/[.!]+$/,'').split(/\s+/);const cut=w.findIndex((y,i)=>i>0&&/^(עם|של|כש|כי|אצל|בגלל|כמו|יחד)$/.test(y));return (cut>0?w.slice(0,cut):w).slice(0,3).join(' ')};
@@ -71,7 +71,7 @@ function pPersonal(p,lv,r,ctx){
  else if(L.includes(q[1])){const n=q[1].split(/\s+/).length;const pool=KIDLIKE.filter(x=>!L.some(y=>y.includes(x)||x.includes(y))&&Math.abs(x.split(/\s+/).length-n)<=1);wrong=shuffle(r,pool.length>=2?pool:KIDLIKE.filter(x=>!L.includes(x))).slice(0,2)}
  const opts=shuffle(r,[q[1],...wrong]).map(a=>({a,ok:a===q[1]}));
  const rows=opts.map(o=>{const pl=o.ok?p.text:deco[di++];return `<li><span class="pq-a">${esc(o.a)}</span><span class="pq-arrow">←</span>${meth?SHOW[meth](pl):`<b>${esc(pl)}</b>`}</li>`}).join('');
- return {html:`<p class="pq-q">${esc(q[0])}</p><p>בחרו את התשובה הנכונה. רק היא מובילה למחבוא הבא:</p><ol class="pq-opts">${rows}</ol>${meth?`<p class="pq-how">${HOW[meth]}</p>`:''}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`,q:{q:q[0],a:q[1],w:wrong.slice(0,2)}};
+ return {html:`<p class="pq-q">${esc(q[0])}</p><p>כל תשובה מובילה למחבוא אחר. רק הנכונה תביא אתכם לפתק הבא:</p><ol class="pq-opts">${rows}</ol>${meth?`<p class="pq-how">${HOW[meth]}</p>`:''}${lv>=2?`<div class="boxes">${TH.pz.boxesFor(p.text)}</div>`:''}`,extra:`${q[0]} ${q[1]}`,q:{q:q[0],a:q[1],w:wrong.slice(0,2)}};
 }
 // three statements from the question bank, some true and some false; the number of true ones picks the hiding place
 function pTF(p,lv,r,ctx,sid){
@@ -102,7 +102,7 @@ TH.puzzles.register({
 });
 TH.puzzles.register({
  id:"personal", name:"שאלה אישית", levels:[0,1,2,3,4], family:"personal", special:true, allAges:true,
- intro:"התשובה מגיעה מהלב. בחרו נכון ותדעו לאן ללכת.",
+ intro:"השאלה הבאה היא על מישהו שאתם מכירים טוב.",
  fits(p,lv,ctx){return personalQs(ctx.st).length>0;},
  make(p,lv,r,ctx){return pPersonal(p,lv,r,ctx);},
  solution:n=>`${esc(n.puzzle.extra)} ← <b>${esc(n.place.text)}</b>`

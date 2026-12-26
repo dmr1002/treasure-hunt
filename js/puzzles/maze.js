@@ -50,7 +50,7 @@ function build(word,lv,seed,ctx){
 
 function pMaze(p,lv,r,ctx){
  const seed=r?Math.floor(r()*1e9):0;
- if(lv===0)return {html:`<p>עזרו לי להגיע לסוף המבוך! בסוף מחכה המקום של הפתק הבא.</p><div class="maze-wrap"><div class="st"><span class="emo">🙂</span>התחלה</div><canvas data-maze="0" data-ms="${seed}" width="760" height="760" style="width:230px;height:230px"></canvas><div class="en"><span class="emo">${p.emo||'⭐'}</span>${esc(p.text)}</div></div>`,maze:true};
+ if(lv===0)return {html:`<p>עזרו לפרצוף הקטן לצאת מהמבוך. ביציאה מחכה המקום של הפתק הבא.</p><div class="maze-wrap"><div class="st"><span class="emo">🙂</span>התחלה</div><canvas data-maze="0" data-ms="${seed}" width="760" height="760" style="width:230px;height:230px"></canvas><div class="en"><span class="emo">${p.emo||'⭐'}</span>${esc(p.text)}</div></div>`,maze:true};
  const word=p.kw||p.text;const m=build(word,lv,seed,ctx)||build(word,lv,seed,null);
  if(!m)return pMaze(p,0,r);
  const px=m.n<=8?240:m.n<=11?258:272;

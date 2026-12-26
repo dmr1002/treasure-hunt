@@ -34,7 +34,7 @@ TH.place={parse:raw=>(TH.data[TH.i18n.lang]||TH.data.he).parsePlace(raw)};
 const WORK_RE=/(^|\s)[הב]?(משרד|צוות|עבודה|חברה|כנס|הנהלה|עובדים)(\s|$)/;
 const OFFICE_PLACES='ליד ה[מדפסת]\nבמטבחון ליד מכונת ה[קפה]\nמתחת ל[מקלדת]\nבתוך ה[מגירה] העליונה\nליד ה[לוח] בחדר הישיבות\nמאחורי ה[עציץ] בכניסה';
 /* ---------- addressing the players: girls (f), boys (m), both (x) ---------- */
-const FEM={'מצליחים':'מצליחות','לכבודכם':'לכבודכן','מתאמנים':'מתאמנות','חוגגים':'חוגגות','קרובים':'קרובות','הגדולים':'הגדולות','לקטנים':'לקטנות','נתקעים':'נתקעות','כולם':'כולן','בזכותכם':'בזכותכן','אתם':'אתן','לכם':'לכן','אתכם':'אתכן','שלכם':'שלכן','בכם':'בכן','מכם':'מכן','עליכם':'עליכן','אליכם':'אליכן','לפניכם':'לפניכן','כולכם':'כולכן','בשבילכם':'בשבילכן','אצלכם':'אצלכן','ידיכם':'ידיכן',
+const FEM={'מכירים':'מכירות','מצליחים':'מצליחות','לכבודכם':'לכבודכן','מתאמנים':'מתאמנות','חוגגים':'חוגגות','קרובים':'קרובות','הגדולים':'הגדולות','לקטנים':'לקטנות','נתקעים':'נתקעות','כולם':'כולן','בזכותכם':'בזכותכן','אתם':'אתן','לכם':'לכן','אתכם':'אתכן','שלכם':'שלכן','בכם':'בכן','מכם':'מכן','עליכם':'עליכן','אליכם':'אליכן','לפניכם':'לפניכן','כולכם':'כולכן','בשבילכם':'בשבילכן','אצלכם':'אצלכן','ידיכם':'ידיכן',
  'גיבורים':'גיבורות','הגיבורים':'הגיבורות','גיבורי':'גיבורות','אמיצים':'אמיצות','חכמים':'חכמות','מוכנים':'מוכנות','מבטיחים':'מבטיחות','חוקרים':'חוקרות','חוקרי':'חוקרות','בלשים':'בלשיות','בלשי':'בלשיות',
  'יכולים':'יכולות','צריכים':'צריכות','מתקרבים':'מתקרבות','נמצאים':'נמצאות','היחידים':'היחידות','שומרי':'שומרות','ממשיכים':'ממשיכות','קוראים':'קוראות','עומדים':'עומדות','אומרים':'אומרות','מתחילים':'מתחילות',
  'יודעים':'יודעות','מגיעים':'מגיעות','מחפשים':'מחפשות','רואים':'רואות','שודדי':'שודדות','אבירים':'אבירות','אסטרונאוטים':'אסטרונאוטיות','קוסמים':'קוסמות','שחקנים':'שחקניות','חברים':'חברות','ילדים':'ילדות',
@@ -295,18 +295,18 @@ async function hunt(st,seed){
   if(no.msg&&def.text){pp=Object.assign({},n.p,{text:no.msg,kw:null,pre:'',post:''})}
   else if(n.sL>=1&&def.text&&!DEEP[n.type]&&(LONG_CAP[n.type]||0)>=20){pp=longPlace(n.p,n.type,n.lv,lr(),true,null,world&&world.secrets)||n.p}
   else if((st.longGame||DEEP[n.type])&&!(n.sL<=-1&&!st.longGame)){if(st.longGame)df=Math.max(df,.9);pp=longPlace(n.p,n.type,n.lv,lr(),true,want,world&&world.secrets)||n.p;if(want&&pp.text.includes(want))recall={word:want,note:i+1}}
-  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0){TH.pz.parUsed=new Set();TH.pz.perUsed=new Set()}TH.pz.crossTier=n.ptier;
+  TH.pz.bare=n.lv>=3;TH.pz.huntPlaces=notes.map(x=>x.p.text);if(i===0){TH.pz.parUsed=new Set();TH.pz.perUsed=new Set()}TH.pz.crossTier=n.tier;
   const chapter=story&&!nStory&&chIdx(i)>=0?story.ch[chIdx(i)]:'';
-  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.ptier,adult:n.adult,expert:n.expert,chapter});
+  const res=def.make(pp,n.lv,r,{st,theme:th,note:n,df,grade:n.grade,age:n.age,tier:n.ptier,ktier:n.tier,adult:n.adult,expert:n.expert,chapter});
   TH.pz.bare=false;
   if(pp!==n.p&&!res.extra&&!def.solution)res.extra=pp.text;
-  const sc=story&&story.sc&&(story.psc||!story.name&&+n.age>7)&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
+  const sc=twI!==i&&story&&story.sc&&(story.psc||!story.name&&+n.age>7)&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
   model.notes.push({
    index:i,place:n.p,kid:n.kid,kidLabel:n.kidLabel,age:n.age,level:n.lv,type:n.type,swap:n.sk,
    typeName:def.name,
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
-   twist:twI===i,story:story?{twist:twI===i?(TH.data.he.TWIST[wkey]||TH.data.he.TWIST['']):'',chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
+   twist:twI===i,story:story?{twist:twI===i?(tw=>Array.isArray(tw)?tw[hs(st.seed+'#tw')%tw.length]:tw)(TH.data.he.TWIST[wkey]||TH.data.he.TWIST['']):'',chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
    plain:pp.text,cipher:!!def.text,userMsg:!!(no.msg&&def.text),userStory:no.story!=null?no.story:null,
    typeOpts:n.typeOpts,pinned:n.pinned,deco:nTh?nTh.deco:null,look:no.look||null,lvAdj:n.sL||0,tier:n.tier,ctx:ctxLv,hasWorld:!!world,
    arrive:arrival(world,i>0?notes[i-1].p.text:null,i,ctxLv,rngFrom(hs(st.seed+'#arr#'+i+'#'+n.p.text+'#'+ctxLv))),
