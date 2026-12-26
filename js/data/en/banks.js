@@ -82,7 +82,7 @@ const LONGT=['Well done, {מי}. You have cracked a long secret message, which m
 // long game: a short sentence around the place (the engine puts the place where {מקום} is). Keep these short: some ciphers allow 40 letters in all.
 const LONGS=['Your next note is {מקום}','The next clue is hiding {מקום}','Nice work. Now look {מקום}','Go and check {מקום}','One step closer. Look {מקום}'];
 // long messages: the hiding place always ends the sentence, so the last words are the answer
-const LONGS_L=['You cracked it. Whoever reads this should go straight {מקום}','Sharp work. Someone left you an important clue. It is waiting {מקום}','Top secret. Only a real codebreaker would think to look {מקום}','Stop and listen. The treasure is close, and your next step is {מקום}','Good. Take a breath, look around, then find the next clue {מקום}'];
+const LONGS_L=['You cracked it. Whoever reads this should go straight {מקום}','Nice work! Someone left you an important clue. It is waiting {מקום}','Top secret. Only a real codebreaker would think to look {מקום}','Stop and listen. The treasure is close, and your next step is {מקום}','Good. Take a breath, look around, then find the next clue {מקום}'];
 // messages that plant a word the players need at the very end (cross-note clue)
 const LONGS_M=['Remember the word {מילה}. You need it at the end. Now look {מקום}','A small secret: {מילה} opens the last lock. Your next note is {מקום}','Write down {מילה} and tell nobody. Then hurry {מקום}'];
 const RECALL=['blue','gold','owl','star','diamond','tiger','cloud','lemon','dolphin','rainbow','lantern','fox'];

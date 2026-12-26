@@ -29,16 +29,20 @@ TH.puzzles.available=lang=>TH.puzzles.forLang(lang);
 TH.puzzles.selectable=lang=>TH.puzzles.forLang(lang).filter(d=>!d.special&&!d.needsClaude);
 
 /* ---------- shared HTML helpers ---------- */
+// a ciphered or picked letter comes out in its plain form (צ, not ץ): remind the reader of the final forms
+const finHint=text=>/[ךםןףץ]/.test(text||'')?`<span class="fin-hint">בסוף מילה כותבים: ך ם ן ף ץ</span>`:'';
 function boxesFor(text){
- return [...text].map(c=>isL(c)?'<div class="box"></div>':(c===' '?'<div class="gap"></div>':`<span>${esc(c)}</span>`)).join('');
+ return [...text].map(c=>isL(c)?'<div class="box"></div>':(c===' '?'<div class="gap"></div>':`<span>${esc(c)}</span>`)).join('')+finHint(text);
 }
 // from level 3 the words around the keyword are hidden (engine sets TH.pz.bare per note), so the place can't be guessed from them
 function kwBoxes(p){
  const bare=TH.pz.bare;const pre=bare?'':p.pre.trim(), post=bare?'':p.post.trim();
- return `<div class="boxes">${pre?`<span>${esc(p.pre)}</span>`:''}${[...p.kw].map(()=>'<div class="box"></div>').join('')}${post?`<span>${esc(p.post)}</span>`:''}</div>`;
+ return `<div class="boxes">${pre?`<span>${esc(p.pre)}</span>`:''}${[...p.kw].map(()=>'<div class="box"></div>').join('')}${post?`<span>${esc(p.post)}</span>`:''}${finHint(p.kw)}</div>`;
 }
 function abcTable(){return `<table class="abc"><tr>${D().AB.map(l=>`<td>${l}</td>`).join('')}</tr><tr class="n">${D().AB.map((l,i)=>`<td>${i+1}</td>`).join('')}</tr></table>`}
 const kwL=p=>p.kw?[...p.kw].filter(isL).map(norm):null;
+// the same letters, with the last one in its final form, for puzzles where the reader copies them in order
+const kwF=p=>{const a=kwL(p);if(a&&a.length){const l=[...p.kw].filter(isL).pop();a[a.length-1]=l}return a};
 // keyword if there is one, else every word of the place
 function encWords(p){return p.kw?[p.kw]:wordsOf(p.text)}
 function encAns(p){return p.kw?kwBoxes(p):`<div class="boxes">${boxesFor(p.text)}</div>`}
@@ -61,5 +65,5 @@ function measure(p){
 // solutions cell for puzzles whose answers spell the keyword (riddles, trivia, cross, rebus)
 const solKeyword=n=>`${n.puzzle.extra?esc(n.puzzle.extra)+' '+TH.t('sol.arrow')+' ':''}<b>${esc(n.place.kw||n.place.text)}</b>${n.place.kw?' '+TH.t('sol.arrow')+' '+esc(n.place.text):''}`;
 
-TH.pz={boxesFor,kwBoxes,abcTable,abcStrip,kwL,encWords,encAns,encGroups,distPlaces,emoOpts,dots,measure,solKeyword};
+TH.pz={boxesFor,kwBoxes,abcTable,abcStrip,kwL,kwF,encWords,encAns,encGroups,distPlaces,emoOpts,dots,measure,solKeyword};
 })(window.TH);

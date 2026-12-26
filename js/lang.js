@@ -20,5 +20,9 @@ TH.lang={KEY,OK,LIST,code,cur,
  ready(c){return c==='he'||!!(TH.data[c]&&TH.data[c].READY)||c===code},
  // saves the choice as the default and reloads in that language
  set(c){if(!OK.includes(c)||c===code)return;try{localStorage.setItem(KEY,c)}catch(e){}
+  // the game being written comes along: spots, ages, names and theme (each language keeps its own saved hunts)
+  try{const k=l=>'matmon-app-v1'+(l==='he'?'':'.'+l);const cur=JSON.parse(localStorage.getItem(k(code))||'null');
+   if(cur&&cur.places&&cur.places.trim()&&!(TH.store&&cur.places===TH.store.DEFAULTS.places)){const tg=JSON.parse(localStorage.getItem(k(c))||'null')||{};
+    ['places','age','names','mode','kids','gender','useNames','diffN','theme'].forEach(f=>{if(cur[f]!=null)tg[f]=cur[f]});localStorage.setItem(k(c),JSON.stringify(tg))}}catch(e){}
   const u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.toString())}};
 })(window.TH);

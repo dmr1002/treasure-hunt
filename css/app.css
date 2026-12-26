@@ -993,3 +993,11 @@ html[lang=en] .lang-btn .lang-lbl{display:none}
 .lang-opt .ck{margin-inline-start:auto;color:var(--accent);font-size:20px}
 .lang-opt[aria-current=true]{border-color:var(--accent);background:var(--accent-soft)}
 @media(max-width:560px){.lang-btn .lang-lbl{display:none}}
+/* v37: toast close sits at the inline end in both directions; 44px targets for spot rows */
+.toast button:not(.undo){left:auto;inset-inline-end:4px;top:4px;min-width:44px;min-height:44px}
+.toast b{padding-inline-end:40px}
+button.x,#addPlace{min-width:44px;min-height:44px}
+.boxes .fin-hint{flex-basis:100%;text-align:center;font-size:.8em;color:#555;margin-top:.1em}
+html[dir=ltr] .page ul>li::before,html[dir=ltr] .page ol>li::before{right:auto;left:-22px}
+/* v37: print floor for the small labels on a note (≈10.5pt on A4) */
+.note .ptype{font-size:14px}.pc-hint{font-size:14px}.note .frame small{font-size:max(13px,.8em)}

@@ -16,7 +16,7 @@ $('theme').innerHTML='\n   '+TH.themes.forLang().map(d=>`<option value="${esc(d.
 $('story').innerHTML='\n   '+[['auto',t('form.storyAuto')],['none',t('form.storyNone')],...TH.stories.all().map(d=>[d.id,d.label])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')+'\n  ';
 const typeBoxes=()=>typesBox.querySelectorAll('[data-t]');
 
-function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="120" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="10" value="${n2k(+k.diff||+st.diffN||5)}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${n2k(+k.diff||+st.diffN||5)}/10</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
+function kidRow(k,i){return `<div class="kid">${`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.nameOpt',{n:i+1})}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`}<input type="number" aria-label="${t('kid.age')}" min="3" max="120" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="10" value="${n2k(+k.diff||+st.diffN||5)}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${n2k(+k.diff||+st.diffN||5)}/10</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
 function drawKids(){$('kids').innerHTML=st.kids.map(kidRow).join('')}
 function placeRow(v,i){return `<li><input type="text" aria-label="${t('place.label',{n:i+1})}" placeholder="${i===0?t('place.first'):t('place.more')}" value="${esc(v)}" data-p="${i}"><button type="button" class="x" aria-label="${t('place.remove',{n:i+1})}" data-pdel="${i}">×</button></li>`}
 function placesArr(){const a=st.places.split('\n');return a.length?a:['']}
@@ -184,6 +184,8 @@ async function onAct(b){
  await noteRun(i,b,k=>{const o=opt(k);
   if(a==='up')o.lv=Math.min(5,(o.lv||0)+1);
   if(a==='down')o.lv=Math.max(-5,(o.lv||0)-1);
+  // a step first tries the same puzzle at the new level; only if nothing shows does the retry below switch puzzles
+  if((a==='up'||a==='down')&&lvBefore){o.keep=lvBefore.type;delete o.vb;delete o.vd}
   if(a==='look'){o.look=LOOKS[(LOOKS.indexOf(o.look||null)+1)%LOOKS.length]}
   if(a==='theme'){const ids=TH.themes.forLang().map(d=>d.id).filter(x=>x!=='none'&&x!=='other');const cur=o.th||st.theme;o.th=ids[(ids.indexOf(cur)+1)%ids.length];if(o.th===st.theme)delete o.th}
   if(a==='ctx'){const c=o.ctx!=null?o.ctx:1;o.ctx=(c+1)%3}
@@ -191,12 +193,12 @@ async function onAct(b){
  if((a==='up'||a==='down')&&lvBefore){
   // no visible change (same puzzle, same size, same level): move this note to another puzzle in the same direction
   for(let tries=0;tries<3;tries++){const n=app.lastModel&&app.lastModel.notes[i];if(!n||n.type!==lvBefore.type||TH.D().letters(n.plain||'').length!==lvBefore.len||n.level!==lvBefore.lv)break;
-   await noteRun(i,b,k=>{const o=opt(k);o.vb=(o.vb||0)+1;st.noteOpts[k]=o})}
+   await noteRun(i,b,k=>{const o=opt(k);o.vb=(o.vb||0)+1;o.vd=a==='up'?1:-1;st.noteOpts[k]=o})}
   const n=app.lastModel&&app.lastModel.notes[i];if(n){const len=TH.D().letters(n.plain||'').length;let msg;
   if(n.type!==lvBefore.type)msg=t('lv.newType',{name:n.typeName});
   else if(len!==lvBefore.len)msg=t(len>lvBefore.len?'lv.longer':'lv.shorter',{n:len,m:lvBefore.len});
   else if(n.level!==lvBefore.lv||Math.abs((n.puzzleHtml||'').length-lvBefore.html)>40)msg=t(a==='up'?'lv.harderSame':'lv.easierSame');
-  else msg=t('lv.small');
+  else msg=t(a==='up'?'lv.edgeUp':'lv.edgeDown');
   app.toast(t(a==='up'?'lv.upT':'lv.downT'),msg)}}
 }
 /* "החלף חידה": three previews of other puzzles for this note; "עוד 3" shows the next three (up to 10 rounds) */
@@ -320,7 +322,7 @@ function saveHunt(isNew,res){
  try{
   const snap=hunts.snapshot(st);snap.count=res?res.count:null;
   if(isNew&&curId&&curId===autoId){isNew=false;autoId=null}
-  if(isNew&&curId){const old=hunts.get(curId);if(old&&JSON.stringify(hunts.stateOf(old))===JSON.stringify(hunts.stateOf(snap)))isNew=false}// same hunt again: no duplicate
+  if(isNew&&curId){const old=hunts.get(curId),a=old&&hunts.stateOf(old),b=hunts.stateOf(snap);if(a&&(JSON.stringify(a)===JSON.stringify(b)||a.places===b.places&&a.seed===b.seed))isNew=false}// same hunt again, or the same spots with another theme or age: no duplicate ("shuffle" changes the seed and keeps a new version)
   if(!isNew&&curId){const old=hunts.get(curId);if(old){snap.id=old.id;snap.createdAt=old.createdAt;if(old.renamed){snap.title=old.title;snap.renamed=true}}}
   const wasNew=!curId;const rec=hunts.save(snap);if(isNew)autoId=null;else if(wasNew)autoId=rec.id;curId=rec.id;
   $('savedPill').hidden=false;drawHunts(rec.id);
@@ -362,7 +364,11 @@ drawHunts();
 
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type=range]'))fillRange(e.target)});
 new MutationObserver(fillAll).observe($('f'),{childList:true,subtree:true});fillAll();
-document.getElementById('age').addEventListener('input',e=>{const i=e.target,c=i.value.replace(/\D/g,'');if(c!==i.value)i.value=c;if(ageOK(c))document.getElementById('ageErr').hidden=true});
+document.getElementById('age').addEventListener('input',e=>{const i=e.target,c=i.value.replace(/\D/g,'');if(c!==i.value)i.value=c;if(ageOK(c))document.getElementById('ageErr').hidden=true;ageNote()});
+// typing 7 next to an existing 8 gives 78: select the old value on focus, and say plainly when the game turns adult
+{const a=document.getElementById('age');const sel=()=>setTimeout(()=>{try{a.select()}catch(e){}},0);a.addEventListener('focus',sel);a.addEventListener('mouseup',e=>{if(document.activeElement===a&&a.selectionStart===a.selectionEnd)sel()})}
+function ageNote(){const n=document.getElementById('ageNote');if(!n)return;const v=+document.getElementById('age').value;n.hidden=!(v>=19&&v<=120);if(!n.hidden)n.textContent=t('form.ageAdult',{a:v})}
+ageNote();
 document.getElementById('age').addEventListener('blur',()=>{if(TH.app.st.mode!=='family'&&!ageOK(document.getElementById('age').value))document.getElementById('ageErr').hidden=false});
 /* share: QR of the public site, native share, WhatsApp, copy */
 function siteUrl(){return (TH.config&&TH.config.site)||location.href}

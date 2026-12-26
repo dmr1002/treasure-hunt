@@ -94,7 +94,7 @@ function solutionPages(m){
   if(def.solution)sol=def.solution(n);
   else if(n.puzzle.extra)sol=`${esc(n.puzzle.extra)} ${t('sol.arrow')} <b>${esc(n.place.text)}</b>`;
   if(n.piece)sol+=` · 🧩 ${n.piece.map(x=>`${x.n}=${x.letter}`).join(' ')}`;
-  return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(st.useNames&&n.kid.name?n.kid.name:t('sol.age',{age:n.kid.age}))}</td>`:''}<td>${n.typeName}</td><td>${sol}</td></tr>`;
+  return `<tr><td>${i+1}</td><td>${where}</td>${kids.length?`<td>${esc(n.kid.name?n.kid.name:t('sol.age',{age:n.kid.age}))}</td>`:''}<td>${n.typeName}</td><td>${sol}</td></tr>`;
  }));
  const lastWhere=esc(notes[notes.length-1].place.text);
  rows.push(`<tr><td>${total}</td><td>${lastWhere}</td>${kids.length?`<td>${t('sol.everyone')}</td>`:''}<td>${st.fin==='place'?t('sol.end'):fin.typeName}</td><td>${st.fin==='place'?t('sol.hideHere'):t('sol.pwHtml',{pw:esc(fin.pw),to:esc(fin.to)})}${fin.recall?' · '+t('sol.recall',{w:esc(fin.recall.word)}):''}</td></tr>`);

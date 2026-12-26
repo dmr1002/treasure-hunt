@@ -21,7 +21,7 @@
   <div>
    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg></div><div class="ttl">
     <h1 data-i18n="app.name">חפש את המטמון <span class="en" lang="en" dir="ltr">Treasure Hunt</span></h1>
-    <p class="sub" data-i18n="hero.sub">חפש את המטמון תוך מספר שניות. בוחרים גיל, נושא ומחבואים, וזה מוכן להדפסה.</p>
+    <p class="sub" data-i18n="hero.sub">משחק חפש את המטמון מוכן בכמה שניות. בוחרים גיל, נושא ומחבואים, וזה מוכן להדפסה.</p>
    </div></div>
    <ul class="promise"><li data-i18n="hero.free">בחינם</li><li data-i18n="hero.noSignup">בלי הרשמה</li><li data-i18n="hero.twoPerPage">2 פתקים בכל דף A4</li><li data-i18n="hero.solutions">דף פתרונות להורים</li></ul>
    <span class="hero-tag" id="heroTag" hidden></span>
@@ -60,6 +60,7 @@
    <label class="lbl" for="age" data-i18n="form.age" style="flex:0 0 auto;margin:0;font-weight:500">גיל</label>
    <input type="text" id="age" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="8" autocomplete="off" aria-describedby="ageErr" style="flex:0 0 5.5em;width:5.5em;text-align:center">
    <p class="err" id="ageErr" role="alert" hidden data-i18n="form.ageErr">כתבו גיל במספרים, למשל 8</p>
+   <p class="help" id="ageNote" aria-live="polite" hidden></p>
   </div>
   <div id="familyBox" hidden>
    <p class="help" style="margin-bottom:8px" data-i18n="form.familyHelp">הפתקים עוברים בין הילדים לפי הסדר: הראשון ברשימה פותר את פתק 1, השני את פתק 2, וכן הלאה בסבב.</p>
@@ -109,7 +110,7 @@
    <legend data-i18n="form.final"><span class="step s5">5</span>מה קורה בסוף המשחק?</legend>
    <label class="chk fin-chk"><input type="checkbox" id="finPw" checked><span data-i18n="form.finPwChk">בסוף מגלים סיסמה ואומרים אותה לכם</span></label>
    <p class="help fin-h" id="finHelp"></p>
-   <div id="pwBox" class="fin-pw"><input type="text" id="password" placeholder="הסיסמה (ריק = לפי הנושא)" aria-label="הסיסמה"></div>
+   <div id="pwBox" class="fin-pw"><input type="text" id="password" placeholder="הסיסמה (ריק = לפי הנושא)" aria-label="הסיסמה" data-i18n-attr="aria-label:final.pwAria"></div>
   </fieldset>
 
 
@@ -169,7 +170,7 @@
     <fieldset id="toWhomBox" class="adv-row">
      <legend data-i18n="form.toWhomL">למי אומרים את הסיסמה</legend>
      <p class="help" data-i18n="form.toWhomHelp">רק כשהסוף הוא סיסמה. אם משאירים ריק, כתוב "לאבא או לאמא".</p>
-     <input type="text" id="toWhom" placeholder="לאבא או לאמא" aria-label="למי אומרים את הסיסמה" data-i18n-attr="placeholder:final.toDefault">
+     <input type="text" id="toWhom" placeholder="לאבא או לאמא" aria-label="למי אומרים את הסיסמה" data-i18n-attr="placeholder:final.toDefault;aria-label:final.toAria">
     </fieldset>
 
     <fieldset class="adv-row">
@@ -274,7 +275,7 @@
    <button type="button" id="installBtn" hidden data-i18n="ui.install">התקנה בטלפון</button>
    <button type="button" id="shareBtn" data-i18n="ui.share">שיתוף עם הורים אחרים</button>
   </div></footer>
-<p class="build" id="build" data-i18n="ui.build">גרסה 36</p>
+<p class="build" id="build" data-i18n="ui.build">גרסה 37</p>
 <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.btn">💬 יש לכם הערה או רעיון? ספרו לנו</button></p>
 <div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו את המשחק</button></div>
 
@@ -323,8 +324,8 @@
   <div class="fb-rate" role="radiogroup" aria-label="דירוג" data-i18n-attr="aria-label:fb.rateL">
    <label><input type="radio" name="fbRate" value="1"><span>😞</span></label><label><input type="radio" name="fbRate" value="2"><span>🙁</span></label><label><input type="radio" name="fbRate" value="3"><span>😐</span></label><label><input type="radio" name="fbRate" value="4"><span>🙂</span></label><label><input type="radio" name="fbRate" value="5"><span>😍</span></label>
   </div>
-  <textarea id="fbText" rows="3" placeholder="מה אהבתם? מה חסר?" data-i18n-attr="placeholder:fb.textPh" aria-label="הערה"></textarea>
-  <input type="text" id="fbContact" placeholder="איך לחזור אליכם (לא חובה)" data-i18n-attr="placeholder:fb.contactPh" aria-label="איך לחזור אליכם">
+  <textarea id="fbText" rows="3" placeholder="מה אהבתם? מה חסר?" data-i18n-attr="placeholder:fb.textPh;aria-label:fb.textAria" aria-label="הערה"></textarea>
+  <input type="text" id="fbContact" placeholder="איך לחזור אליכם (לא חובה)" data-i18n-attr="placeholder:fb.contactPh;aria-label:fb.contactAria" aria-label="איך לחזור אליכם">
   <p class="err" id="fbErr" hidden data-i18n="fb.empty">בחרו פרצוף או כתבו משהו קטן</p>
   <div class="dlg-acts"><button type="submit" class="go" id="fbSend" data-i18n="fb.send">שליחה</button></div>
  </form>

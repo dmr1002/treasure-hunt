@@ -125,7 +125,7 @@ function plan(st){
   // easier/harder moves between 5 levels inside the same age: language and content stay for that age, the puzzle gets easier or harder
   let xp=false;const sL=Math.max(-5,Math.min(5,no.lv||0));
   // five steps each way: the fine size first, then the puzzle level, then content from a nearby age (ptier), never said on the page
-  if(sL){dfB=Math.max(0,Math.min(1.5,dfB+.22*sL));if(sL<=-2)lv=Math.max(+age<=6?0:1,lv-(sL<=-4?3:sL<=-3?2:1));if(sL>=2){const up=sL>=4?3:sL>=3?2:1;if(lv+up<=4)lv+=up;else{lv=4;dAdj=.06*sL;xp=sL>=3}}}
+  if(sL){dfB=Math.max(0,Math.min(1.5,dfB+.22*sL));if(sL<=-2)lv=Math.max(+age<=6||sL<=-3&&+age<=10?0:1,lv-(sL<=-4?3:sL<=-3?2:1));if(sL>=2){const up=sL>=4?3:sL>=3?2:1;if(lv+up<=4)lv+=up;else{lv=4;dAdj=.06*sL;xp=sL>=3}}}
   const grade=gradeOf(st,age);
   let cands=[];
   if(subj&&(age>=6||sPool.some(id=>P.get(id).allAges))){const sc={claude:st.claudeOn,st,grade,bankOff:bank};cands=sPool.filter(id=>{const d=P.get(id);return d.levels.includes(lv)&&d.fits(p,lv,sc)})}
@@ -136,7 +136,9 @@ function plan(st){
   // no puzzle type more than twice in one game (a little more only past 15 notes), when there is any other choice
   {const lim=id=>N>15?Math.ceil(N/7):((subj||st.theme==='parasha')&&P.get(id).bank)?2:1;const fresh=cands.filter(id=>(count[id]||0)<lim(id));if(fresh.length)cands=fresh}
   // personal questions: at most one (two in long games), counting notes the user turned into their own question
-  {const own=places.filter((pl,j)=>{const o=noteOpt(st,j,pl.text);return o.q&&o.q.q&&o.q.a}).length;const lim=N>=8&&TH.pz.personalQs(st).length>=2?2:1;if((count.personal||0)+own>=lim){const c2=cands.filter(id=>id!=='personal');if(c2.length)cands=c2}}
+  {const own=places.filter((pl,j)=>{const o=noteOpt(st,j,pl.text);return o.q&&o.q.q&&o.q.a}).length;const lim=N>=8&&TH.pz.personalQs(st).length>=2?2:1;if((count.personal||0)+own>=lim){let c2=cands.filter(id=>id!=='personal');
+   // a repeated puzzle type is better than a second personal question
+   if(!c2.length)c2=allowed.filter(id=>{const d=P.get(id);return id!=='personal'&&d.levels.includes(lv)&&d.fits(p,lv,ctx)});cands=c2.length?c2:[lv===0?'maze':'mirror']}}
   const rn=rngFrom(hs(st.seed+'|'+i+'|'+p.text+'|'+lv+(tier>=ADULT?'|A':tier>=12?'|'+tier:'')));
   const sk=(st.swaps||{})[i+'|'+p.text]||0;
   const fam=id=>P.get(id).family;
@@ -145,19 +147,22 @@ function plan(st){
   let best=sc[0][0];
   if(best===prev&&!(subj&&P.get(best).bank&&best!==prev2)){const o=sc.find(x=>x[0]!==prev);if(o)best=o[0]}
   count[best]=(count[best]||0)+1;prev2=prev;prev=best;prevF=fam(best)||null;
-  let type=best;const alts=sc.map(x=>x[0]).filter(x=>x!==best&&!P.get(x).bank);
+  let type=best;const alts=sc.map(x=>x[0]).filter(x=>x!==best&&!P.get(x).bank&&x!=='personal');// a later swap never adds a second personal question
   // the note toolbar can pin a type: use it at this level, or the nearest level where it fits
   const pinCtx={claude:st.claudeOn,st,grade,bankOff:bank};
   const fitAt=(id,L)=>{const d=P.get(id);return d&&d.levels.includes(L)&&d.fits(p,L,pinCtx)};
   const pool=[...new Set(allowed.concat(sPool))];
   const altL=alts.map(id=>[id,lv]).concat(pool.filter(id=>id!==best&&!alts.includes(id)&&!P.get(id).bank&&!P.get(id).special).map(id=>[id,[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&(L>=1||+age<=6)&&(lv>0||L===0)&&fitAt(id,L))]).filter(x=>x[1]!=null));
   const typeOpts=pool.filter(id=>[lv,lv-1,lv+1].some(L=>L>=0&&L<=4&&fitAt(id,L))).map(id=>({id,name:P.get(id).name,fit:fitAt(id,lv)}));
-  if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}if(no.q&&no.q.q&&no.q.a&&!/^(personal|parashaq|quiz_)/.test(type)){type='personal';if(lv>2)lv=2}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
-  notes.push({p,kid,age,lv,lv0:lv,best,type,sk,alts:altL,q:no.q&&no.q.q&&no.q.a?no.q:null,df:Math.max(0,Math.min(sL>0?1.5:1,dfB+(dn-5)*.07+dAdj)),tier,ptier:Math.max(3,Math.min(EXPERT,tier+sL)),adult:tier>=ADULT,expert:xp||tier===EXPERT,grade,sL,bankOff,typeOpts,pinned:!!no.type,vb:no.vb||0});
+  if(no.type&&no.type!==type){const L=[lv,lv-1,lv+1].find(L=>L>=0&&L<=4&&fitAt(no.type,L));if(L!=null){type=no.type;lv=L}}
+  else if(!no.type&&no.keep&&no.keep!==type&&P.get(no.keep)&&!P.get(no.keep).bank&&fitAt(no.keep,lv)){count[type]--;type=no.keep;count[type]=(count[type]||0)+1}if(no.q&&no.q.q&&no.q.a){if(!/^(personal|parashaq|quiz_)/.test(type))type='personal';
+   // the user's own question: answers lead to places in plain words; a code only after "harder"
+   if(type==='personal')lv=sL>0?Math.min(4,1+sL):Math.min(lv,1)}const bankOff=bank;if(P.get(type).bank)bank+=P.get(type).bank;
+  notes.push({p,kid,age,lv,lv0:lv,best,type,sk,alts:altL,q:no.q&&no.q.q&&no.q.a?no.q:null,df:Math.max(0,Math.min(sL>0?1.5:1,dfB+(dn-5)*.07+dAdj)),tier,ptier:Math.max(3,Math.min(EXPERT,tier+sL)),adult:tier>=ADULT,expert:xp||tier===EXPERT,grade,sL,bankOff,typeOpts,pinned:!!no.type,vb:no.vb||0,vd:no.vd||0});
  });
  // a swapped note takes a type no other note in this game uses, so the swap is visible and the game keeps one note per style
  // easier/harder that would not change anything visible: the app asks again with vb, and the note moves to another puzzle in that direction
- notes.forEach((n,i)=>{if(!n.vb||!n.sL||n.pinned||n.sk||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type).concat(n.type));const up=n.sL>0;
+ notes.forEach((n,i)=>{if(!n.vb||!(n.sL||n.vd)||n.pinned||n.sk||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type).concat(n.type));const up=n.vd?n.vd>0:n.sL>0;
   const fr=n.alts.filter(x=>!used.has(x[0])&&(up?x[1]>=n.lv0:x[1]<=n.lv0));if(!fr.length)return;const c=fr[(n.vb-1)%fr.length];n.type=c[0];n.lv=up?Math.max(n.lv,c[1]):Math.min(n.lv,c[1])});
  notes.forEach((n,i)=>{if(!n.sk||n.pinned||!n.alts.length)return;const used=new Set(notes.filter((x,j)=>j!==i).map(x=>x.type));const fr=n.alts.filter(x=>!used.has(x[0]));const L=fr.concat([[n.best,n.lv0]]);const c=L[(n.sk-1)%L.length];n.type=c[0];n.lv=c[1]});
  if(st.longc&&st.longc!=='none'&&N){
@@ -249,7 +254,7 @@ async function hunt(st,seed){
  let story=TH.stories.forState(st);
  const {places,kids,notes}=plan(st);
  if(!places.length)throw new Error(t('err.noPlaces'));
- const names=!st.useNames?'':(kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):st.names.trim());
+ const names=kids.length?kids.map(k=>k.name).filter(Boolean).join(', '):(!st.useNames?'':st.names.trim());
  const warnings=[];
 
  const rh=notes.filter(n=>n.type==='rhyme');
@@ -292,7 +297,7 @@ async function hunt(st,seed){
   const nTh=no.th&&no.th!==st.theme&&TH.themes.get(no.th)?TH.themes.forState(Object.assign({},st,{theme:no.th})):null;
   const nStory=nTh&&story?TH.stories.forState(Object.assign({},st,{theme:no.th})):null;
   const ctxLv=no.ctx!=null?no.ctx:(world?1:0);
-  if(n.kid)n.kidLabel=st.useNames&&n.kid.name?t('note.forKid',{name:n.kid.name,age:n.kid.age}):t('note.forAge',{age:n.kid.age});
+  if(n.kid)n.kidLabel=n.kid.name?t('note.forKid',{name:n.kid.name,age:n.kid.age}):t('note.forAge',{age:n.kid.age});
   const r=rngFrom(hs(st.seed+'#'+i+'#'+n.p.text+'#'+n.lv+'#'+n.type+(n.sk?'#s'+n.sk:'')+(n.sL?'#L'+n.sL:'')));
   const def=P.get(n.type);
   let pp=n.p,df=n.df;
@@ -311,7 +316,7 @@ async function hunt(st,seed){
   const sc=twI!==i&&story&&story.sc&&(story.psc||!story.name&&+n.age>7)&&i%3===1&&n.type!=='longc'?story.sc[Math.floor(i/3)%story.sc.length]:'';
   model.notes.push({
    index:i,place:n.p,kid:n.kid,kidLabel:n.kidLabel,age:n.age,level:n.lv,type:n.type,swap:n.sk,
-   typeName:def.name,
+   typeName:n.type==='personal'&&n.q?t('nt.ownQ'):def.name,
    title:story?headOf(i):(i===0?t('note.first'):t('note.nth',{n:i+1})),
    puzzle:res,puzzleHtml:res.html,
    twist:twI===i,story:story?{twist:twI===i?(tw=>simple(Array.isArray(tw)?tw[hs(st.seed+'#tw')%tw.length]:tw,n.age))(TH.D().TWIST[wkey]||TH.D().TWIST['']):'',chapter:(b=>sc?b+' '+sc:simple(b,n.age))(nStory?nStory.ch[i%nStory.ch.length]:(chIdx(i)>=0?story.ch[chIdx(i)]:t('story.onCh'))),scene:!!sc,intro:(n.q||sc||twI===i?'':def.intro)||'',tease:i<notes.length-1?headOf(i+1):t('note.teaseLast')}:null,
