@@ -25,6 +25,18 @@ async function pdfBlob(pagesEl,st,progress){
  return pdf.output('blob');
 }
 
+// phones (iPhone first): the share sheet saves to Files, prints or sends on WhatsApp. If the tap "expired" while the PDF
+// was being made, a second tap on a button in the message opens it.
+async function shareFile(blob,name){
+ if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches||!navigator.canShare)return false;
+ let file;try{file=new File([blob],name,{type:'application/pdf'})}catch(e){return false}
+ if(!navigator.canShare({files:[file]}))return false;
+ const go=()=>navigator.share({files:[file],title:name});
+ try{await go();return true}
+ catch(e){if(e&&e.name==='AbortError')return true;
+  if(e&&e.name==='NotAllowedError'){const m=$('msg');app.say(t('pdf.tapToShare'));const btn=document.createElement('button');btn.type='button';btn.className='go share-pdf';btn.textContent=t('pdf.shareBtn');btn.addEventListener('click',()=>go().then(()=>{btn.remove();app.say(t('pdf.shared'))}).catch(()=>{}));m.appendChild(btn);return true}
+  return false}
+}
 $('pdf').addEventListener('click',async()=>{
  const b=$('pdf');b.disabled=true;const old=b.innerHTML;const say=app.say;
  try{
@@ -37,6 +49,8 @@ $('pdf').addEventListener('click',async()=>{
    catch(e){if(e?.code!=='declined')say(t('pdf.saveFailed'),true)}
   }else if(window.top!==window.self){
    say(t('pdf.framed',{site:TH.config.siteLabel}),true);
+  }else if(await shareFile(blob,name)){
+   say(t('pdf.shared'));
   }else{
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(a.href),30000);say(t('pdf.downloaded'));

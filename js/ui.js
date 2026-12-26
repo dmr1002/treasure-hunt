@@ -16,7 +16,7 @@ $('theme').innerHTML='\n   '+TH.themes.forLang().map(d=>`<option value="${esc(d.
 $('story').innerHTML='\n   '+[['auto',t('form.storyAuto')],['none',t('form.storyNone')],...TH.stories.all().map(d=>[d.id,d.label])].map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')+'\n  ';
 const typeBoxes=()=>typesBox.querySelectorAll('[data-t]');
 
-function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="120" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="10" value="${+k.diff||+st.diffN||5}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${+k.diff||+st.diffN||5}/10</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
+function kidRow(k,i){return `<div class="kid">${st.useNames?`<input type="text" aria-label="${t('kid.name')}" placeholder="${t('kid.name')}" value="${esc(k.name||'')}" data-k="${i}" data-f="name">`:`<span class="kn">${t('kid.label',{n:i+1})}</span>`}<input type="number" aria-label="${t('kid.age')}" min="3" max="120" placeholder="${t('kid.age')}" value="${esc(k.age||'')}" data-k="${i}" data-f="age"><div class="kd"><input type="range" class="kdiff" min="1" max="5" value="${n2k(+k.diff||+st.diffN||5)}" aria-label="${esc(t('kid.diff',{who:k.name||t('kid.label',{n:i+1}).replace(/[,:].*$/,'')}))}" data-k="${i}" data-f="diff"><output class="kdo">${n2k(+k.diff||+st.diffN||5)}/5</output></div><button type="button" class="x" aria-label="${t('kid.remove')}" data-del="${i}">×</button></div>`}
 function drawKids(){$('kids').innerHTML=st.kids.map(kidRow).join('')}
 function placeRow(v,i){return `<li><input type="text" aria-label="${t('place.label',{n:i+1})}" placeholder="${i===0?t('place.first'):t('place.more')}" value="${esc(v)}" data-p="${i}"><button type="button" class="x" aria-label="${t('place.remove',{n:i+1})}" data-pdel="${i}">×</button></li>`}
 function placesArr(){const a=st.places.split('\n');return a.length?a:['']}
@@ -27,20 +27,20 @@ function toForm(){
  drawPlaces();
  $(st.mode==='family'?'modeFamily':'modeSingle').checked=true;
  if(st.diffN==null)st.diffN={'-1.5':3,'1.5':8}[st.diff]||5;
- $('diffN').value=st.diffN;$('themeOther').value=st.themeOther||'';$({m:'genM',f:'genF'}[st.gender]||'genX').checked=true;$('pName').value=st.pName||'';$('pLikes').value=st.pLikes||'';$('pFact').value=st.pFact||'';$('thMore').hidden=true;setTimeout(()=>thMoreLabel(),0);$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
+ $('diffN').value=n2k(+st.diffN||5);$('themeOther').value=st.themeOther||'';$({m:'genM',f:'genF'}[st.gender]||'genX').checked=true;$('pName').value=st.pName||'';$('pLikes').value=st.pLikes||'';$('pFact').value=st.pFact||'';$('thMore').hidden=true;setTimeout(()=>thMoreLabel(),0);$('story').value=st.story||'none';$('longc').value=st.longc||'none';$('longText').value=st.longText||'';
  $('finPw').checked=st.fin!=='place';
  $({color:'inkColor',theme:'inkTheme'}[st.ink]||'inkBw').checked=true;
  $('password').value=st.password;$('toWhom').value=st.toWhom;$('solutions').checked=st.solutions;$('box').checked=st.box!==false;$('nikudMode').value=st.nikudMode||'off';$('easy').checked=!!st.easy;$('meta').checked=st.meta!==false;$('cert').checked=!!st.cert;$('useClaude').checked=st.useClaude;$('longGame').checked=!!st.longGame;$('onePer').checked=!!st.onePer;$('subject').value=st.subject||'none';$('grade').value=String(st.grade||0);fillParasha();if(st.subject&&st.subject!=='none')$('adv').open=true;
  typeBoxes().forEach(c=>c.checked=st.types[c.dataset.t]!==false);
  drawKids();sync();
 }
-function sync(){document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
+function sync(){{const b=$('exBar');if(b)b.hidden=st.places!==TH.store.DEFAULTS.places}document.documentElement.dataset.kidTheme=st.theme==='other'&&(st.themeOther||'').trim()&&document.documentElement.style.getPropertyValue('--cu-a')?'custom':st.theme;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-checked',c.dataset.v===st.theme));
  $('singleBox').hidden=st.mode==='family';$('familyBox').hidden=st.mode!=='family';
  $('namesIn').hidden=!st.useNames||st.mode==='family';$('namesFam').hidden=!st.useNames||st.mode!=='family';
  $('pwBox').hidden=st.fin==='place';$('finHelp').textContent=st.fin==='place'?t('form.finHelpPlace'):t('form.finHelpPw')+(st.password.trim()?'':' '+t('form.finPwIs',{pw:TH.themes.forState(st).pw}));$('gradeRow').hidden=!st.subject||st.subject==='none'||st.subject==='parasha';$('parashaRow').hidden=st.subject!=='parasha';syncGrade();$('toWhomBox').hidden=st.fin==='place';
  $('inkThemeL').hidden=st.theme==='none';
  $('password').placeholder=TH.themes.forState(st).pw;
- $('themeOther').hidden=st.theme!=='other';$('thParRow').hidden=st.theme!=='parasha';$('storyBox').hidden=st.theme==='none';$('longBox').hidden=st.longc==='none';$('diffOut').value=st.diffN;
+ $('themeOther').hidden=st.theme!=='other';$('thParRow').hidden=st.theme!=='parasha';$('storyBox').hidden=st.theme==='none';$('longBox').hidden=st.longc==='none';$('diffOut').value=n2k(+st.diffN||5);
  syncCustom(st.theme!=='other');syncDiff();fillAll();
 }
 function syncGrade(){const a=st.mode==='family'?Math.min(...st.kids.filter(k=>k.age).map(k=>+k.age).concat([99])):+st.age;const g=TH.engine.gradeOf({grade:0},a<99?a:8);
@@ -72,28 +72,30 @@ function syncCustom(now){
  if(now||st.theme!=='other')run();else cuT=setTimeout(run,300);
 }
 /* difficulty is relative to the age: "7 / 10 לגיל 6" with a sentence; one slider per kid in family mode */
+// one scale everywhere: 5 levels (the notes say "level 3 of 5" too); stored as the old 1-10 value the engine reads
+const K2N=[0,2,4,5,7,9],n2k=n=>n<=2?1:n<=4?2:n<=6?3:n<=8?4:5;
 function diffBand(n){return n<=3?1:n<=6?2:n<=8?3:4}
 function syncDiff(){
  const fam=st.mode==='family';
  $('diffSingle').hidden=fam;$('diffFam').hidden=!fam;
  const n=+st.diffN||5,a=st.age;
  const ad=+a>=TH.levels.ADULT;
- $('diffFor').textContent=ad?t('diff.forAdult'):t('diff.for',{a});$('diffOut').value=n;
- $('diffText').textContent=t('diff.text'+diffBand(n)+(+a>=16?'a':''),{n,a})+(ad?' '+t('diff.lvAdult'):'');
+ $('diffFor').textContent=ad?t('diff.forAdult'):t('diff.for',{a});$('diffOut').value=n2k(n);
+ $('diffText').textContent=t('diff.text'+diffBand(n)+(+a>=16?'a':''),{n,k:n2k(n),a})+(ad?' '+t('diff.lvAdult'):'');
  document.querySelectorAll('#kids .kd').forEach(el=>el.hidden=!fam);
 }
 function fromForm(){
  st.places=[...$('placeList').querySelectorAll('input')].map(i=>i.value.replace(/\n/g,' ')).join('\n');st.names=$('names').value;{const a=ageOK($('age').value);if(a)st.age=String(a)}st.theme=$('theme').value;
  const un=$('useNames').checked;if(un!==!!st.useNames){st.useNames=un;drawKids()}
  st.mode=$('modeFamily').checked?'family':'single';
- st.diffN=+$('diffN').value||5;st.diff=String(((st.diffN-5)*0.6).toFixed(1));
+ st.diffN=K2N[+$('diffN').value]||5;st.diff=String(((st.diffN-5)*0.6).toFixed(1));
  st.gender=document.querySelector('input[name=gender]:checked')?.value||'x';st.themeOther=$('themeOther').value;{const pn=$('pName').value.trim(),pl=$('pLikes').value,pf=$('pFact').value.trim();if(pn!==st.pName||pl!==st.pLikes||pf!==st.pFact)st.pTheme=$('theme').value;st.pName=pn;st.pLikes=pl;st.pFact=pf}if(st.theme==='other'&&TH.place.WORK_RE.test(st.themeOther)&&st.places===TH.store.DEFAULTS.places){st.places=TH.place.OFFICE;setTimeout(()=>drawPlaces(),0)}st.story=$('story').value;st.longc=$('longc').value;st.longText=$('longText').value;
  st.fin=$('finPw').checked?'pw':'place';
  st.ink=document.querySelector('input[name=ink]:checked')?.value||'bw';
  if(st.ink==='theme'&&st.theme==='none'){st.ink='color';$('inkColor').checked=true}
  st.password=$('password').value;st.toWhom=$('toWhom').value;st.solutions=$('solutions').checked;st.nikudMode=$('nikudMode').value;st.easy=$('easy').checked;st.meta=$('meta').checked;st.cert=$('cert').checked;st.box=$('box').checked;st.useClaude=$('useClaude').checked;st.onePer=$('onePer').checked;st.longGame=$('longGame').checked||st.onePer;st.subject=$('subject').value;st.grade=+$('grade').value||0;if($('parasha').value!=='')st.parasha=+$('parasha').value;
  typeBoxes().forEach(c=>st.types[c.dataset.t]=c.checked);
- document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(!k)return;const f=inp.dataset.f;k[f]=f==='age'||f==='diff'?(inp.value?+inp.value:''):inp.value;if(f==='diff'){const o=inp.parentElement.querySelector('.kdo');if(o)o.textContent=inp.value+'/10'}});
+ document.querySelectorAll('#kids input').forEach(inp=>{const k=st.kids[+inp.dataset.k];if(!k)return;const f=inp.dataset.f;k[f]=f==='age'?(inp.value?+inp.value:''):f==='diff'?(inp.value?K2N[+inp.value]:''):inp.value;if(f==='diff'){const o=inp.parentElement.querySelector('.kdo');if(o)o.textContent=inp.value+'/5'}});
  save();sync();
 }
 function save(){store.saveState(st);window.claude?.hot?.snapshot?.(()=>st)}
@@ -296,13 +298,15 @@ function start(data){
 /* ---------- "המטמונים שלי": every generated hunt is saved and can be reopened / reprinted ---------- */
 const hunts=store.hunts;let curId=null;
 function huntEmoji(stt){if(stt.theme==='other'&&(stt.themeOther||'').trim())return TH.custom(stt.themeOther).emoji;const d=TH.themes.get(stt.theme);return (d&&d.chip)||'🗺️'}
+let autoId=null; // a hunt saved by typing before "create": the first "create" updates it instead of adding a second copy
 function saveHunt(isNew,res){
  if(demo)return;
  try{
   const snap=hunts.snapshot(st);snap.count=res?res.count:null;
+  if(isNew&&curId&&curId===autoId){isNew=false;autoId=null}
   if(isNew&&curId){const old=hunts.get(curId);if(old&&JSON.stringify(hunts.stateOf(old))===JSON.stringify(hunts.stateOf(snap)))isNew=false}// same hunt again: no duplicate
   if(!isNew&&curId){const old=hunts.get(curId);if(old){snap.id=old.id;snap.createdAt=old.createdAt;if(old.renamed){snap.title=old.title;snap.renamed=true}}}
-  const rec=hunts.save(snap);curId=rec.id;
+  const wasNew=!curId;const rec=hunts.save(snap);if(isNew)autoId=null;else if(wasNew)autoId=rec.id;curId=rec.id;
   $('savedPill').hidden=false;drawHunts(rec.id);
  }catch(e){}
 }
@@ -355,7 +359,11 @@ function prepList(m){const ty=new Set((m&&m.notes||[]).map(n=>n.type));const h=(
  if(ty.has('mirror')||/class="[^"]*mir/.test(h))out.push(t('prep.mirror'));
  if(['maze','weave','coords','arrows','cross','wordsearch','diff','count','picture','symbol','pigpen'].some(x=>ty.has(x)))out.push(t('prep.pencil'));
  out.push(m&&m.st&&m.st.fin==='place'?t('prep.treasure'):t('prep.prize'));if(!(m&&m.st&&m.st.onePer))out.push(t('prep.scissors'));out.push(t('prep.tape'));return t('prep.h')+' '+out.join(' · ')}
-function showDone(res){const pages=pagesEl.querySelectorAll('.page').length;$('doneText').textContent=t('done.text',{count:res.count,pages});$('donePrep').textContent=prepList(res.model||app.lastModel);$('doneDlg').showModal();setTimeout(()=>$('doneSee').focus(),50)}
+function showDone(res){const pages=pagesEl.querySelectorAll('.page').length;$('doneText').textContent=t('done.text',{count:res.count,pages});$('donePrep').textContent=prepList(res.model||app.lastModel);$('doneEx').hidden=st.places!==TH.store.DEFAULTS.places;$('doneBox').checked=st.box!==false;$('doneCert').checked=!!st.cert;$('doneDlg').showModal();setTimeout(()=>$('doneSee').focus(),50)}
+// extras right from the done dialog: the same settings as in Advanced
+[['doneBox','box'],['doneCert','cert']].forEach(([d,f])=>$(d).addEventListener('change',()=>{$(f).checked=$(d).checked;$(f).dispatchEvent(new Event('change',{bubbles:true}))}));
+$('exClear').addEventListener('click',()=>$('clearDemo').click());
+$('clearDemo').addEventListener('click',()=>{$('exBar').hidden=true});
 $('donePdf').addEventListener('click',()=>{$('doneDlg').close();$('pdf').click()});
 $('donePrint').addEventListener('click',()=>{$('doneDlg').close();$('print').click()});
 $('doneSee').addEventListener('click',()=>{$('doneDlg').close();const n=pagesEl.querySelector('.note');if(n){n.scrollIntoView({behavior:'smooth',block:'center'});n.classList.add('nflash');setTimeout(()=>n.classList.remove('nflash'),900)}});

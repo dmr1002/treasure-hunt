@@ -42,6 +42,7 @@
  <fieldset>
   <legend data-i18n="form.places"><span class="step s1">1</span>איפה מחביאים?</legend>
   <p class="help" id="placesHelp" data-i18n="form.placesHelp" style="margin-top:-4px">אפשר כמה מקומות שרוצים, לפי סדר המסלול. כל מקום = פתק אחד. הפתק הראשון ניתן ביד ומוביל למקום 1.</p>
+  <p class="ex-bar" id="exBar" hidden><span data-i18n="form.exNote">אלה מחבואים לדוגמה.</span> <button type="button" class="linkbtn" id="exClear" data-i18n="form.exClear">לנקות ולכתוב את שלכם</button></p>
   <ol id="placeList" class="plist" aria-describedby="placesHelp"></ol>
   <button type="button" id="addPlace" data-i18n="form.addPlace">+ הוספת מקום</button>
   <p class="help" data-i18n="form.enterTip">טיפ: Enter מוסיף מקום חדש.</p>
@@ -74,8 +75,8 @@
  <fieldset>
   <legend data-i18n="form.difficulty"><span class="step s3">3</span>רמת קושי</legend>
   <div id="diffSingle">
-  <div class="diffcap"><span id="diffFor">לגיל 8</span><span class="val"><output id="diffOut" for="diffN">5</output><small> / 10</small></span></div>
-  <div class="rng"><input type="range" id="diffN" min="1" max="10" step="1" aria-describedby="diffText"></div>
+  <div class="diffcap"><span id="diffFor">לגיל 8</span><span class="val"><output id="diffOut" for="diffN">3</output><small> / 5</small></span></div>
+  <div class="rng"><input type="range" id="diffN" min="1" max="5" step="1" aria-describedby="diffText"></div>
   <div class="dticks" aria-hidden="true"><span data-i18n="diff.t1">קל לגיל</span><span data-i18n="diff.t2">מתאים לגיל</span><span data-i18n="diff.t3">מאתגר לגיל</span></div>
   <p id="diffText"></p>
   </div>
@@ -272,7 +273,7 @@
    <button type="button" id="installBtn" hidden data-i18n="ui.install">התקנה בטלפון</button>
    <button type="button" id="shareBtn" data-i18n="ui.share">שיתוף עם הורים אחרים</button>
   </div></footer>
-<p class="build" id="build" data-i18n="ui.build">גרסה 34</p>
+<p class="build" id="build" data-i18n="ui.build">גרסה 35</p>
 <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.btn">💬 יש לכם הערה או רעיון? ספרו לנו</button></p>
 <div class="mcta"><button type="button" class="go" id="mGo" data-i18n="ui.go">צרו את המשחק</button></div>
 
@@ -332,7 +333,9 @@
  <div class="done-emo" aria-hidden="true">🎉</div>
  <h2 id="doneH" data-i18n="done.h">המשחק נוצר!</h2>
  <p id="doneText"></p>
+ <p class="done-warn" id="doneEx" hidden data-i18n="done.ex">שימו לב: המשחק נבנה מהמחבואים לדוגמה (ספה, מקרר…). כדאי לכתוב את המחבואים שלכם בשלב 1.</p>
  <p id="donePrep" class="done-prep"></p>
+ <div class="done-extras"><span class="lbl" data-i18n="done.extras">אפשר להוסיף:</span><label class="xchip"><input type="checkbox" id="doneBox"><span data-i18n="done.box">🎁 דף תיבת האוצר</span></label><label class="xchip"><input type="checkbox" id="doneCert"><span data-i18n="done.cert">🏅 תעודה</span></label></div>
  <p class="done-fix" data-i18n="done.fix">רוצים לשנות משימה? בכל פתק יש כפתורים: קל יותר, קשה יותר, חידה אחרת, ו-✏️ לעריכת הטקסט.</p>
  <div class="dlg-acts"><button type="button" class="go" id="doneSee" data-i18n="done.see">לעבור על הפתקים</button><button type="button" class="outl" id="donePdf" data-i18n="done.pdf">הורדת PDF</button><button type="button" class="outl" id="donePrint" data-i18n="done.print">הדפסה</button></div>
  <p class="fb-line"><button type="button" class="linkbtn" data-fb hidden data-i18n="fb.done">💬 איך היה? ספרו לנו</button></p>

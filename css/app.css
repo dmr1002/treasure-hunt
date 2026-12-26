@@ -953,3 +953,16 @@ html:not([lang=he]) h1 .en{display:none}
 @media print{.lang-seg,.topbar{display:none!important}}
 .dlg-x{left:auto;inset-inline-end:10px}.zdlg .dlg-x{left:auto;inset-inline-end:8px}.dlg>h2{padding-inline-end:48px}
 .note .frame::after,.pin::after,.cin::after{left:auto;inset-inline-end:14px}
+
+.ex-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding-block:6px;padding-inline:12px 6px;border-radius:12px;background:#fff4d6;color:#6b4a00;font-size:14px}
+.ex-bar[hidden]{display:none}
+.ex-bar .linkbtn{margin-inline-start:auto;min-height:36px;padding:0 12px;border:1.5px solid currentColor;border-radius:999px;text-decoration:none;font:600 13px Heebo,Rubik,sans-serif;color:#6b4a00}
+.done-warn{margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#6b4a00;font-size:14px;text-align:start;border-inline-start:4px solid #e0a100}
+.done-warn[hidden]{display:none}
+.done-extras{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.done-extras .lbl{grid-column:1/-1;font-size:13px;color:var(--muted);font-weight:600;margin:0}
+.xchip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line,#ddd);cursor:pointer;font-size:15px}
+.xchip input{width:20px;height:20px;margin:0}
+.xchip:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+
+.done .done-fix{font-weight:400;font-size:13px;color:var(--muted);margin:6px 0 10px}
